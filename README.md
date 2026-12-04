@@ -21,12 +21,16 @@ Built for the Solana **Perps & Prediction Markets** hackathon, 3–8 Dec 2026.
 |---|---|
 | Live match list (EPL and Champions League) with the full-time result markets | ✅ |
 | Quote: cover size, premium, fee estimate, worst case in naira | ✅ |
-| Tests: market matching on a real event fixture, quote maths, top-up rules | ✅ 6/6 |
-| Wallet connect and buying cover on mainnet | next |
+| Make it cheaper (other outcomes, half refunds) and the break-even line | ✅ |
+| Wallet connect and buying cover: exact price from Jupiter, signed in the shop's wallet | ✅ built, first mainnet purchase pending |
+| Hedge-only guard, $100 beta cap, server in Frankfurt, no buying from US/KR/AU | ✅ |
+| Snapshot fallback when live prices are unavailable | ✅ |
+| Tests: market matching on a real fixture, quote maths, top-ups, guard, fallback, region | ✅ 13/13 |
+| On-chain promo receipt and public `/p/[id]` page | planned |
 | Order log with cover that tops up as orders come in | planned |
 | Claim after the match and a refund list | planned |
 
-Plan: [docs/PLAN.md](docs/PLAN.md).
+Product requirements: [docs/PRD.md](docs/PRD.md). Build plan: [docs/PLAN.md](docs/PLAN.md).
 
 ## How it uses Solana
 
