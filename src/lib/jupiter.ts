@@ -208,7 +208,24 @@ export type Position = {
   contractsDecimal?: string;
   contracts?: string;
   claimable?: boolean;
+  claimed?: boolean;
+  /** Micro USD, as strings. */
+  claimedUsd?: string;
+  totalCostUsd?: string;
+  feesPaidUsd?: string;
+  payoutUsd?: string;
 };
+
+export type ClaimResponse = {
+  transaction: string;
+  txMeta: { blockhash: string; lastValidBlockHeight: number };
+  position?: { positionPubkey: string; payoutAmountUsd?: string };
+};
+
+/** Unsigned transaction that claims a winning position's payout. */
+export function buildClaim(positionPubkey: string, ownerPubkey: string, apiKey?: string): Promise<ClaimResponse> {
+  return post(`/positions/${positionPubkey}/claim`, { ownerPubkey }, apiKey);
+}
 
 /** The position, or null when it doesn't exist yet (no cover bought). */
 export async function getPosition(pubkey: string, apiKey?: string): Promise<Position | null> {

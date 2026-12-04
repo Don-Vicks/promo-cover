@@ -24,6 +24,11 @@ export async function GET(req: Request, { params }: { params: Promise<{ pubkey: 
       owner: pos ? positionOwner(pos) ?? null : null,
       contractsMicro: pos ? positionContractsMicro(pos) : 0,
       claimable: pos?.claimable ?? false,
+      claimed: pos?.claimed ?? false,
+      claimedUsd: Number(pos?.claimedUsd ?? 0) / MICRO,
+      totalCostUsd: Number(pos?.totalCostUsd ?? 0) / MICRO,
+      feesPaidUsd: Number(pos?.feesPaidUsd ?? 0) / MICRO,
+      payoutUsd: Number(pos?.payoutUsd ?? 0) / MICRO,
       market: market
         ? { status: market.status, result: market.result, priceUsd: market.pricing.buyYesPriceUsd / MICRO }
         : null,
