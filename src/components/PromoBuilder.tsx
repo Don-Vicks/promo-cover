@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { alternatives, breakEvenOrders, quote } from "@/lib/cover";
+import BuyCover from "./BuyCover";
 
 export type MatchOption = {
   eventId: string;
@@ -169,6 +170,21 @@ export default function PromoBuilder({ matches, defaultRate }: { matches: MatchO
         </section>
       )}
 
+      {q && outcome && match && (
+        <BuyCover
+          q={q}
+          promo={{
+            eventId: match.eventId,
+            match: match.title,
+            kickoff: match.kickoff,
+            outcome: outcome.label,
+            marketId: outcome.marketId,
+            refundPerOrderNgn: refund,
+            maxOrders,
+            ngnPerUsd: rate,
+          }}
+        />
+      )}
     </div>
   );
 }
