@@ -100,3 +100,64 @@ export function nextTopUp(args: {
 function round2(x: number): number {
   return Math.round(x * 100) / 100;
 }
+
+// ---- Make it cheaper -------------------------------------------------------
+
+export type OutcomeOption = { label: string; marketId: string; buyYes: number };
+
+export type Alternative = {
+  label: string;
+  marketId: string;
+  /** Share of each order refunded: 1 = free, 0.5 = half price. */
+  refundShare: 1 | 0.5;
+  quote: Quote;
+};
+
+/**
+ * The same promo priced every way the shop could run it on this match:
+ * each outcome, with a full or a half refund. Cheapest first.
+ */
+export function alternatives(promo: Promo, outcomes: OutcomeOption[], ngnPerUsd: number): Alternative[] {
+  const out: Alternative[] = [];
+  for (const o of outcomes) {
+    if (!(o.buyYes > 0 && o.buyYes < MICRO)) continue;
+    for (const refundShare of [1, 0.5] as const) {
+      out.push({
+        label: o.label,
+        marketId: o.marketId,
+        refundShare,
+        quote: quote({ ...promo, refundPerOrderNgn: promo.refundPerOrderNgn * refundShare }, o.buyYes, ngnPerUsd),
+      });
+    }
+  }
+  return out.sort((a, b) => a.quote.costNgn - b.quote.costNgn);
+}
+
+/** Extra orders the promo has to bring in for its cover to pay for itself. */
+export function breakEvenOrders(costNgn: number, profitPerOrderNgn: number): number | null {
+  if (!(profitPerOrderNgn > 0)) return null;
+  return Math.ceil(costNgn / profitPerOrderNgn - 1e-9);
+}
+
+// ---- Buying ----------------------------------------------------------------
+
+/**
+ * USDC to deposit for `contracts` at `priceUsd`: premium plus estimated fee,
+ * rounded up to the cent, never under Jupiter's $5 minimum. Jupiter sizes buys
+ * by deposit, and its order preview returns the exact contracts and fee.
+ */
+export function depositUsd(contracts: number, priceUsd: number): number {
+  const raw = contracts * priceUsd + estimateFeeUsd(contracts, priceUsd);
+  return Math.max(MIN_ORDER_USD, Math.ceil(raw * 100 - 1e-9) / 100);
+}
+
+/**
+ * Hedge-only guard: cover must never pay out more than the promo can cost.
+ * The only allowed excess is what Jupiter's $5 minimum forces, plus 5% for
+ * price movement between quote and fill.
+ */
+export function withinCap(args: { payoutUsd: number; neededContracts: number; priceUsd: number }): boolean {
+  const minContracts = Math.ceil(MIN_ORDER_USD / args.priceUsd - 1e-9);
+  const allowed = Math.max(args.neededContracts, minContracts) * 1.05;
+  return args.payoutUsd <= allowed;
+}

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { estimateFeeUsd, nextTopUp, quote } from "./cover.ts";
+import { alternatives, breakEvenOrders, depositUsd, estimateFeeUsd, nextTopUp, quote, withinCap } from "./cover.ts";
 import { findMatchResult, type PredictionEvent } from "./jupiter.ts";
 
 const fixture = JSON.parse(
@@ -54,4 +54,39 @@ test("at the cutoff any shortfall is bought, rounded up to the minimum", () => {
     ordersSoFar: 7, contractsHeld: 21, refundPerOrderNgn: 5_000, ngnPerUsd: 1_450, priceUsd: 0.28, atCutoff: true,
   });
   assert.deepEqual(t, { contracts: 18, reason: "cutoff" });
+});
+
+test("alternatives price every outcome with full and half refunds, cheapest first", () => {
+  const outcomes = [
+    { label: "Spurs win", marketId: "A", buyYes: 260_000 },
+    { label: "Draw", marketId: "D", buyYes: 280_000 },
+    { label: "Arsenal win", marketId: "B", buyYes: 470_000 },
+  ];
+  const alts = alternatives({ refundPerOrderNgn: 5_000, maxOrders: 100 }, outcomes, 1_450);
+  assert.equal(alts.length, 6);
+  assert.deepEqual([alts[0].label, alts[0].refundShare], ["Spurs win", 0.5]);
+  assert.deepEqual([alts.at(-1)!.label, alts.at(-1)!.refundShare], ["Arsenal win", 1]);
+  for (let i = 1; i < alts.length; i++) assert.ok(alts[i - 1].quote.costNgn <= alts[i].quote.costNgn);
+  // Half refund halves the cap.
+  const half = alts.find((a) => a.label === "Draw" && a.refundShare === 0.5)!;
+  assert.equal(half.quote.capNgn, 250_000);
+});
+
+test("break-even: extra orders needed to pay for the cover", () => {
+  assert.equal(breakEvenOrders(100_000, 1_500), 67);
+  assert.equal(breakEvenOrders(90_000, 1_500), 60);
+  assert.equal(breakEvenOrders(100_000, 0), null);
+});
+
+test("deposit covers premium plus fee, never under $5", () => {
+  assert.equal(depositUsd(100, 0.25), 26.32);
+  assert.equal(depositUsd(4, 0.28), 5);
+});
+
+test("hedge-only guard rejects cover bigger than the promo", () => {
+  // Needs 345 contracts at 28¢.
+  assert.equal(withinCap({ payoutUsd: 350, neededContracts: 345, priceUsd: 0.28 }), true);
+  assert.equal(withinCap({ payoutUsd: 500, neededContracts: 345, priceUsd: 0.28 }), false);
+  // Small promo: the $5 minimum (18 contracts at 28¢) is allowed even though only 4 are needed.
+  assert.equal(withinCap({ payoutUsd: 18, neededContracts: 4, priceUsd: 0.28 }), true);
 });
