@@ -82,6 +82,7 @@ export default function BuyCover({
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         ownerPubkey: publicKey.toBase58(),
+        eventId: promo.eventId,
         marketId: promo.marketId,
         depositUsd: deposit,
         neededContracts: q.contracts,

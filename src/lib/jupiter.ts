@@ -163,6 +163,7 @@ export type BuildOrderResponse = {
     orderCostUsd?: string;
     estimatedTotalFeeUsd?: string;
     payoutUsd?: string;
+    newPayoutUsd?: string;
     maxBuyPriceUsd?: string | null;
   };
 };
@@ -193,4 +194,47 @@ export type OrderStatus = { status: string; latestEventType?: string; latestSign
 
 export function orderStatus(orderPubkey: string, apiKey?: string): Promise<OrderStatus> {
   return get(`/orders/status/${orderPubkey}`, apiKey);
+}
+
+// ---- Positions and events --------------------------------------------------
+
+export type Position = {
+  pubkey?: string;
+  owner?: string;
+  ownerPubkey?: string;
+  marketId: string;
+  isYes: boolean;
+  contractsMicro?: string;
+  contractsDecimal?: string;
+  contracts?: string;
+  claimable?: boolean;
+};
+
+/** The position, or null when it doesn't exist yet (no cover bought). */
+export async function getPosition(pubkey: string, apiKey?: string): Promise<Position | null> {
+  const res = await fetch(`${JUP_BASE}/positions/${pubkey}`, {
+    headers: apiKey ? { "x-api-key": apiKey } : {},
+    cache: "no-store",
+  });
+  if (res.status === 404 || res.status === 400) return null;
+  if (!res.ok) throw new Error(`Jupiter /positions: ${res.status} ${await res.text()}`);
+  const r = (await res.json()) as Position | { data: Position };
+  return "data" in r ? r.data : r;
+}
+
+export function positionOwner(p: Position): string | undefined {
+  return p.ownerPubkey ?? p.owner;
+}
+
+export function positionContractsMicro(p: Position): number {
+  if (p.contractsMicro) return Number(p.contractsMicro);
+  if (p.contractsDecimal) return Math.round(Number(p.contractsDecimal) * MICRO);
+  return Number(p.contracts ?? 0) * MICRO;
+}
+
+/** Kickoff of an event, re-read from Jupiter so the server never trusts the client's. */
+export async function eventKickoff(eventId: string, apiKey?: string): Promise<Date | null> {
+  const r = await get<{ beginAt?: string } | { data: { beginAt?: string } }>(`/events/${eventId}`, apiKey);
+  const ev = "data" in r ? r.data : r;
+  return ev.beginAt ? new Date(Number(ev.beginAt) * 1000) : null;
 }
