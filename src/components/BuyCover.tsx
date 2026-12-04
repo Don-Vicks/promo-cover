@@ -4,10 +4,11 @@ import { useState } from "react";
 import dynamic from "next/dynamic";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { VersionedTransaction } from "@solana/web3.js";
-import { depositUsd, type Quote } from "@/lib/cover";
+import { depositUsd } from "@/lib/cover";
+import type { BuyEntry } from "@/lib/promo";
 
 // The wallet button reads window; render it on the client only.
-const WalletMultiButton = dynamic(
+export const WalletMultiButton = dynamic(
   () => import("@solana/wallet-adapter-react-ui").then((m) => m.WalletMultiButton),
   { ssr: false },
 );
@@ -29,50 +30,41 @@ type Step =
   | { kind: "preview"; p: Preview }
   | { kind: "signing"; p: Preview }
   | { kind: "filling"; p: Preview; signature: string | null }
-  | { kind: "done"; p: Preview; signature: string | null; status: string }
+  | { kind: "done"; p: Preview; signature: string | null; status: BuyEntry["status"] }
   | { kind: "error"; message: string; signature?: string | null };
 
-export type PromoSummary = {
+export type CoverTarget = {
   eventId: string;
-  match: string;
-  kickoff: string;
-  outcome: string;
   marketId: string;
-  refundPerOrderNgn: number;
-  maxOrders: number;
-  ngnPerUsd: number;
+  outcome: string;
+  /** Contracts the whole promo needs (the guard checks the position against it). */
+  neededContracts: number;
+  /** Contracts to buy now: the whole cap, or a top-up. */
+  buyContracts: number;
+  priceUsd: number;
 };
 
 const usd = (n: number) => "$" + n.toFixed(2);
-const short = (s: string) => `${s.slice(0, 4)}…${s.slice(-4)}`;
+export const short = (s: string) => `${s.slice(0, 4)}…${s.slice(-4)}`;
 const toBase64 = (b: Uint8Array) => btoa(Array.from(b, (c) => String.fromCharCode(c)).join(""));
 const fromBase64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** Save the bought cover with its promo terms, in this browser. */
-function saveRecord(promo: PromoSummary, p: Preview, signature: string | null) {
-  try {
-    const key = "promo-cover:records";
-    const list = JSON.parse(localStorage.getItem(key) ?? "[]") as unknown[];
-    list.push({ ...promo, ...p, transaction: undefined, context: undefined, signature, boughtAt: new Date().toISOString() });
-    localStorage.setItem(key, JSON.stringify(list));
-  } catch {
-    // Storage blocked: the cover itself is still on-chain.
-  }
-}
-
 export default function BuyCover({
-  promo,
-  q,
+  target,
+  title,
   disabledReason = null,
+  onBought,
 }: {
-  promo: PromoSummary;
-  q: Quote;
+  target: CoverTarget;
+  title: string;
   disabledReason?: string | null;
+  /** Called once the order is submitted, and again when its fill status is known. */
+  onBought?: (positionPubkey: string, buy: BuyEntry) => void;
 }) {
   const { publicKey, signTransaction, connected } = useWallet();
   const [step, setStep] = useState<Step>({ kind: "idle" });
-  const deposit = depositUsd(q.contracts, q.priceUsd);
+  const deposit = depositUsd(target.buyContracts, target.priceUsd);
 
   async function preview() {
     if (!publicKey) return;
@@ -82,13 +74,13 @@ export default function BuyCover({
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         ownerPubkey: publicKey.toBase58(),
-        eventId: promo.eventId,
-        marketId: promo.marketId,
+        eventId: target.eventId,
+        marketId: target.marketId,
         depositUsd: deposit,
-        neededContracts: q.contracts,
+        neededContracts: target.neededContracts,
       }),
     });
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
     if (!res.ok) return setStep({ kind: "error", message: data.error ?? "Couldn't build the order." });
     setStep({ kind: "preview", p: data as Preview });
   }
@@ -107,40 +99,38 @@ export default function BuyCover({
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ signedTransaction: toBase64(signed.serialize()), context: p.context }),
     });
-    const data = await res.json();
-    if (!res.ok) return setStep({ kind: "error", message: data.error, signature: data.signature });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) return setStep({ kind: "error", message: data.error ?? "Submission failed.", signature: data.signature });
     const signature: string | null = data.signature ?? null;
-    saveRecord(promo, p, signature);
+    const entry: BuyEntry = { orderPubkey: p.orderPubkey, signature, depositUsd: deposit, at: new Date().toISOString(), status: "submitted" };
+    onBought?.(p.positionPubkey, entry);
     setStep({ kind: "filling", p, signature });
 
-    if (!p.orderPubkey) return setStep({ kind: "done", p, signature, status: data.status ?? "submitted" });
+    if (!p.orderPubkey) return setStep({ kind: "done", p, signature, status: "submitted" });
     // Keepers fill the order against the market; poll for up to two minutes.
     for (let i = 0; i < 40; i++) {
       await sleep(3_000);
       const s = await fetch(`/api/cover/status/${p.orderPubkey}`).then((r) => r.json()).catch(() => null);
       if (s?.status === "filled" || s?.status === "failed") {
+        onBought?.(p.positionPubkey, { ...entry, status: s.status });
         return setStep({ kind: "done", p, signature, status: s.status });
       }
     }
-    setStep({ kind: "done", p, signature, status: "still filling" });
+    setStep({ kind: "done", p, signature, status: "unknown" });
   }
 
   return (
     <section className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-5">
-      <h2 className="font-semibold">4. Buy the cover</h2>
+      <h2 className="font-semibold">{title}</h2>
       <p className="mt-1 text-sm text-[var(--muted)]">
-        Pays {usd(q.contracts)} in USDC to your wallet if it&rsquo;s &ldquo;{promo.outcome}&rdquo;. You sign it in your
-        own wallet; Promo Cover never holds your money.
+        About {target.buyContracts} contracts. Each pays $1 in USDC to your wallet if it&rsquo;s &ldquo;{target.outcome}&rdquo;.
+        You sign in your own wallet; Promo Cover never holds your money.
       </p>
       {disabledReason && <p className="mt-4 text-sm text-[var(--warn)]">{disabledReason}</p>}
       <div className={`mt-4 flex flex-wrap items-center gap-3 ${disabledReason ? "hidden" : ""}`}>
         <WalletMultiButton />
-        {connected && !disabledReason && (step.kind === "idle" || step.kind === "error") && (
-          <button
-            type="button"
-            onClick={preview}
-            className="rounded-md bg-[var(--accent)] px-4 py-2 font-medium text-white"
-          >
+        {connected && !disabledReason && (step.kind === "idle" || step.kind === "error" || step.kind === "done") && (
+          <button type="button" onClick={preview} className="rounded-md bg-[var(--accent)] px-4 py-2 font-medium text-white">
             Get exact price for {usd(deposit)}
           </button>
         )}
@@ -162,7 +152,7 @@ export default function BuyCover({
             onClick={() => buy(step.p)}
             className="mt-4 rounded-md bg-[var(--accent)] px-4 py-2 font-medium text-white disabled:opacity-60"
           >
-            {step.kind === "signing" ? "Waiting for your wallet…" : `Sign and buy cover`}
+            {step.kind === "signing" ? "Waiting for your wallet…" : "Sign and buy cover"}
           </button>
           <p className="mt-2 text-xs text-[var(--muted)]">Real USDC on Solana mainnet. Not financial advice.</p>
         </div>
@@ -177,13 +167,13 @@ export default function BuyCover({
       {step.kind === "done" && (
         <div className="mt-4 rounded-lg border-2 border-[var(--accent)] p-4 text-sm">
           <p className="font-semibold">
-            {step.status === "filled" ? "Covered." : step.status === "failed" ? "The order didn't fill." : `Order ${step.status}.`}
+            {step.status === "filled" ? "Covered." : step.status === "failed" ? "The order didn't fill." : "Submitted. The fill is still being confirmed."}
           </p>
           <p className="mt-1">
             Position <a className="underline" href={`https://solscan.io/account/${step.p.positionPubkey}`} target="_blank" rel="noreferrer">{short(step.p.positionPubkey)}</a>
             {step.signature && <> · transaction <Tx sig={step.signature} /></>}
           </p>
-          {step.status === "failed" && <p className="mt-1 text-[var(--muted)]">Unfilled deposits are returned to your wallet.</p>}
+          {step.status === "failed" && <p className="mt-1 text-[var(--muted)]">Check your wallet for the returned deposit before trying again.</p>}
         </div>
       )}
 
@@ -197,7 +187,7 @@ export default function BuyCover({
   );
 }
 
-function Tx({ sig }: { sig: string }) {
+export function Tx({ sig }: { sig: string }) {
   return (
     <a className="underline" href={`https://solscan.io/tx/${sig}`} target="_blank" rel="noreferrer">
       {short(sig)}

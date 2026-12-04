@@ -1,8 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { alternatives, breakEvenOrders, quote } from "@/lib/cover";
-import BuyCover from "./BuyCover";
+import { newId, savePromo } from "@/lib/store";
 
 import type { MatchOption } from "@/lib/matches";
 export type { MatchOption };
@@ -33,6 +34,8 @@ export default function PromoBuilder({
   const [maxOrders, setMaxOrders] = useState(100);
   const [rate, setRate] = useState(defaultRate ? Math.round(defaultRate) : 1450);
   const [profit, setProfit] = useState(1500);
+  const [shop, setShop] = useState("");
+  const router = useRouter();
 
   const q = useMemo(() => {
     if (!outcome || !(refund > 0) || !(maxOrders > 0) || !(rate > 0)) return null;
@@ -174,20 +177,44 @@ export default function PromoBuilder({
       )}
 
       {q && outcome && match && (
-        <BuyCover
-          q={q}
-          disabledReason={buyDisabledReason}
-          promo={{
-            eventId: match.eventId,
-            match: match.title,
-            kickoff: match.kickoff,
-            outcome: outcome.label,
-            marketId: outcome.marketId,
-            refundPerOrderNgn: refund,
-            maxOrders,
-            ngnPerUsd: rate,
-          }}
-        />
+        <section className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-5">
+          <h2 className="font-semibold">4. Start the promo</h2>
+          <p className="mt-1 text-sm text-[var(--muted)]">
+            Saves these terms and opens your promo page: buy cover, log orders, and get a receipt customers can check.
+          </p>
+          <label className="mt-4 block text-sm text-[var(--muted)]">
+            Shop name (shown on the receipt)
+            <input className={field} value={shop} maxLength={40} onChange={(e) => setShop(e.target.value)} placeholder="e.g. Chinedu Suya, Yaba" />
+          </label>
+          {buyDisabledReason && <p className="mt-3 text-sm text-[var(--warn)]">{buyDisabledReason}</p>}
+          <button
+            type="button"
+            disabled={!shop.trim() || !!buyDisabledReason}
+            onClick={() => {
+              const id = newId();
+              savePromo({
+                id,
+                shop: shop.trim(),
+                eventId: match.eventId,
+                marketId: outcome.marketId,
+                outcome: outcome.label,
+                match: match.title,
+                kickoff: match.kickoff,
+                refundPerOrderNgn: refund,
+                maxOrders,
+                ngnPerUsd: rate,
+                mode: "upfront",
+                orders: [],
+                buys: [],
+                createdAt: new Date().toISOString(),
+              });
+              router.push(`/shop/${id}`);
+            }}
+            className="mt-4 rounded-md bg-[var(--accent)] px-4 py-2 font-medium text-white disabled:opacity-50"
+          >
+            Start this promo
+          </button>
+        </section>
       )}
     </div>
   );
