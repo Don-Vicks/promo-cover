@@ -1,0 +1,136 @@
+// Jupiter Prediction Markets API (beta). Docs: https://developers.jup.ag/docs/prediction
+// Prices are in native units: 1_000_000 = $1.
+
+export const JUP_BASE = "https://api.jup.ag/prediction/v1";
+export const MICRO = 1_000_000;
+
+export type Pricing = {
+  buyYesPriceUsd: number;
+  sellYesPriceUsd: number;
+  buyNoPriceUsd: number;
+  sellNoPriceUsd: number;
+  volume: number;
+};
+
+export type Market = {
+  marketId: string;
+  title: string;
+  status: "open" | "closed" | "cancelled";
+  result: null | "yes" | "no";
+  closeTime: number;
+  outcomes: string[];
+  rulesPrimary: string;
+  pricing: Pricing;
+};
+
+export type PredictionEvent = {
+  eventId: string;
+  isActive: boolean;
+  isLive: boolean;
+  category: string;
+  subcategory: string;
+  metadata: { title: string; closeTime: string; league?: string; slug: string };
+  beginAt: string;
+  markets: Market[];
+};
+
+/** The three full-time result markets of a football match. */
+export type MatchResult = {
+  eventId: string;
+  title: string;
+  league: string;
+  kickoff: Date;
+  home: { team: string; market: Market };
+  away: { team: string; market: Market };
+  draw: Market | null;
+};
+
+// A full-time win market reads: `If Chelsea FC wins, this market will resolve to "Yes".`
+// Same-titled decoys (spreads, half-time, "wins within the first 45 minutes")
+// have different wording, so the title alone is not enough.
+const WIN_RULE = /\bIf (.+?) wins, this market will resolve to "Yes"/;
+/** Cover is bought before this many minutes to kickoff; later matches are hidden. */
+export const CUTOFF_MINUTES = 30;
+
+const DRAW_RULE = /\bIf the game ends in a draw, this market will resolve to "Yes"/;
+
+export function isYesNo(m: Market): boolean {
+  return m.outcomes.length === 2 && m.outcomes[0] === "Yes" && m.outcomes[1] === "No";
+}
+
+/** Pick the full-time win/draw/win markets out of an event's market list. */
+export function findMatchResult(ev: PredictionEvent): MatchResult | null {
+  const [homeName, awayName] = ev.metadata.title.split(/\s+vs\.?\s+/);
+  if (!homeName || !awayName) return null;
+  let home: Market | undefined;
+  let away: Market | undefined;
+  let draw: Market | null = null;
+  for (const m of ev.markets) {
+    if (!isYesNo(m)) continue;
+    const win = WIN_RULE.exec(m.rulesPrimary);
+    if (win) {
+      if (win[1] === homeName && !home) home = m;
+      else if (win[1] === awayName && !away) away = m;
+      continue;
+    }
+    if (DRAW_RULE.test(m.rulesPrimary) && !draw) draw = m;
+  }
+  if (!home || !away) return null;
+  return {
+    eventId: ev.eventId,
+    title: ev.metadata.title,
+    league: ev.metadata.league ?? ev.subcategory ?? "",
+    kickoff: new Date(Number(ev.beginAt) * 1000),
+    home: { team: homeName, market: home },
+    away: { team: awayName, market: away },
+    draw,
+  };
+}
+
+async function get<T>(path: string, apiKey?: string): Promise<T> {
+  const res = await fetch(`${JUP_BASE}${path}`, {
+    headers: apiKey ? { "x-api-key": apiKey } : {},
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`Jupiter ${path}: ${res.status} ${await res.text()}`);
+  return res.json() as Promise<T>;
+}
+
+/** Leagues listed for merchants; subcategory ids from the Jupiter API. */
+export const LEAGUES = ["epl", "ucl"] as const;
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+let cache: { at: number; matches: MatchResult[] } | null = null;
+const CACHE_MS = 120_000;
+
+/**
+ * Upcoming matches with a usable win/draw/win set, earliest first.
+ * Each league response carries every side market (~10 MB), so results are
+ * trimmed to the three result markets and cached in memory. Requests are
+ * spaced out to stay under the keyless limit of 0.5 requests a second.
+ */
+export async function listMatches(apiKey?: string, now = Date.now()): Promise<MatchResult[]> {
+  if (!cache || now - cache.at > CACHE_MS) {
+    const all: MatchResult[] = [];
+    for (const [i, league] of LEAGUES.entries()) {
+      if (i > 0 && !apiKey) await sleep(2_100);
+      const { data } = await get<{ data: PredictionEvent[] }>(
+        `/events?category=sports&subcategory=${league}&includeMarkets=true&start=0&end=60`,
+        apiKey,
+      );
+      for (const ev of data) {
+        const m = findMatchResult(ev);
+        if (m) all.push(m);
+      }
+    }
+    cache = { at: now, matches: all };
+  }
+  return cache.matches
+    .filter((m) => m.kickoff.getTime() - now > CUTOFF_MINUTES * 60_000)
+    .sort((a, b) => a.kickoff.getTime() - b.kickoff.getTime());
+}
+
+export async function getMarket(marketId: string, apiKey?: string): Promise<Market> {
+  const r = await get<Market | { data: Market }>(`/markets/${marketId}`, apiKey);
+  return "data" in r ? r.data : r;
+}

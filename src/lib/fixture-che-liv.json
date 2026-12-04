@@ -1,0 +1,339 @@
+{
+ "eventId": "POLY-1468046",
+ "isActive": true,
+ "isLive": false,
+ "category": "sports",
+ "subcategory": "epl",
+ "tags": [
+  "sports",
+  "games",
+  "soccer",
+  "premier-league",
+  "EPL",
+  "epl"
+ ],
+ "metadata": {
+  "slug": "epl-che-liv-2026-12-05",
+  "title": "Chelsea FC vs. Liverpool FC",
+  "isLive": false,
+  "league": "Premier League 2025",
+  "series": "polymarket",
+  "eventId": "POLY-1468046",
+  "imageUrl": "https://polymarket-upload.s3.us-east-2.amazonaws.com/Repetitive-markets/premier+league.jpg",
+  "subtitle": "",
+  "closeTime": "2026-12-05T12:30:00Z"
+ },
+ "volumeUsd": "9396000000",
+ "volume24hr": "8308000000",
+ "beginAt": "1796473800",
+ "closeCondition": "This market will close and expire after a winner is declared.",
+ "rulesPdf": "",
+ "markets": [
+  {
+   "provider": "polymarket",
+   "marketId": "POLY-7391091-0",
+   "status": "open",
+   "result": null,
+   "marketResultPubkey": null,
+   "title": "Chelsea FC",
+   "openTime": 1795784736,
+   "closeTime": 1796473800,
+   "isTeamMarket": true,
+   "rulesPrimary": "In the upcoming Premier League game between Chelsea FC and Liverpool FC, originally scheduled for Saturday, December 5, 2026 at 7:30 AM ET (as of creation of the first market related to the event):\n\nThis market will resolve to \"Chelsea FC\" if Chelsea FC win the game by 2 or more goals.\n\nOtherwise, this market will resolve to \"Liverpool FC\".\n\nIf this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Monday, December 7, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve 50-50.\n\nThe following abandonment rules apply only when this market's outcome was not already definitively determined under its rules before abandonment. If the game is abandoned, this market will resolve according to the official ruling of the governing body or event organizers on the abandoned game. If a result is awarded by Monday, December 7, 2026, 11:59 PM ET that determines this market's outcome, this market will resolve based on the awarded result, regardless of the score as played. If no such result is awarded and the result as played at the time of abandonment is declared to stand by Monday, December 7, 2026, 11:59 PM ET, this market will resolve based on the game as played. If the game is replayed or resumed from the point of abandonment and has an official result by Monday, December 7, 2026, 11:59 PM ET, this market will resolve based on the completed result. In any other case, this market will resolve 50-50.\n\nThis market refers only to the outcome within the first 90 minutes of regular play plus stoppage time.\n\nRecognizable abbreviations, alternate or erroneous spellings, sponsor names, regional identifiers, and minor formatting differences in a team's or player's name will not affect resolution, provided the intended team or player can be clearly and uniquely identified as a participant in the listed fixture or competition. If a listed name has no reasonable connection to any participant, or could reasonably refer to more than one participant such that the intended team or player cannot be determined, this market will resolve as it would if the listed fixture had been canceled entirely; a listed participant who cannot be identified does not count as inactive or absent. The primary resolution source for this market will be official match information from Premier League (https://www.premierleague.com/). If the governing body or event organizers have not published final statistics within 2 hours of the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve 50-50, or to \"Draw\" where applicable.",
+   "rulesSecondary": "",
+   "resolveAt": null,
+   "pricing": {
+    "buyYesPriceUsd": 130000,
+    "sellYesPriceUsd": 120000,
+    "sellNoPriceUsd": 0,
+    "buyNoPriceUsd": 0,
+    "volume": 17
+   },
+   "imageUrl": null,
+   "team": {
+    "name": "Chelsea FC",
+    "imageUrl": "https://polymarket-upload.s3.us-east-2.amazonaws.com/Chelsea FC-a99798da02.png",
+    "color": "#1f2fdb",
+    "abbreviation": "che"
+   },
+   "outcomes": [
+    "Chelsea FC",
+    "Liverpool FC"
+   ],
+   "clobTokenIds": [
+    "22830765469434978615599133046779680647160532257838402257030205523737226062807",
+    "88210838003258117591698462413788046510210918687736925319847397464405539185937"
+   ],
+   "conditionId": "0x4b8d00b47279033b18d7a44f10e92dd78b6d6dee8f394ea4e09940b23092c288",
+   "comboStatus": "enabled",
+   "marketOptions": [
+    {
+     "label": "CHE -1.5",
+     "buyYes": true
+    }
+   ],
+   "sportsMarketType": "spreads",
+   "sportsLine": "-1.5",
+   "periodType": null,
+   "periodNumber": null,
+   "gameNumber": null
+  },
+  {
+   "provider": "polymarket",
+   "marketId": "POLY-7391091-1",
+   "status": "open",
+   "result": null,
+   "marketResultPubkey": null,
+   "title": "Liverpool FC",
+   "openTime": 1795784736,
+   "closeTime": 1796473800,
+   "isTeamMarket": true,
+   "rulesPrimary": "In the upcoming Premier League game between Chelsea FC and Liverpool FC, originally scheduled for Saturday, December 5, 2026 at 7:30 AM ET (as of creation of the first market related to the event):\n\nThis market will resolve to \"Chelsea FC\" if Chelsea FC win the game by 2 or more goals.\n\nOtherwise, this market will resolve to \"Liverpool FC\".\n\nIf this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Monday, December 7, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve 50-50.\n\nThe following abandonment rules apply only when this market's outcome was not already definitively determined under its rules before abandonment. If the game is abandoned, this market will resolve according to the official ruling of the governing body or event organizers on the abandoned game. If a result is awarded by Monday, December 7, 2026, 11:59 PM ET that determines this market's outcome, this market will resolve based on the awarded result, regardless of the score as played. If no such result is awarded and the result as played at the time of abandonment is declared to stand by Monday, December 7, 2026, 11:59 PM ET, this market will resolve based on the game as played. If the game is replayed or resumed from the point of abandonment and has an official result by Monday, December 7, 2026, 11:59 PM ET, this market will resolve based on the completed result. In any other case, this market will resolve 50-50.\n\nThis market refers only to the outcome within the first 90 minutes of regular play plus stoppage time.\n\nRecognizable abbreviations, alternate or erroneous spellings, sponsor names, regional identifiers, and minor formatting differences in a team's or player's name will not affect resolution, provided the intended team or player can be clearly and uniquely identified as a participant in the listed fixture or competition. If a listed name has no reasonable connection to any participant, or could reasonably refer to more than one participant such that the intended team or player cannot be determined, this market will resolve as it would if the listed fixture had been canceled entirely; a listed participant who cannot be identified does not count as inactive or absent. The primary resolution source for this market will be official match information from Premier League (https://www.premierleague.com/). If the governing body or event organizers have not published final statistics within 2 hours of the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve 50-50, or to \"Draw\" where applicable.",
+   "rulesSecondary": "",
+   "resolveAt": null,
+   "pricing": {
+    "buyYesPriceUsd": 880000,
+    "sellYesPriceUsd": 870000,
+    "sellNoPriceUsd": 0,
+    "buyNoPriceUsd": 0,
+    "volume": 17
+   },
+   "imageUrl": null,
+   "team": {
+    "name": "Liverpool FC",
+    "imageUrl": "https://polymarket-upload.s3.us-east-2.amazonaws.com/Liverpool FC-ae082e3941.png",
+    "color": "#cf2029",
+    "abbreviation": "liv"
+   },
+   "outcomes": [
+    "Chelsea FC",
+    "Liverpool FC"
+   ],
+   "clobTokenIds": [
+    "22830765469434978615599133046779680647160532257838402257030205523737226062807",
+    "88210838003258117591698462413788046510210918687736925319847397464405539185937"
+   ],
+   "conditionId": "0x4b8d00b47279033b18d7a44f10e92dd78b6d6dee8f394ea4e09940b23092c288",
+   "comboStatus": "enabled",
+   "marketOptions": [
+    {
+     "label": "LIV +1.5",
+     "buyYes": true
+    }
+   ],
+   "sportsMarketType": "spreads",
+   "sportsLine": "-1.5",
+   "periodType": null,
+   "periodNumber": null,
+   "gameNumber": null
+  },
+  {
+   "provider": "polymarket",
+   "marketId": "POLY-7390951",
+   "status": "open",
+   "result": null,
+   "marketResultPubkey": null,
+   "title": "Chelsea FC",
+   "openTime": 1795783843,
+   "closeTime": 1796473800,
+   "isTeamMarket": false,
+   "rulesPrimary": "In the upcoming Premier League game between Chelsea FC and Liverpool FC, originally scheduled for Saturday, December 5, 2026 at 7:30 AM ET (as of creation of the first market related to the event):\nIf Chelsea FC wins, this market will resolve to \"Yes\".\nOtherwise, this market will resolve to \"No\".\nIf this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Monday, December 7, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve to \"No\".\nThe following abandonment rules apply only when this market's outcome was not already definitively determined under its rules before abandonment. If the game is abandoned, this market will resolve according to the official ruling of the governing body or event organizers on the abandoned game. If a result is awarded by Monday, December 7, 2026, 11:59 PM ET that determines this market's outcome, this market will resolve based on the awarded result, regardless of the score as played. If no such result is awarded and the result as played at the time of abandonment is declared to stand by Monday, December 7, 2026, 11:59 PM ET, this market will resolve based on the game as played. If the game is replayed or resumed from the point of abandonment and has an official result by Monday, December 7, 2026, 11:59 PM ET, this market will resolve based on the completed result. In any other case, this market will resolve to \"No\".\nThis market refers only to the outcome within the first 90 minutes of regular play plus stoppage time.\n\nRecognizable abbreviations, alternate or erroneous spellings, sponsor names, regional identifiers, and minor formatting differences in a team's or player's name will not affect resolution, provided the intended team or player can be clearly and uniquely identified as a participant in the listed fixture or competition. If a listed name has no reasonable connection to any participant, or could reasonably refer to more than one participant such that the intended team or player cannot be determined, this market will resolve as it would if the listed fixture had been canceled entirely; a listed participant who cannot be identified does not count as inactive or absent. The primary resolution source for this market will be official match information from Premier League (https://www.premierleague.com/). If the governing body or event organizers have not published final statistics within 2 hours of the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve to \"No\".",
+   "rulesSecondary": "",
+   "resolveAt": null,
+   "pricing": {
+    "buyYesPriceUsd": 280000,
+    "sellYesPriceUsd": 270000,
+    "sellNoPriceUsd": 720000,
+    "buyNoPriceUsd": 730000,
+    "volume": 1080
+   },
+   "imageUrl": null,
+   "team": {
+    "name": "Chelsea FC",
+    "imageUrl": "https://polymarket-upload.s3.us-east-2.amazonaws.com/Chelsea FC-a99798da02.png",
+    "color": "#1f2fdb",
+    "abbreviation": "che"
+   },
+   "outcomes": [
+    "Yes",
+    "No"
+   ],
+   "clobTokenIds": [
+    "34364229674497198393374508217167169263219497168990490410864814672085005936470",
+    "38954299212192017582404223136179082009365783603063182529321403235849659919558"
+   ],
+   "conditionId": "0x635762800eec99e65426c710f2aee3f0028b27742084b9618deccd51bee68859",
+   "comboStatus": "enabled",
+   "marketOptions": [
+    {
+     "label": "Yes",
+     "buyYes": true
+    },
+    {
+     "label": "No",
+     "buyYes": false
+    }
+   ],
+   "sportsMarketType": "moneyline",
+   "sportsLine": null,
+   "periodType": null,
+   "periodNumber": null,
+   "gameNumber": null
+  },
+  {
+   "provider": "polymarket",
+   "marketId": "POLY-7390952",
+   "status": "open",
+   "result": null,
+   "marketResultPubkey": null,
+   "title": "Draw",
+   "openTime": 1795783843,
+   "closeTime": 1796473800,
+   "isTeamMarket": false,
+   "rulesPrimary": "In the upcoming Premier League game between Chelsea FC and Liverpool FC, originally scheduled for Saturday, December 5, 2026 at 7:30 AM ET (as of creation of the first market related to the event):\nIf the game ends in a draw, this market will resolve to \"Yes\".\nOtherwise, this market will resolve to \"No\".\nIf this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Monday, December 7, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve to \"Yes\".\nThe following abandonment rules apply only when this market's outcome was not already definitively determined under its rules before abandonment. If the game is abandoned, this market will resolve according to the official ruling of the governing body or event organizers on the abandoned game. If a result is awarded by Monday, December 7, 2026, 11:59 PM ET that determines this market's outcome, this market will resolve based on the awarded result, regardless of the score as played. If no such result is awarded and the result as played at the time of abandonment is declared to stand by Monday, December 7, 2026, 11:59 PM ET, this market will resolve based on the game as played. If the game is replayed or resumed from the point of abandonment and has an official result by Monday, December 7, 2026, 11:59 PM ET, this market will resolve based on the completed result. In any other case, this market will resolve to \"Yes\".\nThis market refers only to the outcome within the first 90 minutes of regular play plus stoppage time.\n\nRecognizable abbreviations, alternate or erroneous spellings, sponsor names, regional identifiers, and minor formatting differences in a team's or player's name will not affect resolution, provided the intended team or player can be clearly and uniquely identified as a participant in the listed fixture or competition. If a listed name has no reasonable connection to any participant, or could reasonably refer to more than one participant such that the intended team or player cannot be determined, this market will resolve as it would if the listed fixture had been canceled entirely; a listed participant who cannot be identified does not count as inactive or absent. The primary resolution source for this market will be official match information from Premier League (https://www.premierleague.com/). If the governing body or event organizers have not published final statistics within 2 hours of the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve to \"Yes\".",
+   "rulesSecondary": "",
+   "resolveAt": null,
+   "pricing": {
+    "buyYesPriceUsd": 250000,
+    "sellYesPriceUsd": 240000,
+    "sellNoPriceUsd": 750000,
+    "buyNoPriceUsd": 760000,
+    "volume": 562
+   },
+   "imageUrl": null,
+   "team": null,
+   "outcomes": [
+    "Yes",
+    "No"
+   ],
+   "clobTokenIds": [
+    "4587737607635210378669089317857166790570641128010511098823458488089329154864",
+    "85371263353309504032573589243271045856234850040144089504293318851567529115850"
+   ],
+   "conditionId": "0xfc80afec9cf8a3afd8def1f17aca04c7c3260f4e95627406f8193b95494cb244",
+   "comboStatus": "enabled",
+   "marketOptions": [
+    {
+     "label": "Yes",
+     "buyYes": true
+    },
+    {
+     "label": "No",
+     "buyYes": false
+    }
+   ],
+   "sportsMarketType": "moneyline",
+   "sportsLine": null,
+   "periodType": null,
+   "periodNumber": null,
+   "gameNumber": null
+  },
+  {
+   "provider": "polymarket",
+   "marketId": "POLY-7390953",
+   "status": "open",
+   "result": null,
+   "marketResultPubkey": null,
+   "title": "Liverpool FC",
+   "openTime": 1795783843,
+   "closeTime": 1796473800,
+   "isTeamMarket": false,
+   "rulesPrimary": "In the upcoming Premier League game between Chelsea FC and Liverpool FC, originally scheduled for Saturday, December 5, 2026 at 7:30 AM ET (as of creation of the first market related to the event):\nIf Liverpool FC wins, this market will resolve to \"Yes\".\nOtherwise, this market will resolve to \"No\".\nIf this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Monday, December 7, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve to \"No\".\nThe following abandonment rules apply only when this market's outcome was not already definitively determined under its rules before abandonment. If the game is abandoned, this market will resolve according to the official ruling of the governing body or event organizers on the abandoned game. If a result is awarded by Monday, December 7, 2026, 11:59 PM ET that determines this market's outcome, this market will resolve based on the awarded result, regardless of the score as played. If no such result is awarded and the result as played at the time of abandonment is declared to stand by Monday, December 7, 2026, 11:59 PM ET, this market will resolve based on the game as played. If the game is replayed or resumed from the point of abandonment and has an official result by Monday, December 7, 2026, 11:59 PM ET, this market will resolve based on the completed result. In any other case, this market will resolve to \"No\".\nThis market refers only to the outcome within the first 90 minutes of regular play plus stoppage time.\n\nRecognizable abbreviations, alternate or erroneous spellings, sponsor names, regional identifiers, and minor formatting differences in a team's or player's name will not affect resolution, provided the intended team or player can be clearly and uniquely identified as a participant in the listed fixture or competition. If a listed name has no reasonable connection to any participant, or could reasonably refer to more than one participant such that the intended team or player cannot be determined, this market will resolve as it would if the listed fixture had been canceled entirely; a listed participant who cannot be identified does not count as inactive or absent. The primary resolution source for this market will be official match information from Premier League (https://www.premierleague.com/). If the governing body or event organizers have not published final statistics within 2 hours of the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve to \"No\".",
+   "rulesSecondary": "",
+   "resolveAt": null,
+   "pricing": {
+    "buyYesPriceUsd": 480000,
+    "sellYesPriceUsd": 470000,
+    "sellNoPriceUsd": 520000,
+    "buyNoPriceUsd": 530000,
+    "volume": 7754
+   },
+   "imageUrl": null,
+   "team": {
+    "name": "Liverpool FC",
+    "imageUrl": "https://polymarket-upload.s3.us-east-2.amazonaws.com/Liverpool FC-ae082e3941.png",
+    "color": "#cf2029",
+    "abbreviation": "liv"
+   },
+   "outcomes": [
+    "Yes",
+    "No"
+   ],
+   "clobTokenIds": [
+    "111404428698645417450624718731143475640621724353534430434801604431421433476424",
+    "83704806557234243395684720614121286348799296110812516773471913001373279358825"
+   ],
+   "conditionId": "0x9f870c911a1af4af0ee4f7413bffd0971a06fb0e566321baa62a406b864b44fc",
+   "comboStatus": "enabled",
+   "marketOptions": [
+    {
+     "label": "Yes",
+     "buyYes": true
+    },
+    {
+     "label": "No",
+     "buyYes": false
+    }
+   ],
+   "sportsMarketType": "moneyline",
+   "sportsLine": null,
+   "periodType": null,
+   "periodNumber": null,
+   "gameNumber": null
+  },
+  {
+   "provider": "polymarket",
+   "marketId": "POLY-7393245",
+   "status": "open",
+   "result": null,
+   "marketResultPubkey": null,
+   "title": "Chelsea FC",
+   "openTime": 1795787441,
+   "closeTime": 1796473800,
+   "isTeamMarket": false,
+   "rulesPrimary": "In the upcoming Premier League game between Chelsea FC and Liverpool FC, originally scheduled for Saturday, December 5, 2026 at 7:30 AM ET (as of creation of the first market related to the event): If Chelsea FC wins within the first 45 minutes of regular play plus stoppage time, this market will resolve to \"Yes\". Otherwise, this market will resolve to \"No\". If this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Monday, December 7, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve to \"No\". If the game has an official result but the first half was not completed, this market will resolve to \"No\".  This market refers only to the outcome within the first 45 minutes of regular play plus stoppage time. Recognizable abbreviations, alternate or erroneous spellings, sponsor names, regional identifiers, and minor formatting differences in a team's or player's name will not affect resolution, provided the intended team or player can be clearly and uniquely identified as a participant in the listed fixture or competition. If a listed name has no reasonable connection to any participant, or could reasonably refer to more than one participant such that the intended team or player cannot be determined, this market will resolve as it would if the listed fixture had been canceled entirely; a listed participant who cannot be identified does not count as inactive or absent. The primary resolution source for this market will be official match information from Premier League (https://www.premierleague.com/). If the governing body or event organizers have not published final statistics within 2 hours of the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve to \"No\".",
+   "rulesSecondary": "",
+   "resolveAt": null,
+   "pricing": {
+    "buyYesPriceUsd": 260000,
+    "sellYesPriceUsd": 250000,
+    "sellNoPriceUsd": 740000,
+    "buyNoPriceUsd": 750000,
+    "volume": 0
+   },
+   "imageUrl": null,
+   "team": {
+    "name": "Chelsea FC",
+    "imageUrl": "https://polymarket-upload.s3.us-east-2.amazonaws.com/Chelsea FC-a99798da02.png",
+    "color": "#1f2fdb",
+    "abbreviation": "che"
+   },
+   "outcomes": [
+    "Yes",
+    "No"
+   ],
+   "clobTokenIds": [
+    "47778711933980552178128650199185416886428084143189113713589548607302072268685",
+    "6169902793919838251770895238434505717950085735451243939830175461661332820551"
+   ],
+   "conditionId": "0x41ad738c4fa4fbbab9d4255d60a99ed1808e8cddd3313d610c39cc318058f30b",
+   "comboStatus": "enabled",
+   "marketOptions": [
+    {
+     "label": "Yes",
+     "buyYes": true
+    },
+    {
+     "label": "No",
+     "buyYes": false
+    }
+   ],
+   "sportsMarketType": "soccer_halftime_result",
+   "sportsLine": null,
+   "periodType": null,
+   "periodNumber": null,
+   "gameNumber": null
+  }
+ ],
+ "sportsMarketGroups": []
+}
