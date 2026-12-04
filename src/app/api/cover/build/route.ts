@@ -2,6 +2,9 @@ import { NextResponse } from "next/server";
 import { PublicKey } from "@solana/web3.js";
 import { buildBuy, getMarket, MICRO } from "@/lib/jupiter";
 import { MIN_ORDER_USD, withinCap } from "@/lib/cover";
+import { BLOCKED_MESSAGE, buyingBlocked } from "@/lib/region";
+
+export const preferredRegion = "fra1";
 
 /** Safety ceiling for one cover purchase while the app is in beta. */
 const MAX_DEPOSIT_USD = Number(process.env.MAX_DEPOSIT_USD ?? 100);
@@ -13,6 +16,7 @@ export async function POST(req: Request) {
   const body = ((await req.json().catch(() => null)) ?? {}) as Body;
   const { ownerPubkey, marketId, depositUsd, neededContracts } = body;
   const bad = (error: string) => NextResponse.json({ error }, { status: 400 });
+  if (buyingBlocked(req.headers)) return NextResponse.json({ error: BLOCKED_MESSAGE }, { status: 451 });
 
   if (!ownerPubkey) return bad("Connect a wallet first.");
   try {

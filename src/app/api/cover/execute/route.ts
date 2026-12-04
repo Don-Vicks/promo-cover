@@ -1,8 +1,12 @@
 import { NextResponse } from "next/server";
 import { executeSigned } from "@/lib/jupiter";
+import { BLOCKED_MESSAGE, buyingBlocked } from "@/lib/region";
+
+export const preferredRegion = "fra1";
 
 /** Submit a wallet-signed cover purchase to Jupiter. */
 export async function POST(req: Request) {
+  if (buyingBlocked(req.headers)) return NextResponse.json({ error: BLOCKED_MESSAGE }, { status: 451 });
   const body = (await req.json().catch(() => null)) as { signedTransaction?: string; context?: unknown } | null;
   if (!body?.signedTransaction || !/^[A-Za-z0-9+/=]+$/.test(body.signedTransaction)) {
     return NextResponse.json({ error: "Missing signed transaction." }, { status: 400 });

@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { orderStatus } from "@/lib/jupiter";
 
+export const preferredRegion = "fra1";
+
 export async function GET(_req: Request, { params }: { params: Promise<{ order: string }> }) {
   const { order } = await params;
   if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(order)) {
