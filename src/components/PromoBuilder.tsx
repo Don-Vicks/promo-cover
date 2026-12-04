@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { quote } from "@/lib/cover";
+import { alternatives, breakEvenOrders, quote } from "@/lib/cover";
 
 export type MatchOption = {
   eventId: string;
@@ -28,6 +28,7 @@ export default function PromoBuilder({ matches, defaultRate }: { matches: MatchO
   const [refund, setRefund] = useState(5000);
   const [maxOrders, setMaxOrders] = useState(100);
   const [rate, setRate] = useState(defaultRate ? Math.round(defaultRate) : 1450);
+  const [profit, setProfit] = useState(1500);
 
   const q = useMemo(() => {
     if (!outcome || !(refund > 0) || !(maxOrders > 0) || !(rate > 0)) return null;
@@ -37,6 +38,12 @@ export default function PromoBuilder({ matches, defaultRate }: { matches: MatchO
       return null;
     }
   }, [outcome, refund, maxOrders, rate]);
+
+  const alts = useMemo(() => {
+    if (!match || !(refund > 0) || !(maxOrders > 0) || !(rate > 0)) return [];
+    return alternatives({ refundPerOrderNgn: refund, maxOrders }, match.outcomes, rate);
+  }, [match, refund, maxOrders, rate]);
+  const breakEven = q ? breakEvenOrders(q.costNgn, profit) : null;
 
   if (matches.length === 0) {
     return <p className="mt-8 rounded-lg border border-[var(--line)] bg-[var(--card)] p-4">No upcoming matches could be loaded from the market right now. Try again in a minute.</p>;
@@ -74,7 +81,7 @@ export default function PromoBuilder({ matches, defaultRate }: { matches: MatchO
             </div>
           </fieldset>
         )}
-        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="block text-sm text-[var(--muted)]">
             Refund per order (₦)
             <input className={field} type="number" min={1} value={refund} onChange={(e) => setRefund(Number(e.target.value))} />
@@ -86,6 +93,10 @@ export default function PromoBuilder({ matches, defaultRate }: { matches: MatchO
           <label className="block text-sm text-[var(--muted)]">
             Your ₦ per $1
             <input className={field} type="number" min={1} value={rate} onChange={(e) => setRate(Number(e.target.value))} />
+          </label>
+          <label className="block text-sm text-[var(--muted)]">
+            Your profit on one extra order (₦)
+            <input className={field} type="number" min={0} value={profit} onChange={(e) => setProfit(Number(e.target.value))} />
           </label>
         </div>
       </section>
@@ -110,6 +121,11 @@ export default function PromoBuilder({ matches, defaultRate }: { matches: MatchO
             <dt className="text-[var(--muted)]">Market price</dt><dd>{usd(q.priceUsd)} each ({Math.round(q.impliedChance * 100)}% chance)</dd>
             <dt className="text-[var(--muted)]">Premium + fee</dt><dd>{usd(q.premiumUsd)} + {usd(q.feeUsd)} = {usd(q.costUsd)}</dd>
           </dl>
+          {breakEven !== null && (
+            <p className="mt-3 rounded-md bg-[var(--bg)] px-3 py-2 text-sm">
+              The promo pays for its cover if it brings in <strong>{breakEven.toLocaleString("en-NG")} extra orders</strong>.
+            </p>
+          )}
           {q.belowMinimum && (
             <p className="mt-3 text-sm text-[var(--warn)]">The market&rsquo;s minimum order is $5. Cover is bought once qualifying orders add up to that.</p>
           )}
@@ -120,6 +136,39 @@ export default function PromoBuilder({ matches, defaultRate }: { matches: MatchO
           </p>
         </section>
       )}
+
+      {q && alts.length > 0 && (
+        <section className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-5">
+          <h2 className="font-semibold">3. Make it cheaper</h2>
+          <p className="mt-1 text-sm text-[var(--muted)]">The same {maxOrders.toLocaleString("en-NG")} orders, run other ways on this match.</p>
+          <ul className="mt-3 divide-y divide-[var(--line)] text-sm">
+            {alts.map((a) => {
+              const current = a.marketId === outcome?.marketId && a.refundShare === 1;
+              const pick = () => {
+                setOutcomeIdx(match!.outcomes.findIndex((o) => o.marketId === a.marketId));
+                if (a.refundShare === 0.5) setRefund(Math.round(refund / 2));
+              };
+              return (
+                <li key={`${a.marketId}-${a.refundShare}`} className="flex items-center justify-between gap-3 py-2">
+                  <span>
+                    {a.refundShare === 1 ? "Free" : "Half price"} if &ldquo;{a.label}&rdquo;
+                    {current && <span className="ml-2 text-[var(--muted)]">(current)</span>}
+                  </span>
+                  <span className="flex items-center gap-3">
+                    <span className="font-medium">{naira(a.quote.costNgn)}</span>
+                    {!current && (
+                      <button type="button" onClick={pick} className="rounded border border-[var(--line)] px-2 py-1 text-xs">
+                        Use
+                      </button>
+                    )}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
     </div>
   );
 }
