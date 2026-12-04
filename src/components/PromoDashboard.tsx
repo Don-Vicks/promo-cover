@@ -7,10 +7,12 @@ import { coverage, pastCutoff, promoPhase, refundsOwedNgn, type BuyEntry, type P
 import { loadPromo, newId, savePromo } from "@/lib/store";
 import BuyCover, { short, Tx } from "./BuyCover";
 import Receipt from "./Receipt";
+import ResultPanel, { type PositionMoney } from "./ResultPanel";
+import { resultState } from "@/lib/result";
 
 const naira = (n: number) => "₦" + Math.round(n).toLocaleString("en-NG");
 
-type PositionInfo = {
+type PositionInfo = Partial<PositionMoney> & {
   exists: boolean;
   contractsMicro: number;
   market: { status: string; result: string | null; priceUsd: number } | null;
@@ -154,6 +156,8 @@ export default function PromoDashboard({ id }: { id: string }) {
         {posError && <p className="mt-2 text-sm text-[var(--warn)]">{posError}</p>}
         {!promo.positionPubkey ? (
           <p className="mt-2 text-sm text-[var(--muted)]">No cover bought yet.</p>
+        ) : !pos && !posError ? (
+          <p className="mt-2 text-sm text-[var(--muted)]">Checking cover with the market…</p>
         ) : (
           <div className="mt-2 text-sm">
             <p className="text-lg font-semibold">
@@ -217,6 +221,28 @@ export default function PromoDashboard({ id }: { id: string }) {
         <p className="text-sm text-[var(--muted)]">
           The next top-up appears once uncovered orders are worth $5 (the market&rsquo;s minimum), or 40 minutes before kickoff.
         </p>
+      )}
+
+      {promo.positionPubkey && pos && (
+        <ResultPanel
+          promo={promo}
+          state={resultState(
+            { marketStatus: pos.market?.status ?? null, marketResult: pos.market?.result ?? null, claimed: pos.claimed ?? false },
+            now,
+            promo.kickoff,
+          )}
+          money={{
+            claimable: pos.claimable ?? false,
+            claimed: pos.claimed ?? false,
+            claimedUsd: pos.claimedUsd ?? 0,
+            totalCostUsd: pos.totalCostUsd ?? 0,
+            feesPaidUsd: pos.feesPaidUsd ?? 0,
+            payoutUsd: pos.payoutUsd ?? 0,
+          }}
+          contracts={cov.contracts}
+          onRefresh={refresh}
+          onClaimed={(claimSig) => update((p) => ({ ...p, claimSig }))}
+        />
       )}
 
       <OrderLog promo={promo} locked={phase !== "open"} update={update} coveredNgn={cov.coveredNgn} />

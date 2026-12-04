@@ -23,6 +23,7 @@ export type BuyEntry = {
 export type PromoRecord = {
   id: string;
   memoSig?: string;
+  claimSig?: string;
   shop: string;
   eventId: string;
   marketId: string;
