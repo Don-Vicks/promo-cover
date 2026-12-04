@@ -85,6 +85,7 @@ export async function POST(req: Request) {
 function friendly(msg: string): string {
   if (/unsupported_region/i.test(msg)) return "Jupiter doesn't accept orders from this region.";
   if (/insufficient|balance/i.test(msg)) return "Not enough USDC in this wallet.";
+  if (/simulation_failed/i.test(msg)) return "The order failed a test run. Check the wallet holds enough USDC and a little SOL for fees.";
   if (/Minimum order/i.test(msg)) return "The minimum cover is $5.";
   if (/ 429 |rate limit/i.test(msg)) return "The market is busy. Try again in a few seconds.";
   return "Jupiter couldn't build the order. Try again shortly.";
