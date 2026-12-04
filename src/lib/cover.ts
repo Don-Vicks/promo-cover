@@ -152,12 +152,13 @@ export function depositUsd(contracts: number, priceUsd: number): number {
 }
 
 /**
- * Hedge-only guard: cover must never pay out more than the promo can cost.
- * The only allowed excess is what Jupiter's $5 minimum forces, plus 5% for
- * price movement between quote and fill.
+ * Hedge-only guard: the position's payout must never exceed what the promo
+ * can cost. The only allowed excess is what Jupiter's $5 minimum can force
+ * (one minimum order's worth of contracts, e.g. the last top-up at the
+ * cutoff), or 5% for price movement between quote and fill, whichever is larger.
  */
 export function withinCap(args: { payoutUsd: number; neededContracts: number; priceUsd: number }): boolean {
   const minContracts = Math.ceil(MIN_ORDER_USD / args.priceUsd - 1e-9);
-  const allowed = Math.max(args.neededContracts, minContracts) * 1.05;
+  const allowed = Math.max(args.neededContracts * 1.05, args.neededContracts + minContracts);
   return args.payoutUsd <= allowed;
 }

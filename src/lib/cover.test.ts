@@ -89,4 +89,8 @@ test("hedge-only guard rejects cover bigger than the promo", () => {
   assert.equal(withinCap({ payoutUsd: 500, neededContracts: 345, priceUsd: 0.28 }), false);
   // Small promo: the $5 minimum (18 contracts at 28¢) is allowed even though only 4 are needed.
   assert.equal(withinCap({ payoutUsd: 18, neededContracts: 4, priceUsd: 0.28 }), true);
+  // Cutoff top-up: held 21, need 35, the last buy is rounded up to 18 → 39 in the position.
+  assert.equal(withinCap({ payoutUsd: 39, neededContracts: 35, priceUsd: 0.28 }), true);
+  // But never two minimum orders' worth over.
+  assert.equal(withinCap({ payoutUsd: 35 + 2 * 18, neededContracts: 35, priceUsd: 0.28 }), false);
 });
