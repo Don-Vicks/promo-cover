@@ -134,3 +134,63 @@ export async function getMarket(marketId: string, apiKey?: string): Promise<Mark
   const r = await get<Market | { data: Market }>(`/markets/${marketId}`, apiKey);
   return "data" in r ? r.data : r;
 }
+
+// ---- Buying cover ----------------------------------------------------------
+
+export const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+
+async function post<T>(path: string, body: unknown, apiKey?: string): Promise<T> {
+  const res = await fetch(`${JUP_BASE}${path}`, {
+    method: "POST",
+    headers: { "content-type": "application/json", ...(apiKey ? { "x-api-key": apiKey } : {}) },
+    body: JSON.stringify(body),
+    cache: "no-store",
+  });
+  const text = await res.text();
+  if (!res.ok) throw new Error(`Jupiter ${path}: ${res.status} ${text}`);
+  return JSON.parse(text) as T;
+}
+
+export type BuildOrderResponse = {
+  transaction: string;
+  txMeta?: { blockhash: string; lastValidBlockHeight: number };
+  execution?: { context: unknown };
+  order: {
+    orderPubkey: string | null;
+    positionPubkey: string;
+    marketId: string;
+    contractsDecimal?: string;
+    orderCostUsd?: string;
+    estimatedTotalFeeUsd?: string;
+    payoutUsd?: string;
+    maxBuyPriceUsd?: string | null;
+  };
+};
+
+/** Unsigned USDC buy of YES contracts, sized by deposit (micro-USDC as a string). */
+export function buildBuy(
+  args: { ownerPubkey: string; marketId: string; depositMicro: string },
+  apiKey?: string,
+): Promise<BuildOrderResponse> {
+  return post("/orders", {
+    ownerPubkey: args.ownerPubkey,
+    marketId: args.marketId,
+    isYes: true,
+    isBuy: true,
+    depositAmount: args.depositMicro,
+    depositMint: USDC_MINT,
+  }, apiKey);
+}
+
+export type ExecuteResponse = { status: string; signature?: string | null; error?: string | null };
+
+/** Submit a signed order with the build's execution context, unchanged. */
+export function executeSigned(args: { signedTransaction: string; context?: unknown }, apiKey?: string): Promise<ExecuteResponse> {
+  return post("/execute", args, apiKey);
+}
+
+export type OrderStatus = { status: string; latestEventType?: string; latestSignature?: string };
+
+export function orderStatus(orderPubkey: string, apiKey?: string): Promise<OrderStatus> {
+  return get(`/orders/status/${orderPubkey}`, apiKey);
+}
