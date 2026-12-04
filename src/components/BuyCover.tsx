@@ -61,7 +61,15 @@ function saveRecord(promo: PromoSummary, p: Preview, signature: string | null) {
   }
 }
 
-export default function BuyCover({ promo, q }: { promo: PromoSummary; q: Quote }) {
+export default function BuyCover({
+  promo,
+  q,
+  disabledReason = null,
+}: {
+  promo: PromoSummary;
+  q: Quote;
+  disabledReason?: string | null;
+}) {
   const { publicKey, signTransaction, connected } = useWallet();
   const [step, setStep] = useState<Step>({ kind: "idle" });
   const deposit = depositUsd(q.contracts, q.priceUsd);
@@ -123,9 +131,10 @@ export default function BuyCover({ promo, q }: { promo: PromoSummary; q: Quote }
         Pays {usd(q.contracts)} in USDC to your wallet if it&rsquo;s &ldquo;{promo.outcome}&rdquo;. You sign it in your
         own wallet; Promo Cover never holds your money.
       </p>
-      <div className="mt-4 flex flex-wrap items-center gap-3">
+      {disabledReason && <p className="mt-4 text-sm text-[var(--warn)]">{disabledReason}</p>}
+      <div className={`mt-4 flex flex-wrap items-center gap-3 ${disabledReason ? "hidden" : ""}`}>
         <WalletMultiButton />
-        {connected && (step.kind === "idle" || step.kind === "error") && (
+        {connected && !disabledReason && (step.kind === "idle" || step.kind === "error") && (
           <button
             type="button"
             onClick={preview}

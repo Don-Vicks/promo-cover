@@ -4,13 +4,8 @@ import { useMemo, useState } from "react";
 import { alternatives, breakEvenOrders, quote } from "@/lib/cover";
 import BuyCover from "./BuyCover";
 
-export type MatchOption = {
-  eventId: string;
-  title: string;
-  league: string;
-  kickoff: string;
-  outcomes: { label: string; marketId: string; buyYes: number }[];
-};
+import type { MatchOption } from "@/lib/matches";
+export type { MatchOption };
 
 const naira = (n: number) => "₦" + Math.round(n).toLocaleString("en-NG");
 const usd = (n: number) => "$" + n.toFixed(2);
@@ -21,7 +16,15 @@ function kickoffLabel(iso: string) {
   }) + " WAT";
 }
 
-export default function PromoBuilder({ matches, defaultRate }: { matches: MatchOption[]; defaultRate: number | null }) {
+export default function PromoBuilder({
+  matches,
+  defaultRate,
+  buyDisabledReason = null,
+}: {
+  matches: MatchOption[];
+  defaultRate: number | null;
+  buyDisabledReason?: string | null;
+}) {
   const [eventId, setEventId] = useState(matches[0]?.eventId ?? "");
   const match = matches.find((m) => m.eventId === eventId);
   const [outcomeIdx, setOutcomeIdx] = useState(0);
@@ -173,6 +176,7 @@ export default function PromoBuilder({ matches, defaultRate }: { matches: MatchO
       {q && outcome && match && (
         <BuyCover
           q={q}
+          disabledReason={buyDisabledReason}
           promo={{
             eventId: match.eventId,
             match: match.title,
