@@ -39,16 +39,20 @@ export default function PromoBuilder({
   matches,
   defaultRate,
   buyDisabledReason = null,
+  initial = null,
 }: {
+  /** Pre-selection from the landing page: a match, and optionally an outcome. */
+  initial?: { eventId: string; idx: number | null } | null;
   matches: MatchOption[];
   defaultRate: number | null;
   buyDisabledReason?: string | null;
 }) {
   const router = useRouter();
   const top = useRef<HTMLDivElement>(null);
-  const [step, setStep] = useState<Step>(1);
-  const [pick, setPick] = useState<Pick | null>(null);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const start0 = initial && matches.some((m) => m.eventId === initial.eventId) ? initial : null;
+  const [step, setStep] = useState<Step>(start0?.idx != null ? 2 : 1);
+  const [pick, setPick] = useState<Pick | null>(start0?.idx != null ? { eventId: start0.eventId, idx: start0.idx } : null);
+  const [openId, setOpenId] = useState<string | null>(start0?.eventId ?? null);
   const [league, setLeague] = useState<League>("all");
   const [refund, setRefund] = useState(5000);
   const [maxOrders, setMaxOrders] = useState(100);
@@ -58,7 +62,7 @@ export default function PromoBuilder({
   const [shop, setShop] = useState("");
   const [mine, setMine] = useState<PromoRecord[]>([]);
   const [now, setNow] = useState<number | null>(null);
-  const [showAll, setShowAll] = useState(false);
+  const [showAll, setShowAll] = useState(!!start0); // a pre-selected match must be visible
 
   useEffect(() => {
     setMine(listPromos().slice(-3).reverse());

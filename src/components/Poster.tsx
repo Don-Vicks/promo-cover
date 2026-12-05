@@ -36,7 +36,7 @@ export default function Poster({ id }: { id: string }) {
       <main className="mx-auto max-w-xl px-4 py-10">
         <Card>
           <p className="font-semibold">This promo isn&rsquo;t saved in this browser</p>
-          <ButtonLink href="/" className="mt-4">Set up a promo</ButtonLink>
+          <ButtonLink href="/new" className="mt-4">Set up a promo</ButtonLink>
         </Card>
       </main>
     );

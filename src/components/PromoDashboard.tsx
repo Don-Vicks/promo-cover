@@ -113,7 +113,7 @@ export default function PromoDashboard({ id }: { id: string }) {
           <Card>
             <p className="font-semibold">This promo isn&rsquo;t saved in this browser</p>
             <p className="mt-1 text-sm text-muted">Promos are kept on the device that set them up. Open it there, or set up a new one.</p>
-            <ButtonLink href="/" className="mt-4">Set up a promo</ButtonLink>
+            <ButtonLink href="/new" className="mt-4">Set up a promo</ButtonLink>
           </Card>
         </main>
       </>
