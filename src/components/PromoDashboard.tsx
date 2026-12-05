@@ -149,6 +149,10 @@ export default function PromoDashboard({ id }: { id: string }) {
           Refund {naira(promo.refundPerOrderNgn)} per order, up to {promo.maxOrders.toLocaleString("en-NG")} orders
           (most it can cost: {naira(promo.refundPerOrderNgn * promo.maxOrders)}).
         </p>
+        <p className="mt-2 text-sm">
+          <Link className="underline" href={`/shop/${promo.id}/poster`}>Poster for your counter</Link>
+          {promo.memoSig && <> · <a className="underline" href={`/p/${promo.memoSig}`}>Public receipt</a></>}
+        </p>
       </section>
 
       <section className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-5">

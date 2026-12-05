@@ -37,3 +37,22 @@ body {
   font-size: 15px !important;
   border-radius: 6px !important;
 }
+
+/* Printable poster: A4, no browser margins, no on-screen controls. */
+@page {
+  size: A4;
+  margin: 0;
+}
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+  .poster {
+    min-height: 297mm;
+    max-width: none;
+    padding: 18mm;
+  }
+}

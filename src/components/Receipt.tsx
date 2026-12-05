@@ -73,6 +73,12 @@ export default function Receipt({ promo, onWritten }: { promo: PromoRecord; onWr
             <p className="mt-2 break-all"><a className="underline" href={url} target="_blank" rel="noreferrer">{url}</a></p>
             <p className="mt-2">Receipt code <code>{hash}</code> · on Solana: <Tx sig={promo.memoSig} /></p>
             <p className="mt-2 text-xs text-[var(--muted)]">{RULES_TEXT}</p>
+            <a
+              href={`/shop/${promo.id}/poster`}
+              className="mt-3 inline-block rounded-md bg-[var(--accent)] px-4 py-2 font-medium text-[var(--accent-ink)]"
+            >
+              Print the poster
+            </a>
           </div>
         </div>
       ) : !promo.positionPubkey ? (
@@ -97,6 +103,7 @@ export default function Receipt({ promo, onWritten }: { promo: PromoRecord; onWr
               </button>
             )}
           </div>
+          {connected && <LowSolWarning />}
           {state.kind === "error" && (
             <p className="mt-2 text-[var(--warn)]">
               {state.message}
