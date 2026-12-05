@@ -4,6 +4,17 @@ A shop runs a match-day promo ("free if Arsenal win") and caps its worst case by
 
 **Start here:** [docs/HANDOFF.md](docs/HANDOFF.md) (current state and next steps), [docs/HACKATHON.md](docs/HACKATHON.md) (requirements and checklist), [docs/PRD.md](docs/PRD.md) (product spec), [docs/PLAN.md](docs/PLAN.md) (plan and open decisions), [docs/pitch-script.md](docs/pitch-script.md) (video).
 
+**Status (5 Dec):** everything is built and live at https://promo-cover.vercel.app (mainnet):
+- quote, worst case and make it cheaper;
+- buy cover from the shop's wallet, upfront or as orders come in;
+- order log with the kickoff cutoff;
+- SPL Memo receipt and the public `/p/` check page;
+- A4 poster with a QR code;
+- claim, refund list and CSV, net cost;
+- safety guards and 23 tests.
+
+**Nothing has run with real money yet** (decision D1 is open). Next: Sunday's live promo (D2), the video, making the repo public, and submitting on Tue 8 Dec. Details are in HANDOFF.md.
+
 ## Hard rules
 
 - **No real money without Victor's explicit yes, each time.** That covers buying cover, writing a memo (SOL fee) and claiming on mainnet. D1 is open: "not yet". Never treat an earlier yes as standing.
