@@ -1,19 +1,28 @@
 import { notFound } from "next/navigation";
+import { CircleCheck, CircleAlert, Clock } from "lucide-react";
 import { readReceipt } from "@/lib/receipt";
+import { gameFor, sameTeam, teamsFromRules, type Game } from "@/lib/espn";
 import { RULES_TEXT } from "@/lib/promo";
+import { clean, count, kickoffLabel, naira, short, usd } from "@/lib/format";
+import { Badge, Card, Crest, ExternalLink, Kicker, Logo, Meter, Rows } from "@/components/ui";
 
 // Public promo receipt: no wallet, phone-first. The id is the memo signature.
 export const preferredRegion = "fra1";
 export const revalidate = 60;
 export const metadata = { title: "Promo receipt · Promo Cover" };
 
-const naira = (n: number) => "₦" + Math.round(n).toLocaleString("en-NG");
-const short = (s: string) => `${s.slice(0, 4)}…${s.slice(-4)}`;
-
-function kickoffLabel(unix: number) {
-  return new Date(unix * 1000).toLocaleString("en-GB", {
-    weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Lagos",
-  }) + " WAT";
+function Shell({ children, band }: { children: React.ReactNode; band: React.ReactNode }) {
+  return (
+    <>
+      <header className="hero-band px-5 pb-16 pt-5">
+        <div className="mx-auto max-w-md">
+          <Logo />
+          <div className="mt-8">{band}</div>
+        </div>
+      </header>
+      <main className="mx-auto -mt-8 max-w-md space-y-4 px-4 pb-16">{children}</main>
+    </>
+  );
 }
 
 export default async function ReceiptPage({ params }: { params: Promise<{ id: string }> }) {
@@ -23,70 +32,128 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
 
   if (view.kind === "confirming") {
     return (
-      <main className="mx-auto max-w-md px-4 py-10">
-        <p className="text-sm font-medium text-[var(--accent)]">Promo Cover</p>
-        <h1 className="mt-2 text-xl font-semibold">Still confirming</h1>
-        <p className="mt-2 text-[var(--muted)]">This receipt was just written to Solana. Refresh in a minute.</p>
-      </main>
+      <Shell
+        band={
+          <>
+            <Clock aria-hidden className="size-10 text-on-hero-muted" strokeWidth={1.75} />
+            <h1 className="mt-3 text-[34px] font-semibold leading-tight tracking-[-0.03em]">Still confirming</h1>
+          </>
+        }
+      >
+        <Card>
+          <p className="text-sm">This receipt was just written to Solana. Refresh in a minute.</p>
+        </Card>
+      </Shell>
     );
   }
 
   const { terms, cover, market, signer } = view;
+  // Teams, crests and live score from ESPN. Display only.
+  const names = teamsFromRules(market?.rulesPrimary ?? "");
+  const game: Game | null = names.length ? await gameFor(terms.k * 1000, names).catch(() => null) : null;
+  const outcome = !market
+    ? null
+    : market.title === "Draw"
+      ? "it’s a draw"
+      : `${game ? (sameTeam(market.title, game.home.fullName) ? game.home.name : sameTeam(market.title, game.away.fullName) ? game.away.name : clean(market.title)) : clean(market.title)} win`;
+  const before = !market || (market.status !== "cancelled" && market.result === null && Date.now() < terms.k * 1000);
   const status = !market
-    ? "Market status unavailable right now"
+    ? "Match status unavailable right now"
     : market.status === "cancelled"
       ? "Match cancelled: the promo is void, no refunds"
       : market.result === "yes"
         ? "It happened: the cover paid out, refunds are due"
         : market.result === "no"
-          ? "It didn't happen: no refunds due"
-          : Date.now() < terms.k * 1000
-            ? `Kickoff ${kickoffLabel(terms.k)}`
+          ? "It didn’t happen: no refunds due"
+          : before
+            ? `Kickoff ${kickoffLabel(terms.k * 1000)}`
             : "Match under way or awaiting the result";
 
-  return (
-    <main className="mx-auto max-w-md px-4 py-10">
-      <p className="text-sm font-medium text-[var(--accent)]">Promo Cover</p>
-
-      {cover.state === "covered" && (
-        <h1 className="mt-2 text-2xl font-semibold">
-          {cover.coverage.full ? "✔ This promo is covered" : `Covered up to ${naira(cover.coverage.coveredNgn)}`}
+  const full = cover.state === "covered" && cover.coverage.full;
+  const band =
+    cover.state === "mismatch" ? (
+      <>
+        <CircleAlert aria-hidden className="size-11 text-[#ff8a7a]" strokeWidth={1.75} />
+        <h1 className="mt-3 text-[34px] font-semibold leading-tight tracking-[-0.03em]">Receipt doesn&rsquo;t match its cover</h1>
+        <p className="mt-2 text-sm text-on-hero-muted">{cover.reason}</p>
+      </>
+    ) : cover.state === "covered" ? (
+      <>
+        <CircleCheck aria-hidden className="size-11 text-sand" strokeWidth={1.75} />
+        <h1 className="mt-3 text-[38px] font-semibold leading-[1.02] tracking-[-0.03em]">
+          {full ? "This promo is covered" : `Covered up to ${naira(cover.coverage.coveredNgn)}`}
         </h1>
-      )}
-      {cover.state === "not-covered-yet" && <h1 className="mt-2 text-2xl font-semibold">Not covered yet</h1>}
-      {cover.state === "unavailable" && <h1 className="mt-2 text-2xl font-semibold">Promo receipt</h1>}
-      {cover.state === "mismatch" && (
-        <p className="mt-2 rounded-md border border-red-500 px-3 py-2 font-semibold text-red-600">
-          Receipt doesn&rsquo;t match its cover. {cover.reason}
+        <Meter onHero className="mt-5" value={cover.coverage.capNgn ? cover.coverage.coveredNgn / cover.coverage.capNgn : 0} />
+        <p className="mt-2 text-sm text-on-hero-muted">
+          {naira(cover.coverage.coveredNgn)} of {naira(cover.coverage.capNgn)} in refunds
         </p>
-      )}
+      </>
+    ) : cover.state === "not-covered-yet" ? (
+      <>
+        <Clock aria-hidden className="size-10 text-on-hero-muted" strokeWidth={1.75} />
+        <h1 className="mt-3 text-[34px] font-semibold leading-tight tracking-[-0.03em]">Not covered yet</h1>
+        <p className="mt-2 text-sm text-on-hero-muted">The shop hasn&rsquo;t bought cover for this promo yet.</p>
+      </>
+    ) : (
+      <>
+        <h1 className="text-[34px] font-semibold leading-tight tracking-[-0.03em]">Promo receipt</h1>
+        <p className="mt-2 text-sm text-on-hero-muted">Cover status is unavailable right now. The links below still work.</p>
+      </>
+    );
 
-      <section className="mt-4 rounded-xl border border-[var(--line)] bg-[var(--card)] p-5 text-sm">
-        {market && <p className="font-medium">{market.title}</p>}
-        <p className="mt-1">Refund {naira(terms.r)} per order, up to {terms.n.toLocaleString("en-NG")} orders.</p>
+  return (
+    <Shell band={band}>
+      <Card>
+        <Kicker>The promo</Kicker>
+        {outcome && <p className="mt-1 text-xl font-bold tracking-tight">Free if {outcome}</p>}
+        {game ? (
+          <div className="mt-3 flex items-center gap-2.5 text-[15px] font-semibold">
+            <Crest logo={game.home.logo} name={game.home.name} size={28} />
+            <span className="truncate">{game.home.name}</span>
+            {game.state !== "pre" ? (
+              <span className="rounded-lg bg-primary px-2 py-0.5 font-bold tabular-nums text-on-primary">
+                {game.home.score ?? 0}–{game.away.score ?? 0}
+              </span>
+            ) : (
+              <span className="text-muted">v</span>
+            )}
+            <span className="truncate">{game.away.name}</span>
+            <Crest logo={game.away.logo} name={game.away.name} size={28} />
+          </div>
+        ) : (
+          names.length === 2 && <p className="mt-1 text-sm text-muted">{clean(names[0])} v {clean(names[1])}</p>
+        )}
+        {game && <p className="mt-1.5 text-[13px] text-muted">{game.state === "in" ? `Live ${game.clock ?? ""}` : game.state === "post" ? game.detail : kickoffLabel(terms.k * 1000)}{game.venue ? ` · ${game.venue}` : ""}</p>}
+        <p className="mt-3 text-sm">
+          Refund up to {naira(terms.r)} per order, for up to {count(terms.n)} orders.
+        </p>
+        <div className="mt-4">
+          <Badge tone={before ? "neutral" : market?.result === "yes" ? "covered" : "neutral"}>{status}</Badge>
+        </div>
         {cover.state === "covered" && (
-          <p className="mt-1">
-            Cover: {cover.coverage.contracts.toFixed(2)} contracts pay ${cover.coverage.payoutUsd.toFixed(2)} (about{" "}
-            {naira(cover.coverage.coveredNgn)}) if it happens, against refunds of up to {naira(cover.coverage.capNgn)}.
+          <p className="mt-4 text-sm text-muted">
+            If it happens, the cover pays {usd(cover.coverage.payoutUsd)} (about {naira(cover.coverage.coveredNgn)}) to the shop for refunds.
           </p>
         )}
-        {cover.state === "not-covered-yet" && <p className="mt-1">The shop hasn&rsquo;t bought cover for this promo yet.</p>}
-        {cover.state === "unavailable" && <p className="mt-1">Cover status is unavailable right now. The links below still work.</p>}
-        <p className="mt-3 font-medium">{status}</p>
-        <p className="mt-3 text-xs text-[var(--muted)]">{RULES_TEXT}</p>
-      </section>
+      </Card>
 
-      <p className="mt-4 text-sm">
-        Receipt code <code>{terms.h}</code> · match it to the poster.
+      <Card>
+        <Kicker>Check it yourself</Kicker>
+        <Rows
+          className="mt-1"
+          rows={[
+            ["Receipt code", <span key="h" className="font-mono">{terms.h}</span>],
+            ["Promo terms", <ExternalLink key="t" href={`https://solscan.io/tx/${id}`}>On Solana</ExternalLink>],
+            ["Cover", <ExternalLink key="c" href={`https://solscan.io/account/${terms.p}`}>Position</ExternalLink>],
+            ["Signed by shop wallet", <span key="s" className="font-mono">{short(signer)}</span>],
+          ]}
+        />
+        <p className="mt-3 text-[13px] text-muted">Match the receipt code with the one on the shop&rsquo;s poster.</p>
+      </Card>
+
+      <p className="px-1 text-xs leading-relaxed text-muted">
+        {RULES_TEXT} Promo Cover doesn&rsquo;t pay refunds. The shop does, the way it usually pays. Not financial advice.
       </p>
-      <ul className="mt-2 space-y-1 text-sm">
-        <li><a className="underline" href={`https://solscan.io/tx/${id}`} target="_blank" rel="noreferrer">Terms on Solana ↗</a></li>
-        <li><a className="underline" href={`https://solscan.io/account/${terms.p}`} target="_blank" rel="noreferrer">Cover position ↗</a></li>
-        <li className="text-[var(--muted)]">Signed by the shop&rsquo;s wallet {short(signer)}</li>
-      </ul>
-      <p className="mt-6 text-xs text-[var(--muted)]">
-        Promo Cover doesn&rsquo;t pay refunds. The shop does, the way it usually pays. Not financial advice.
-      </p>
-    </main>
+    </Shell>
   );
 }
