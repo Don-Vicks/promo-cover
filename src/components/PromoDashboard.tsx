@@ -141,7 +141,7 @@ export default function PromoDashboard({ id }: { id: string }) {
             <h1 className="text-xl font-semibold">Free if &ldquo;{promo.outcome}&rdquo;</h1>
             <p className="text-sm">{promo.match} · {kickoffLabel(promo.kickoff)}</p>
           </div>
-          <span className={`rounded-full px-3 py-1 text-xs font-medium ${phase === "open" ? "bg-[var(--accent)] text-white" : "border border-[var(--line)]"}`}>
+          <span className={`rounded-full px-3 py-1 text-xs font-medium ${phase === "open" ? "bg-[var(--accent)] text-[var(--accent-ink)]" : "border border-[var(--line)]"}`}>
             {phase === "open" ? "Taking orders" : cutoff ? "Closed: kickoff soon" : "Full"}
           </span>
         </div>
@@ -297,7 +297,7 @@ function OrderLog({
             Order (₦, optional)
             <input className={field} type="number" min={0} value={amount} onChange={(e) => setAmount(e.target.value === "" ? "" : Number(e.target.value))} />
           </label>
-          <button type="submit" className="rounded-md bg-[var(--accent)] px-4 py-2 font-medium text-white">Add order</button>
+          <button type="submit" className="rounded-md bg-[var(--accent)] px-4 py-2 font-medium text-[var(--accent-ink)]">Add order</button>
         </form>
       )}
       {locked && <p className="mt-3 text-sm text-[var(--muted)]">The promo is closed to new orders.</p>}

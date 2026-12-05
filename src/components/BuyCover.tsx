@@ -130,7 +130,7 @@ export default function BuyCover({
       <div className={`mt-4 flex flex-wrap items-center gap-3 ${disabledReason ? "hidden" : ""}`}>
         <WalletMultiButton />
         {connected && !disabledReason && (step.kind === "idle" || step.kind === "error" || step.kind === "done") && (
-          <button type="button" onClick={preview} className="rounded-md bg-[var(--accent)] px-4 py-2 font-medium text-white">
+          <button type="button" onClick={preview} className="rounded-md bg-[var(--accent)] px-4 py-2 font-medium text-[var(--accent-ink)]">
             Get exact price for {usd(deposit)}
           </button>
         )}
@@ -150,7 +150,7 @@ export default function BuyCover({
             type="button"
             disabled={step.kind === "signing"}
             onClick={() => buy(step.p)}
-            className="mt-4 rounded-md bg-[var(--accent)] px-4 py-2 font-medium text-white disabled:opacity-60"
+            className="mt-4 rounded-md bg-[var(--accent)] px-4 py-2 font-medium text-[var(--accent-ink)] disabled:opacity-60"
           >
             {step.kind === "signing" ? "Waiting for your wallet…" : "Sign and buy cover"}
           </button>

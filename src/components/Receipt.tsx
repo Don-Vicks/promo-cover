@@ -91,7 +91,7 @@ export default function Receipt({ promo, onWritten }: { promo: PromoRecord; onWr
                 type="button"
                 disabled={state.kind === "signing" || state.kind === "sent"}
                 onClick={write}
-                className="rounded-md bg-[var(--accent)] px-4 py-2 font-medium text-white disabled:opacity-60"
+                className="rounded-md bg-[var(--accent)] px-4 py-2 font-medium text-[var(--accent-ink)] disabled:opacity-60"
               >
                 {state.kind === "signing" ? "Waiting for your wallet…" : state.kind === "sent" ? "Confirming…" : "Write receipt on Solana"}
               </button>

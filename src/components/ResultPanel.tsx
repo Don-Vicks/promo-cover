@@ -144,7 +144,7 @@ export default function ResultPanel({
                     type="button"
                     onClick={claim}
                     disabled={step.kind !== "idle" && step.kind !== "error"}
-                    className="rounded-md bg-[var(--accent)] px-4 py-2 font-medium text-white disabled:opacity-60"
+                    className="rounded-md bg-[var(--accent)] px-4 py-2 font-medium text-[var(--accent-ink)] disabled:opacity-60"
                   >
                     {step.kind === "building" ? "Preparing…" : step.kind === "signing" ? "Waiting for your wallet…" : step.kind === "confirming" ? "Confirming…" : "Claim payout"}
                   </button>

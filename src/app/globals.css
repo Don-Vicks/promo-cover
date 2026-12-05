@@ -27,3 +27,13 @@ body {
   color: var(--ink);
   font-feature-settings: "tnum";
 }
+
+/* Wallet button in the app's colours instead of the adapter's default purple. */
+.wallet-adapter-button-trigger {
+  background: var(--accent) !important;
+  color: var(--accent-ink) !important;
+  height: 40px !important;
+  padding: 0 16px !important;
+  font-size: 15px !important;
+  border-radius: 6px !important;
+}

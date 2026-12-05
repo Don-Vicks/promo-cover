@@ -210,7 +210,7 @@ export default function PromoBuilder({
               });
               router.push(`/shop/${id}`);
             }}
-            className="mt-4 rounded-md bg-[var(--accent)] px-4 py-2 font-medium text-white disabled:opacity-50"
+            className="mt-4 rounded-md bg-[var(--accent)] px-4 py-2 font-medium text-[var(--accent-ink)] disabled:opacity-50"
           >
             Start this promo
           </button>
