@@ -5,8 +5,11 @@ import { Buffer } from "buffer";
 import QRCode from "qrcode";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { PublicKey, Transaction, TransactionInstruction } from "@solana/web3.js";
+import { Copy, Printer, Share2 } from "lucide-react";
 import { MEMO_PROGRAM_ID, memoText, RULES_TEXT, termsHash, type PromoRecord } from "@/lib/promo";
+import { naira, outcomePhrase } from "@/lib/format";
 import { LowSolWarning, Tx, WalletMultiButton } from "./BuyCover";
+import { Badge, Button, ButtonLink, Card, Kicker, Notice, useCopy } from "./ui";
 
 type State =
   | { kind: "idle" }
@@ -25,6 +28,7 @@ export default function Receipt({ promo, onWritten }: { promo: PromoRecord; onWr
   const [state, setState] = useState<State>({ kind: "idle" });
   const [hash, setHash] = useState<string>("");
   const [qr, setQr] = useState<string>("");
+  const { copied, copy } = useCopy();
   const url = promo.memoSig && typeof window !== "undefined" ? `${window.location.origin}/p/${promo.memoSig}` : null;
 
   useEffect(() => {
@@ -33,7 +37,7 @@ export default function Receipt({ promo, onWritten }: { promo: PromoRecord; onWr
 
   useEffect(() => {
     if (!url) return;
-    QRCode.toDataURL(url, { margin: 1, width: 240 }).then(setQr).catch(() => setQr(""));
+    QRCode.toDataURL(url, { margin: 1, width: 360, color: { dark: "#1F3D2B", light: "#FFFFFF" } }).then(setQr).catch(() => setQr(""));
   }, [url]);
 
   async function write() {
@@ -62,57 +66,99 @@ export default function Receipt({ promo, onWritten }: { promo: PromoRecord; onWr
     }
   }
 
-  return (
-    <section className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-5">
-      <h2 className="font-semibold">Receipt for customers</h2>
-      {promo.memoSig && url ? (
-        <div className="mt-3 grid gap-4 sm:grid-cols-[auto_1fr] sm:items-start">
-          {qr && <img src={qr} alt="QR code for the promo receipt" width={160} height={160} className="rounded-md bg-white p-1" />}
-          <div className="text-sm">
-            <p>Put this QR code on your poster. Customers can check the promo is covered, with no wallet.</p>
-            <p className="mt-2 break-all"><a className="underline" href={url} target="_blank" rel="noreferrer">{url}</a></p>
-            <p className="mt-2">Receipt code <code>{hash}</code> · on Solana: <Tx sig={promo.memoSig} /></p>
-            <p className="mt-2 text-xs text-[var(--muted)]">{RULES_TEXT}</p>
-            <a
-              href={`/shop/${promo.id}/poster`}
-              className="mt-3 inline-block rounded-md bg-[var(--accent)] px-4 py-2 font-medium text-[var(--accent-ink)]"
-            >
-              Print the poster
-            </a>
+  const share = () => {
+    if (!url) return;
+    const text = `Free if ${outcomePhrase(promo.outcomeName ?? promo.outcome)} at ${promo.shop}. Check the promo is covered: ${url}`;
+    if (navigator.share) navigator.share({ title: "Promo receipt", text, url }).catch(() => {});
+    else window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+  };
+
+  if (promo.memoSig && url) {
+    return (
+      <div className="space-y-4">
+        <Card>
+          <div className="flex items-center justify-between gap-3">
+            <Kicker>Receipt for customers</Kicker>
+            <Badge tone="covered">On Solana</Badge>
           </div>
-        </div>
-      ) : !promo.positionPubkey ? (
-        <p className="mt-2 text-sm text-[var(--muted)]">Buy cover first. The receipt points customers to it.</p>
-      ) : (
-        <div className="mt-2 text-sm">
-          <p>
-            Writes the promo terms to Solana, signed by the wallet that holds the cover. Costs a small network fee in SOL,
-            no USDC. No customer details go on-chain.
-          </p>
-          <p className="mt-1 text-[var(--muted)]">Receipt code {hash || "…"}</p>
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-            <WalletMultiButton />
-            {connected && (
-              <button
-                type="button"
-                disabled={state.kind === "signing" || state.kind === "sent"}
-                onClick={write}
-                className="rounded-md bg-[var(--accent)] px-4 py-2 font-medium text-[var(--accent-ink)] disabled:opacity-60"
-              >
-                {state.kind === "signing" ? "Waiting for your wallet…" : state.kind === "sent" ? "Confirming…" : "Write receipt on Solana"}
-              </button>
+          <div className="mt-4 flex flex-col items-center text-center">
+            {qr ? (
+              <img src={qr} alt="QR code for the promo receipt" width={180} height={180} className="rounded-2xl border border-line bg-white p-2" />
+            ) : (
+              <div className="size-[180px] rounded-2xl bg-fill" />
             )}
+            <p className="mt-4 max-w-xs text-sm">Customers scan this to check your promo is covered. No app or wallet needed.</p>
+            <p className="mt-3 font-mono text-[13px] text-muted">Receipt code {hash}</p>
           </div>
-          {connected && <LowSolWarning />}
-          {state.kind === "error" && (
-            <p className="mt-2 text-[var(--warn)]">
-              {state.message}
-              {state.sig && <> (<Tx sig={state.sig} />)</>}
-            </p>
+          <div className="mt-5 grid grid-cols-2 gap-2.5">
+            <Button variant="secondary" onClick={share}>
+              <Share2 className="size-4" /> Share
+            </Button>
+            <Button variant="secondary" onClick={() => copy(url)}>
+              <Copy className="size-4" /> {copied ? "Copied" : "Copy link"}
+            </Button>
+            <ButtonLink href={`/shop/${promo.id}/poster`} className="col-span-2">
+              <Printer className="size-4" /> Print the poster
+            </ButtonLink>
+          </div>
+        </Card>
+        <p className="px-1 text-xs leading-relaxed text-muted">
+          {RULES_TEXT} Written on Solana: <Tx sig={promo.memoSig} />
+        </p>
+      </div>
+    );
+  }
+
+  if (!promo.positionPubkey) {
+    return (
+      <Card>
+        <Kicker>Receipt for customers</Kicker>
+        <p className="mt-1 text-xl font-bold tracking-tight">Buy cover first</p>
+        <p className="mt-1 text-sm text-muted">The receipt shows customers the cover behind your promo, so it comes after the cover.</p>
+      </Card>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <Card>
+        <Kicker>Receipt for customers</Kicker>
+        <p className="mt-1 text-xl font-bold tracking-tight">Show customers the promo is real</p>
+        <ol className="mt-4 space-y-3 text-sm">
+          {[
+            `Your terms (free if ${outcomePhrase(promo.outcomeName ?? promo.outcome)}, up to ${naira(promo.refundPerOrderNgn)} per order) are saved publicly on Solana, signed by your wallet.`,
+            "You get a link and a QR code for your poster.",
+            "Anyone can open it and see the cover that pays the refunds.",
+          ].map((t, i) => (
+            <li key={i} className="flex gap-3">
+              <span className="grid size-6 shrink-0 place-items-center rounded-full bg-fill text-xs font-bold">{i + 1}</span>
+              <span className="leading-relaxed">{t}</span>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-4 rounded-2xl bg-fill/60 px-4 py-3 text-[13px] text-muted">
+          Costs a tiny network fee in SOL, no USDC. Customer names and phone numbers are never included.
+        </p>
+        <div className="mt-5">
+          {connected ? (
+            <Button size="lg" block loading={state.kind === "signing" || state.kind === "sent"} onClick={write}>
+              {state.kind === "signing" ? "Approve in your wallet…" : state.kind === "sent" ? "Confirming…" : "Create the receipt"}
+            </Button>
+          ) : (
+            <div className="flex justify-center">
+              <WalletMultiButton />
+            </div>
           )}
-          {connected && <LowSolWarning />}
         </div>
+        <p className="mt-3 text-center font-mono text-xs text-muted">Receipt code {hash || "…"}</p>
+      </Card>
+      {connected && <LowSolWarning />}
+      {state.kind === "error" && (
+        <Notice tone="danger" title="The receipt wasn’t written">
+          {state.message}
+          {state.sig && <> <Tx sig={state.sig} /></>} Your cover is unaffected; try again.
+        </Notice>
       )}
-    </section>
+    </div>
   );
 }

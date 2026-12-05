@@ -3,11 +3,13 @@
 import { useState } from "react";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { Transaction, VersionedTransaction } from "@solana/web3.js";
+import { Download } from "lucide-react";
 import type { PromoRecord } from "@/lib/promo";
 import { refundCsv, refundList, summary, type ResultState } from "@/lib/result";
+import { kickoffLabel, naira, outcomePhrase, usd } from "@/lib/format";
 import { Tx, WalletMultiButton } from "./BuyCover";
+import { Badge, Button, Card, Kicker, Notice, Rows } from "./ui";
 
-const naira = (n: number) => "₦" + Math.round(n).toLocaleString("en-NG");
 const fromBase64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -27,12 +29,6 @@ type ClaimStep =
   | { kind: "confirming"; sig: string }
   | { kind: "error"; message: string; sig?: string };
 
-function kickoffLabel(iso: string) {
-  return new Date(iso).toLocaleString("en-GB", {
-    weekday: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Lagos",
-  }) + " WAT";
-}
-
 export default function ResultPanel({
   promo,
   state,
@@ -40,6 +36,7 @@ export default function ResultPanel({
   contracts,
   onRefresh,
   onClaimed,
+  score = null,
 }: {
   promo: PromoRecord;
   state: ResultState;
@@ -47,6 +44,8 @@ export default function ResultPanel({
   contracts: number;
   onRefresh: () => Promise<void>;
   onClaimed: (sig: string) => void;
+  /** "Spurs 1–2 Arsenal" from ESPN, when known. */
+  score?: string | null;
 }) {
   const { connection } = useConnection();
   const { publicKey, signTransaction, connected } = useWallet();
@@ -65,6 +64,7 @@ export default function ResultPanel({
   });
   const pays = state === "happened" || state === "paid";
   const settled = pays || state === "didnt" || state === "cancelled";
+  const what = outcomePhrase(promo.outcomeName ?? promo.outcome);
 
   async function claim() {
     if (!publicKey || !signTransaction || !promo.positionPubkey) return;
@@ -73,11 +73,11 @@ export default function ResultPanel({
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ positionPubkey: promo.positionPubkey, ownerPubkey: publicKey.toBase58() }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
+    }).catch(() => null);
+    const data = res ? await res.json().catch(() => ({})) : {};
+    if (!res?.ok) {
       if (data.claimed) await onRefresh();
-      return setStep({ kind: "error", message: data.error ?? "Couldn't build the claim." });
+      return setStep({ kind: "error", message: data.error ?? "Couldn't prepare the claim." });
     }
     setStep({ kind: "signing" });
     let raw: Uint8Array;
@@ -122,93 +122,139 @@ export default function ResultPanel({
   }
 
   return (
-    <section className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-5">
-      <h2 className="font-semibold">Result</h2>
-      <div className="mt-2 text-sm">
-        {state === "before" && <p>Kickoff {kickoffLabel(promo.kickoff)}. Cover: {contracts.toFixed(2)} contracts.</p>}
-        {state === "live" && <p>Match on. The result comes after full time.</p>}
+    <div className="space-y-4">
+      <Card tone={state === "happened" ? "brand" : "default"}>
+        {score && state !== "before" && <p className="mb-3 text-[13px] font-semibold tabular-nums text-muted">{score}</p>}
+        {state === "before" && <p className="font-semibold">Kickoff {kickoffLabel(promo.kickoff)}.</p>}
+        {state === "live" && (
+          <>
+            <Badge tone="covered">Match on</Badge>
+            <p className="mt-3 text-xl font-bold tracking-tight">The result comes after full time.</p>
+            <p className="mt-1 text-sm text-muted">Full time is 90 minutes plus stoppage. No extra time or penalties.</p>
+          </>
+        )}
         {state === "awaiting" && (
-          <p>
-            Full time. Waiting for the market to confirm the result; this can take a while and isn&rsquo;t a fault.{" "}
-            <button type="button" className="underline" onClick={() => onRefresh()}>Check now</button>
-          </p>
+          <>
+            <Badge>Full time</Badge>
+            <p className="mt-3 text-xl font-bold tracking-tight">Waiting for the market to confirm the result</p>
+            <p className="mt-1 text-sm text-muted">This can take a while after the final whistle. Nothing is wrong.</p>
+            <Button variant="secondary" size="sm" className="mt-4" onClick={() => onRefresh()}>
+              Check now
+            </Button>
+          </>
         )}
         {state === "happened" && (
           <>
-            <p className="text-lg font-semibold">It&rsquo;s &ldquo;{promo.outcome}&rdquo;. Your cover pays ${payoutUsd.toFixed(2)}.</p>
+            <Kicker className="text-brand-ink">It&rsquo;s {what}</Kicker>
+            <p className="mt-1 text-[34px] font-bold leading-tight tracking-[-0.03em] tabular-nums">Your cover pays {usd(payoutUsd)}</p>
+            <p className="mt-1 text-sm text-muted">About {naira(payoutUsd * promo.ngnPerUsd)}, for {naira(refundsNgn)} of refunds.</p>
             {money.claimable ? (
-              <div className="mt-3 flex flex-wrap items-center gap-3">
-                <WalletMultiButton />
-                {connected && (
-                  <button
-                    type="button"
+              <div className="mt-5 space-y-3">
+                {connected ? (
+                  <Button
+                    size="lg"
+                    block
                     onClick={claim}
-                    disabled={step.kind !== "idle" && step.kind !== "error"}
-                    className="rounded-md bg-[var(--accent)] px-4 py-2 font-medium text-[var(--accent-ink)] disabled:opacity-60"
+                    loading={step.kind === "building" || step.kind === "signing" || step.kind === "confirming"}
                   >
-                    {step.kind === "building" ? "Preparing…" : step.kind === "signing" ? "Waiting for your wallet…" : step.kind === "confirming" ? "Confirming…" : "Claim payout"}
-                  </button>
+                    {step.kind === "building"
+                      ? "Preparing…"
+                      : step.kind === "signing"
+                        ? "Approve in your wallet…"
+                        : step.kind === "confirming"
+                          ? "Confirming…"
+                          : "Claim payout to my wallet"}
+                  </Button>
+                ) : (
+                  <div className="flex justify-center">
+                    <WalletMultiButton />
+                  </div>
                 )}
               </div>
             ) : (
-              <p className="mt-1 text-[var(--muted)]">The payout can be claimed once the market finishes settling.</p>
+              <p className="mt-4 text-sm text-muted">You can claim once the market finishes settling.</p>
             )}
-            <p className="mt-2 text-xs text-[var(--muted)]">If you don&rsquo;t claim, it is paid to your wallet automatically after 24 hours.</p>
-            {step.kind === "confirming" && <p className="mt-2">Sent: <Tx sig={step.sig} /></p>}
+            <p className="mt-3 text-xs text-muted">If you don&rsquo;t claim, it&rsquo;s paid to your wallet automatically after 24 hours.</p>
+            {step.kind === "confirming" && <p className="mt-2 text-sm">Sent: <Tx sig={step.sig} /></p>}
             {step.kind === "error" && (
-              <p className="mt-2 text-[var(--warn)]">{step.message}{step.sig && <> (<Tx sig={step.sig} />)</>}</p>
+              <Notice tone="danger" className="mt-3">
+                {step.message}
+                {step.sig && <> <Tx sig={step.sig} /></>}
+              </Notice>
             )}
           </>
         )}
         {state === "paid" && (
-          <p className="text-lg font-semibold">
-            Paid: ${payoutUsd.toFixed(2)} to your wallet{promo.claimSig && <> · <Tx sig={promo.claimSig} /></>}.
-          </p>
+          <>
+            <Badge tone="covered">Paid</Badge>
+            <p className="mt-3 text-[30px] font-bold leading-tight tracking-[-0.03em] tabular-nums">{usd(payoutUsd)} is in your wallet</p>
+            <p className="mt-1 text-sm text-muted">
+              Now pay your customers back the usual way.{promo.claimSig && <> <Tx sig={promo.claimSig} /></>}
+            </p>
+          </>
         )}
-        {state === "didnt" && <p className="text-lg font-semibold">It wasn&rsquo;t &ldquo;{promo.outcome}&rdquo;. No refunds owed.</p>}
+        {state === "didnt" && (
+          <>
+            <Kicker>Final result</Kicker>
+            <p className="mt-1 text-[30px] font-bold leading-tight tracking-[-0.03em]">It wasn&rsquo;t {what}.</p>
+            <p className="mt-1 text-sm text-muted">No refunds owed. The cover did its job: your worst case was fixed.</p>
+          </>
+        )}
         {state === "cancelled" && (
-          <p className="text-lg font-semibold">Match cancelled. The cover is refunded to your wallet. No refunds owed under the promo terms.</p>
+          <>
+            <Kicker>Match cancelled</Kicker>
+            <p className="mt-1 text-[26px] font-bold leading-tight tracking-[-0.03em]">The promo is void</p>
+            <p className="mt-1 text-sm text-muted">The cover is refunded to your wallet. No refunds owed under the promo terms.</p>
+            <p className="mt-2 text-xs text-muted">Whether fees come back on a cancelled market is still to be confirmed with Jupiter.</p>
+          </>
         )}
-      </div>
+      </Card>
 
       {settled && (
-        <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1 rounded-lg border border-[var(--line)] p-4 text-sm">
-          <dt className="text-[var(--muted)]">Cover cost</dt><dd>{naira(sum.coverCostNgn)}</dd>
-          <dt className="text-[var(--muted)]">Payout</dt><dd>{naira(sum.payoutNgn)}</dd>
-          <dt className="text-[var(--muted)]">Refunds owed</dt><dd>{naira(sum.refundsNgn)}</dd>
-          <dt className="font-semibold">Net cost of the promo</dt><dd className="font-semibold">{naira(sum.netNgn)}</dd>
-          <dt className="text-[var(--muted)]">Without cover it would have been</dt><dd>{naira(sum.withoutCoverNgn)}</dd>
-        </dl>
-      )}
-      {pays && sum.surplusNgn > 0 && (
-        <p className="mt-2 text-sm text-[var(--muted)]">
-          Cover paid {naira(sum.surplusNgn)} more than your refunds because you took fewer orders than the cap.
-        </p>
-      )}
-      {state === "cancelled" && (
-        <p className="mt-2 text-xs text-[var(--muted)]">Whether fees are refunded on a cancelled market is still to be confirmed with Jupiter.</p>
+        <Card>
+          <Kicker>What the promo cost</Kicker>
+          <Rows
+            className="mt-2"
+            rows={[
+              ["Cover cost", naira(sum.coverCostNgn)],
+              ["Payout", naira(sum.payoutNgn)],
+              ["Refunds owed", naira(sum.refundsNgn)],
+              [<span key="n" className="font-semibold text-ink">Net cost</span>, <span key="v" className="text-lg">{naira(sum.netNgn)}</span>],
+              ["Without cover it would be", naira(sum.withoutCoverNgn)],
+            ]}
+          />
+          {pays && sum.surplusNgn > 0 && (
+            <p className="mt-3 text-[13px] text-muted">
+              Cover paid {naira(sum.surplusNgn)} more than your refunds because you took fewer orders than the cap.
+            </p>
+          )}
+        </Card>
       )}
 
       {pays && (
-        <div className="mt-4">
-          <div className="flex items-center justify-between">
-            <h3 className="font-medium">Refunds to pay ({rows.length})</h3>
+        <Card>
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <Kicker>Refunds to pay</Kicker>
+              <p className="mt-1 text-2xl font-bold tabular-nums tracking-tight">{naira(refundsNgn)}</p>
+            </div>
             {rows.length > 0 && (
-              <button type="button" onClick={downloadCsv} className="rounded border border-[var(--line)] px-2 py-1 text-xs">Download CSV</button>
+              <Button variant="secondary" size="sm" onClick={downloadCsv}>
+                <Download className="size-4" /> CSV
+              </Button>
             )}
           </div>
-          <ul className="mt-2 divide-y divide-[var(--line)] text-sm">
+          <ul className="mt-3 divide-y divide-line text-sm">
             {rows.map((r, i) => (
-              <li key={i} className="flex justify-between py-1">
-                <span>{r.customer}</span>
-                <span>{naira(r.refundNgn)}</span>
+              <li key={i} className="flex justify-between gap-3 py-2.5">
+                <span className="min-w-0 truncate">{r.customer}</span>
+                <span className="font-semibold tabular-nums">{naira(r.refundNgn)}</span>
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-sm font-semibold">Total {naira(refundsNgn)}</p>
-          <p className="mt-1 text-xs text-[var(--muted)]">Pay refunds the way you usually pay customers. Promo Cover doesn&rsquo;t pay them.</p>
-        </div>
+          <p className="mt-3 text-xs text-muted">Pay refunds the way you usually pay customers. Promo Cover doesn&rsquo;t pay them.</p>
+        </Card>
       )}
-    </section>
+    </div>
   );
 }
