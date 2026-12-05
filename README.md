@@ -2,7 +2,9 @@
 
 **Run a match-day promo. Know your worst case before kickoff.**
 
-Live: **https://promo-cover.vercel.app** (Solana mainnet)
+A food spot puts up "free if Arsenal win". If Arsenal win, it refunds every order: 100 orders at ₦5,000 is ₦500,000 in one evening. Promo Cover buys that same outcome on a live prediction market from the shop's own wallet, so if it happens the payout funds the refunds. The terms go on Solana as a receipt, and the poster's QR code lets any customer check the promo is really covered, with no wallet.
+
+**[Open the live app](https://promo-cover.vercel.app)** (Solana mainnet, no sign-up) · [Pitch script](docs/pitch-script.md) · [Product requirements](docs/PRD.md)
 
 Built for the Solana **Perps & Prediction Markets** hackathon. Every line of code in this repo is new: the first commit is 4 Dec 2026, and nothing was carried over from an earlier project.
 
