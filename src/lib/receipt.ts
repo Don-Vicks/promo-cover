@@ -18,7 +18,7 @@ export type ReceiptView =
         | { state: "not-covered-yet" }
         | { state: "mismatch"; reason: string }
         | { state: "unavailable" };
-      market: Pick<Market, "title" | "status" | "result"> | null;
+      market: Pick<Market, "title" | "status" | "result" | "rulesPrimary"> | null;
     };
 
 const SIG = /^[1-9A-HJ-NP-Za-km-z]{80,90}$/;
@@ -63,6 +63,6 @@ export async function readReceipt(sig: string, apiKey?: string): Promise<Receipt
     signer,
     blockTime: tx.blockTime ?? null,
     cover,
-    market: market ? { title: market.title, status: market.status, result: market.result } : null,
+    market: market ? { title: market.title, status: market.status, result: market.result, rulesPrimary: market.rulesPrimary ?? "" } : null,
   };
 }

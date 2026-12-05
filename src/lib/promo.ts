@@ -38,7 +38,13 @@ export type PromoRecord = {
   orders: OrderEntry[];
   buys: BuyEntry[];
   createdAt: string;
+  /** Display only (crests, short names from ESPN). Not part of the terms or the receipt hash. */
+  league?: string;
+  outcomeName?: string;
+  teams?: { home: TeamFace; away: TeamFace };
 };
+
+export type TeamFace = { name: string; logo: string | null };
 
 export type Phase = "open" | "locked";
 
