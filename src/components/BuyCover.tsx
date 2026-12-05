@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { useWallet } from "@solana/wallet-adapter-react";
-import { VersionedTransaction } from "@solana/web3.js";
+import { useConnection, useWallet } from "@solana/wallet-adapter-react";
+import { LAMPORTS_PER_SOL, VersionedTransaction } from "@solana/web3.js";
 import { depositUsd } from "@/lib/cover";
 import type { BuyEntry } from "@/lib/promo";
 
@@ -12,6 +12,33 @@ export const WalletMultiButton = dynamic(
   () => import("@solana/wallet-adapter-react-ui").then((m) => m.WalletMultiButton),
   { ssr: false },
 );
+
+/** Below this, a shop may not cover network fees and account rent. To verify on the first real buy. */
+const MIN_SOL = 0.01;
+
+/** Warns when the connected wallet has too little SOL to pay network fees. */
+export function LowSolWarning() {
+  const { connection } = useConnection();
+  const { publicKey } = useWallet();
+  const [sol, setSol] = useState<number | null>(null);
+  useEffect(() => {
+    if (!publicKey) return setSol(null);
+    let live = true;
+    connection
+      .getBalance(publicKey, "confirmed")
+      .then((l) => live && setSol(l / LAMPORTS_PER_SOL))
+      .catch(() => live && setSol(null)); // RPC unavailable: say nothing rather than guess.
+    return () => {
+      live = false;
+    };
+  }, [connection, publicKey]);
+  if (sol === null || sol >= MIN_SOL) return null;
+  return (
+    <p className="mt-3 text-sm text-[var(--warn)]">
+      This wallet has {sol.toFixed(4)} SOL. Add about {MIN_SOL} SOL to pay Solana&rsquo;s network fees, or the transaction will fail.
+    </p>
+  );
+}
 
 type Preview = {
   transaction: string;
@@ -136,6 +163,7 @@ export default function BuyCover({
         )}
       </div>
 
+      {connected && !disabledReason && <LowSolWarning />}
       {step.kind === "building" && <p className="mt-4 text-sm">Asking the market for an exact price…</p>}
 
       {(step.kind === "preview" || step.kind === "signing") && (

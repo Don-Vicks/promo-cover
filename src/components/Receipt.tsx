@@ -6,7 +6,7 @@ import QRCode from "qrcode";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { PublicKey, Transaction, TransactionInstruction } from "@solana/web3.js";
 import { MEMO_PROGRAM_ID, memoText, RULES_TEXT, termsHash, type PromoRecord } from "@/lib/promo";
-import { Tx, WalletMultiButton } from "./BuyCover";
+import { LowSolWarning, Tx, WalletMultiButton } from "./BuyCover";
 
 type State =
   | { kind: "idle" }
@@ -103,6 +103,7 @@ export default function Receipt({ promo, onWritten }: { promo: PromoRecord; onWr
               {state.sig && <> (<Tx sig={state.sig} />)</>}
             </p>
           )}
+          {connected && <LowSolWarning />}
         </div>
       )}
     </section>
