@@ -460,14 +460,27 @@ export function Sheet({
  * A club crest from ESPN, on a sand disc so dark crests (Spurs, Newcastle)
  * stay visible on the forest band. Falls back to the short code.
  */
-export function Crest({ logo, name, size = 28, className }: { logo?: string | null; name: string; size?: number; className?: string }) {
+export function Crest({
+  logo,
+  name,
+  size = 28,
+  className,
+  fluid,
+}: {
+  logo?: string | null;
+  name: string;
+  size?: number;
+  className?: string;
+  /** Size comes from className (e.g. em units in a headline) instead of `size`. */
+  fluid?: boolean;
+}) {
   const [broken, setBroken] = useState(false);
   const code = name.replace(/[^A-Za-z ]/g, "").split(" ").map((w) => w[0]).join("").slice(0, 3).toUpperCase() || "?";
   return (
     <span
       aria-hidden
       className={cn("inline-grid shrink-0 place-items-center overflow-hidden rounded-full bg-sand", className)}
-      style={{ width: size, height: size }}
+      style={fluid ? undefined : { width: size, height: size }}
     >
       {logo && !broken ? (
         // eslint-disable-next-line @next/next/no-img-element
