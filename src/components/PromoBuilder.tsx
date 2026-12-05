@@ -1,20 +1,38 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, ChevronDown } from "lucide-react";
 import { alternatives, breakEvenOrders, quote } from "@/lib/cover";
-import { newId, savePromo } from "@/lib/store";
+import { listPromos, newId, savePromo } from "@/lib/store";
+import { featuredIndex, outcomeName, titleTeams } from "@/lib/matches";
+import type { PromoRecord } from "@/lib/promo";
+import { chance, clean, count, kickoffLabel, naira, nairaShort, outcomePhrase, until, usd } from "@/lib/format";
+import {
+  Badge, Button, Card, ChanceBar, Choice, Crest, Details, Field, Form, Kicker, Meter, Notice, Pills, Rows, Stat, StickyBar, cn,
+} from "./ui";
 
 import type { MatchOption } from "@/lib/matches";
 export type { MatchOption };
 
-const naira = (n: number) => "₦" + Math.round(n).toLocaleString("en-NG");
-const usd = (n: number) => "$" + n.toFixed(2);
+type Step = 1 | 2;
+type League = "all" | "epl" | "ucl";
+type Pick = { eventId: string; idx: number };
 
-function kickoffLabel(iso: string) {
-  return new Date(iso).toLocaleString("en-GB", {
-    weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Lagos",
-  }) + " WAT";
+const leagueOf = (m: MatchOption): Exclude<League, "all"> => (/champions|ucl/i.test(m.league) ? "ucl" : "epl");
+const dayLabel = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short", timeZone: "Africa/Lagos" });
+const timeLabel = (iso: string) =>
+  new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Lagos" });
+
+/** Both sides of a match for display: ESPN's short name and crest when we have them. */
+function sides(m: MatchOption) {
+  const [h, a] = titleTeams(m.title);
+  return {
+    home: { name: m.game?.home.name ?? clean(h ?? ""), logo: m.game?.home.logo ?? null, form: m.game?.home.form ?? null },
+    away: { name: m.game?.away.name ?? clean(a ?? ""), logo: m.game?.away.logo ?? null, form: m.game?.away.form ?? null },
+  };
 }
 
 export default function PromoBuilder({
@@ -26,196 +44,550 @@ export default function PromoBuilder({
   defaultRate: number | null;
   buyDisabledReason?: string | null;
 }) {
-  const [eventId, setEventId] = useState(matches[0]?.eventId ?? "");
-  const match = matches.find((m) => m.eventId === eventId);
-  const [outcomeIdx, setOutcomeIdx] = useState(0);
-  const outcome = match?.outcomes[Math.min(outcomeIdx, (match?.outcomes.length ?? 1) - 1)];
+  const router = useRouter();
+  const top = useRef<HTMLDivElement>(null);
+  const [step, setStep] = useState<Step>(1);
+  const [pick, setPick] = useState<Pick | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [league, setLeague] = useState<League>("all");
   const [refund, setRefund] = useState(5000);
   const [maxOrders, setMaxOrders] = useState(100);
   const [rate, setRate] = useState(defaultRate ? Math.round(defaultRate) : 1450);
   const [profit, setProfit] = useState(1500);
+  const [mode, setMode] = useState<PromoRecord["mode"]>("upfront");
   const [shop, setShop] = useState("");
-  const router = useRouter();
+  const [mine, setMine] = useState<PromoRecord[]>([]);
+  const [now, setNow] = useState<number | null>(null);
+  const [showAll, setShowAll] = useState(false);
+
+  useEffect(() => {
+    setMine(listPromos().slice(-3).reverse());
+    setNow(Date.now());
+  }, []);
+
+  const featured = useMemo(() => matches[featuredIndex(matches)], [matches]);
+  const match = pick ? matches.find((m) => m.eventId === pick.eventId) : undefined;
+  const outcome = match?.outcomes[pick!.idx];
+  const valid = refund > 0 && maxOrders > 0 && rate > 0;
+
+  /** Cover cost for an outcome at the current promo size (estimate). */
+  const coverCost = (buyYes: number) => {
+    if (!valid) return null;
+    try {
+      return quote({ refundPerOrderNgn: refund, maxOrders }, buyYes, rate).costNgn;
+    } catch {
+      return null;
+    }
+  };
 
   const q = useMemo(() => {
-    if (!outcome || !(refund > 0) || !(maxOrders > 0) || !(rate > 0)) return null;
+    if (!outcome || !valid) return null;
     try {
       return quote({ refundPerOrderNgn: refund, maxOrders }, outcome.buyYes, rate);
     } catch {
       return null;
     }
-  }, [outcome, refund, maxOrders, rate]);
-
-  const alts = useMemo(() => {
-    if (!match || !(refund > 0) || !(maxOrders > 0) || !(rate > 0)) return [];
-    return alternatives({ refundPerOrderNgn: refund, maxOrders }, match.outcomes, rate);
-  }, [match, refund, maxOrders, rate]);
+  }, [outcome, refund, maxOrders, rate, valid]);
+  const alts = useMemo(
+    () => (match && valid ? alternatives({ refundPerOrderNgn: refund, maxOrders }, match.outcomes, rate) : []),
+    [match, refund, maxOrders, rate, valid],
+  );
   const breakEven = q ? breakEvenOrders(q.costNgn, profit) : null;
 
+  const leagues = useMemo(() => new Set(matches.map(leagueOf)), [matches]);
+  const restAll = matches.filter((m) => m !== featured && (league === "all" || leagueOf(m) === league));
+  const rest = showAll ? restAll : restAll.slice(0, 10);
+  const days = [...new Set(rest.map((m) => dayLabel(m.kickoff)))];
+
   if (matches.length === 0) {
-    return <p className="mt-8 rounded-lg border border-[var(--line)] bg-[var(--card)] p-4">No upcoming matches could be loaded from the market right now. Try again in a minute.</p>;
+    return (
+      <Card>
+        <p className="font-semibold">No upcoming matches right now</p>
+        <p className="mt-1 text-sm text-muted">The market didn&rsquo;t return any matches. Try again in a minute.</p>
+      </Card>
+    );
   }
 
-  const field = "mt-1 w-full rounded-md border border-[var(--line)] bg-[var(--bg)] px-3 py-2 text-base";
+  const go = (s: Step) => {
+    setStep(s);
+    requestAnimationFrame(() => top.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
+  const choose = (m: MatchOption, idx: number) => setPick({ eventId: m.eventId, idx });
+
+  function start() {
+    if (!match || !outcome) return;
+    const id = newId();
+    const s = sides(match);
+    savePromo({
+      id,
+      shop: shop.trim(),
+      eventId: match.eventId,
+      marketId: outcome.marketId,
+      outcome: outcome.label,
+      match: match.title,
+      kickoff: match.kickoff,
+      refundPerOrderNgn: refund,
+      maxOrders,
+      ngnPerUsd: rate,
+      mode,
+      orders: [],
+      buys: [],
+      createdAt: new Date().toISOString(),
+      league: match.league,
+      outcomeName: outcomeName(match, outcome.label),
+      teams: { home: { name: s.home.name, logo: s.home.logo }, away: { name: s.away.name, logo: s.away.logo } },
+    });
+    router.push(`/shop/${id}${mode === "upfront" && !buyDisabledReason ? "?buy=1" : ""}`);
+  }
 
   return (
-    <div className="mt-8 space-y-6">
-      <section className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-5">
-        <h2 className="font-semibold">1. The promo</h2>
-        <label className="mt-4 block text-sm text-[var(--muted)]">
-          Match
-          <select className={field} value={eventId} onChange={(e) => { setEventId(e.target.value); setOutcomeIdx(0); }}>
-            {matches.map((m) => (
-              <option key={m.eventId} value={m.eventId}>{m.title} · {kickoffLabel(m.kickoff)}{m.league ? ` · ${m.league}` : ""}</option>
-            ))}
-          </select>
-        </label>
-        {match && (
-          <fieldset className="mt-4">
-            <legend className="text-sm text-[var(--muted)]">Orders are free if…</legend>
-            <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
-              {match.outcomes.map((o, i) => (
-                <button
-                  key={o.marketId}
-                  type="button"
-                  onClick={() => setOutcomeIdx(i)}
-                  className={`rounded-md border px-3 py-2 text-left ${i === outcomeIdx ? "border-[var(--accent)] ring-2 ring-[var(--accent)]" : "border-[var(--line)]"}`}
-                >
-                  <span className="block font-medium">{o.label}</span>
-                  <span className="text-sm text-[var(--muted)]">{Math.round((o.buyYes / 1_000_000) * 100)}% chance</span>
-                </button>
-              ))}
-            </div>
-          </fieldset>
-        )}
-        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <label className="block text-sm text-[var(--muted)]">
-            Refund per order (₦)
-            <input className={field} type="number" min={1} value={refund} onChange={(e) => setRefund(Number(e.target.value))} />
-          </label>
-          <label className="block text-sm text-[var(--muted)]">
-            Most orders in the promo
-            <input className={field} type="number" min={1} value={maxOrders} onChange={(e) => setMaxOrders(Number(e.target.value))} />
-          </label>
-          <label className="block text-sm text-[var(--muted)]">
-            Your ₦ per $1
-            <input className={field} type="number" min={1} value={rate} onChange={(e) => setRate(Number(e.target.value))} />
-          </label>
-          <label className="block text-sm text-[var(--muted)]">
-            Your profit on one extra order (₦)
-            <input className={field} type="number" min={0} value={profit} onChange={(e) => setProfit(Number(e.target.value))} />
-          </label>
+    <div ref={top} className="scroll-mt-4">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <div>
+          <Kicker>Step {step} of 2</Kicker>
+          <h2 className="mt-0.5 text-2xl font-bold tracking-tight">{step === 1 ? "What makes orders free?" : "Your worst case"}</h2>
         </div>
-      </section>
+        {step === 2 && (
+          <Button variant="secondary" size="sm" onClick={() => go(1)}>
+            <ArrowLeft className="size-4" /> Back
+          </Button>
+        )}
+      </div>
 
-      {q && outcome && (
-        <section className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-5">
-          <h2 className="font-semibold">2. Your worst case</h2>
-          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="rounded-lg border border-[var(--line)] p-4">
-              <p className="text-sm text-[var(--muted)]">Without cover</p>
-              <p className="mt-1 text-2xl font-semibold">{naira(q.worstCaseUncoveredNgn)}</p>
-              <p className="mt-1 text-sm text-[var(--muted)]">if it’s “{outcome.label}” and every order is refunded</p>
-            </div>
-            <div className="rounded-lg border-2 border-[var(--accent)] p-4">
-              <p className="text-sm text-[var(--muted)]">With cover</p>
-              <p className="mt-1 text-2xl font-semibold">{naira(q.worstCaseCoveredNgn)}</p>
-              <p className="mt-1 text-sm text-[var(--muted)]">whatever the score. Paid once, before kickoff</p>
-            </div>
-          </div>
-          <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
-            <dt className="text-[var(--muted)]">Cover bought</dt><dd>{q.contracts} contracts × $1 payout = {usd(q.contracts)}</dd>
-            <dt className="text-[var(--muted)]">Market price</dt><dd>{usd(q.priceUsd)} each ({Math.round(q.impliedChance * 100)}% chance)</dd>
-            <dt className="text-[var(--muted)]">Premium + fee</dt><dd>{usd(q.premiumUsd)} + {usd(q.feeUsd)} = {usd(q.costUsd)}</dd>
-          </dl>
-          {breakEven !== null && (
-            <p className="mt-3 rounded-md bg-[var(--bg)] px-3 py-2 text-sm">
-              The promo pays for its cover if it brings in <strong>{breakEven.toLocaleString("en-NG")} extra orders</strong>.
-            </p>
+      {step === 1 && (
+        <div className="space-y-4">
+          {mine.length > 0 && <MyPromos promos={mine} />}
+
+          {featured && (
+            <FeaturedMatch
+              m={featured}
+              now={now}
+              pick={pick}
+              onPick={(i) => choose(featured, i)}
+              cost={coverCost}
+              promoLine={valid ? `Cover for ${count(maxOrders)} orders × ${naira(refund)}. You can change this next.` : ""}
+            />
           )}
-          {q.belowMinimum && (
-            <p className="mt-3 text-sm text-[var(--warn)]">The market&rsquo;s minimum order is $5. Cover is bought once qualifying orders add up to that.</p>
+
+          {leagues.size > 1 && (
+            <Pills<League>
+              value={league}
+              onChange={setLeague}
+              options={[
+                { id: "all", label: "All matches" },
+                ...(leagues.has("epl") ? [{ id: "epl" as const, label: "Premier League" }] : []),
+                ...(leagues.has("ucl") ? [{ id: "ucl" as const, label: "Champions League" }] : []),
+              ]}
+            />
           )}
-          <p className="mt-4 text-xs text-[var(--muted)]">
-            Prices are live from Jupiter&rsquo;s prediction markets (Polymarket liquidity) and move until kickoff.
-            Fees are estimated; the exact fee is shown before you sign. Not financial advice. Promotions involving
-            chance may need a permit where you trade.
-          </p>
-        </section>
+
+          {days.map((d) => (
+            <div key={d}>
+              <Kicker className="mb-2 px-1">{d}</Kicker>
+              <ul className="overflow-hidden rounded-card border border-line bg-card">
+                {rest
+                  .filter((m) => dayLabel(m.kickoff) === d)
+                  .map((m) => (
+                    <FixtureRow
+                      key={m.eventId}
+                      m={m}
+                      open={openId === m.eventId || pick?.eventId === m.eventId}
+                      onToggle={() => setOpenId(openId === m.eventId ? null : m.eventId)}
+                      pick={pick}
+                      onPick={(i) => choose(m, i)}
+                      cost={coverCost}
+                    />
+                  ))}
+              </ul>
+            </div>
+          ))}
+
+          {!showAll && restAll.length > rest.length && (
+            <Button variant="secondary" block onClick={() => setShowAll(true)}>
+              Show {restAll.length - rest.length} more matches
+            </Button>
+          )}
+
+          {/* Only once an outcome is picked, so it never covers the choices. */}
+          {match && outcome && (
+            <StickyBar>
+              <Button size="lg" block onClick={() => go(2)}>
+                Free if {outcomePhrase(outcomeName(match, outcome.label))} <span className="font-normal opacity-70">·</span> Next
+                <ArrowRight className="size-4" />
+              </Button>
+            </StickyBar>
+          )}
+        </div>
       )}
 
-      {q && alts.length > 0 && (
-        <section className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-5">
-          <h2 className="font-semibold">3. Make it cheaper</h2>
-          <p className="mt-1 text-sm text-[var(--muted)]">The same {maxOrders.toLocaleString("en-NG")} orders, run other ways on this match.</p>
-          <ul className="mt-3 divide-y divide-[var(--line)] text-sm">
-            {alts.map((a) => {
-              const current = a.marketId === outcome?.marketId && a.refundShare === 1;
-              const pick = () => {
-                setOutcomeIdx(match!.outcomes.findIndex((o) => o.marketId === a.marketId));
-                if (a.refundShare === 0.5) setRefund(Math.round(refund / 2));
-              };
-              return (
-                <li key={`${a.marketId}-${a.refundShare}`} className="flex items-center justify-between gap-3 py-2">
-                  <span>
-                    {a.refundShare === 1 ? "Free" : "Half price"} if &ldquo;{a.label}&rdquo;
-                    {current && <span className="ml-2 text-[var(--muted)]">(current)</span>}
-                  </span>
-                  <span className="flex items-center gap-3">
-                    <span className="font-medium">{naira(a.quote.costNgn)}</span>
-                    {!current && (
-                      <button type="button" onClick={pick} className="rounded border border-[var(--line)] px-2 py-1 text-xs">
-                        Use
-                      </button>
-                    )}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
+      {step === 2 && match && outcome && (
+        <div className="space-y-4">
+          <SelectedMatch m={match} label={outcomeName(match, outcome.label)} onChange={() => go(1)} />
 
-      {q && outcome && match && (
-        <section className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-5">
-          <h2 className="font-semibold">4. Start the promo</h2>
-          <p className="mt-1 text-sm text-[var(--muted)]">
-            Saves these terms and opens your promo page: buy cover, log orders, and get a receipt customers can check.
+          <Card>
+            <div className="grid grid-cols-2 gap-3">
+              <Field
+                label="Refund per order"
+                prefix="₦"
+                inputMode="numeric"
+                type="number"
+                min={1}
+                value={refund || ""}
+                onChange={(e) => setRefund(Number(e.target.value))}
+              />
+              <Field
+                label="Most orders"
+                inputMode="numeric"
+                type="number"
+                min={1}
+                value={maxOrders || ""}
+                onChange={(e) => setMaxOrders(Number(e.target.value))}
+              />
+            </div>
+          </Card>
+
+          {q ? (
+            <>
+              <Card tone="forest" className="p-6">
+                <Stat
+                  onHero
+                  size="xl"
+                  label="Your worst case with cover"
+                  value={naira(q.worstCaseCoveredNgn)}
+                  caption={
+                    mode === "upfront"
+                      ? "Whatever the score. Paid once, before kickoff."
+                      : `If all ${count(maxOrders)} orders come in. You pay as they arrive.`
+                  }
+                />
+                <Meter onHero value={1} className="mt-5" />
+                <div className="mt-3">
+                  <Badge tone="covered">Covers all {count(maxOrders)} orders</Badge>
+                </div>
+              </Card>
+
+              <div className="grid grid-cols-2 gap-3">
+                <Card className="p-4">
+                  <Stat size="md" struck label="Without cover" value={naira(q.worstCaseUncoveredNgn)} caption={`if ${outcomePhrase(outcomeName(match, outcome.label))}`} />
+                </Card>
+                <Card className="p-4">
+                  <Stat
+                    size="md"
+                    label="Pays for itself at"
+                    value={breakEven !== null ? count(breakEven) : "—"}
+                    caption={breakEven !== null ? `extra orders at ${naira(profit)} profit each` : "Set your profit below"}
+                  />
+                </Card>
+              </div>
+
+              {q.belowMinimum && <Notice title="Below the market’s $5 minimum">Cover is bought once qualifying orders add up to $5.</Notice>}
+
+              {alts.length > 1 && (
+                <Card>
+                  <p className="font-semibold">Make it cheaper</p>
+                  <p className="mt-0.5 text-[13px] text-muted">The same {count(maxOrders)} orders, run another way on this match.</p>
+                  <ul className="mt-3 divide-y divide-line">
+                    {alts.map((a) => {
+                      const current = a.marketId === outcome.marketId && a.refundShare === 1;
+                      const saving = q.costNgn - a.quote.costNgn;
+                      return (
+                        <li key={`${a.marketId}-${a.refundShare}`} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                          <span className="min-w-0">
+                            <span className="block">
+                              {a.refundShare === 1 ? "Free" : "Half price"} if {outcomePhrase(outcomeName(match, a.label))}
+                            </span>
+                            <span className="block text-[12.5px] text-muted">
+                              {current ? "Your choice now" : saving > 0 ? `${naira(saving)} cheaper` : `${naira(-saving)} more`}
+                            </span>
+                          </span>
+                          <span className="flex shrink-0 items-center gap-3">
+                            <span className="font-bold tabular-nums">{naira(a.quote.costNgn)}</span>
+                            {!current && (
+                              <Button
+                                variant="secondary"
+                                size="sm"
+                                onClick={() => {
+                                  setPick({ eventId: match.eventId, idx: match.outcomes.findIndex((o) => o.marketId === a.marketId) });
+                                  if (a.refundShare === 0.5) setRefund(Math.round(refund / 2));
+                                }}
+                              >
+                                Use
+                              </Button>
+                            )}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </Card>
+              )}
+            </>
+          ) : (
+            <Notice tone="info">Enter a refund and a number of orders to see your worst case.</Notice>
+          )}
+
+          <Card>
+            <p className="font-semibold">How do you want to buy cover?</p>
+            <div role="radiogroup" className="mt-2.5 grid gap-2">
+              <Choice selected={mode === "upfront"} onSelect={() => setMode("upfront")} title="All at once, now" detail={`Covers all ${count(maxOrders || 0)} orders before you start.`} />
+              <Choice selected={mode === "as-orders-come"} onSelect={() => setMode("as-orders-come")} title="As orders come in" detail="Pay only for the orders you get. Top up as you go." />
+            </div>
+          </Card>
+
+          <Card>
+            <Field label="Shop name (shown to customers)" value={shop} maxLength={40} onChange={(e) => setShop(e.target.value)} placeholder="e.g. Chinedu Suya, Yaba" />
+            <Details summary="Advanced: exchange rate and profit" className="mt-4">
+              <div className="grid grid-cols-2 gap-3">
+                <Field
+                  label="Your ₦ per $1"
+                  prefix="₦"
+                  inputMode="numeric"
+                  type="number"
+                  min={1}
+                  value={rate || ""}
+                  onChange={(e) => setRate(Number(e.target.value))}
+                  hint={defaultRate ? "Live rate; edit if yours differs" : "Live rate unavailable"}
+                />
+                <Field
+                  label="Profit per extra order"
+                  prefix="₦"
+                  inputMode="numeric"
+                  type="number"
+                  min={0}
+                  value={profit || ""}
+                  onChange={(e) => setProfit(Number(e.target.value))}
+                  hint="Used for break-even"
+                />
+              </div>
+            </Details>
+            {q && (
+              <Details summary="Details in dollars" className="mt-3">
+                <Rows
+                  rows={[
+                    ["Cover bought", `${count(q.contracts)} × $1 payout`],
+                    ["Market price", `${usd(q.priceUsd)} each (${Math.round(q.impliedChance * 100)}% chance)`],
+                    ["Cost + fee", `${usd(q.premiumUsd)} + ${usd(q.feeUsd)} = ${usd(q.costUsd)}`],
+                  ]}
+                />
+              </Details>
+            )}
+          </Card>
+
+          {buyDisabledReason && <Notice title="Buying is off">{buyDisabledReason}</Notice>}
+
+          <p className="px-1 text-xs leading-relaxed text-muted">
+            Prices are live from Jupiter&rsquo;s prediction markets and move until kickoff. The exact price is shown before you sign. Match
+            details from ESPN. Not financial advice. Promotions involving chance may need a permit where you trade.
           </p>
-          <label className="mt-4 block text-sm text-[var(--muted)]">
-            Shop name (shown on the receipt)
-            <input className={field} value={shop} maxLength={40} onChange={(e) => setShop(e.target.value)} placeholder="e.g. Chinedu Suya, Yaba" />
-          </label>
-          {buyDisabledReason && <p className="mt-3 text-sm text-[var(--warn)]">{buyDisabledReason}</p>}
-          <button
-            type="button"
-            disabled={!shop.trim() || !!buyDisabledReason}
-            onClick={() => {
-              const id = newId();
-              savePromo({
-                id,
-                shop: shop.trim(),
-                eventId: match.eventId,
-                marketId: outcome.marketId,
-                outcome: outcome.label,
-                match: match.title,
-                kickoff: match.kickoff,
-                refundPerOrderNgn: refund,
-                maxOrders,
-                ngnPerUsd: rate,
-                mode: "upfront",
-                orders: [],
-                buys: [],
-                createdAt: new Date().toISOString(),
-              });
-              router.push(`/shop/${id}`);
-            }}
-            className="mt-4 rounded-md bg-[var(--accent)] px-4 py-2 font-medium text-[var(--accent-ink)] disabled:opacity-50"
-          >
-            Start this promo
-          </button>
-        </section>
+
+          <StickyBar>
+            <Button size="lg" block disabled={!shop.trim() || !q || !!buyDisabledReason} onClick={start}>
+              {mode === "upfront" ? "Start and buy cover" : "Start the promo"}
+              <ArrowRight className="size-4" />
+            </Button>
+            {!shop.trim() && <p className="mt-2 text-center text-xs text-muted">Add your shop name to start.</p>}
+          </StickyBar>
+        </div>
       )}
     </div>
+  );
+}
+
+/* ------------------------------------------------------------- Pieces */
+
+function MyPromos({ promos }: { promos: PromoRecord[] }) {
+  return (
+    <Card className="py-4">
+      <Kicker>Your promos</Kicker>
+      <ul className="mt-2 divide-y divide-line">
+        {promos.map((p) => (
+          <li key={p.id}>
+            <Link href={`/shop/${p.id}`} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+              <span className="flex min-w-0 items-center gap-2.5">
+                {p.teams && (
+                  <span className="flex -space-x-1.5">
+                    <Crest logo={p.teams.home.logo} name={p.teams.home.name} size={24} className="ring-2 ring-card" />
+                    <Crest logo={p.teams.away.logo} name={p.teams.away.name} size={24} className="ring-2 ring-card" />
+                  </span>
+                )}
+                <span className="min-w-0">
+                  <span className="block truncate font-semibold">Free if {outcomePhrase(p.outcomeName ?? p.outcome)}</span>
+                  <span className="block truncate text-muted">{p.shop} · {kickoffLabel(p.kickoff)}</span>
+                </span>
+              </span>
+              <ArrowRight className="size-4 shrink-0 text-muted" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
+/** Outcome tiles: name, chance and the cover price at the current promo size. */
+function OutcomeTiles({
+  m,
+  pick,
+  onPick,
+  cost,
+  onHero,
+}: {
+  m: MatchOption;
+  pick: Pick | null;
+  onPick: (i: number) => void;
+  cost: (buyYes: number) => number | null;
+  onHero?: boolean;
+}) {
+  return (
+    <div role="radiogroup" aria-label={`Outcomes for ${m.title}`} className="grid grid-cols-3 gap-2">
+      {m.outcomes.map((o, i) => {
+        const on = pick?.eventId === m.eventId && pick.idx === i;
+        const c = cost(o.buyYes);
+        return (
+          <button
+            key={o.marketId}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            onClick={() => onPick(i)}
+            className={cn(
+              "min-w-0 rounded-2xl border p-2.5 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
+              on
+                ? "border-2 border-brand p-[9px] " + (onHero ? "bg-sand text-forest" : "bg-brand-wash text-brand-ink")
+                : onHero
+                  ? "border-hero-line bg-sand/7 text-on-hero hover:bg-sand/12"
+                  : "border-line bg-page text-ink hover:border-muted/50",
+            )}
+          >
+            <span className="block text-[13px] font-bold leading-tight [overflow-wrap:anywhere]">{outcomeName(m, o.label)}</span>
+            <span className={cn("mt-0.5 block text-[11.5px]", on ? "" : onHero ? "text-on-hero-muted" : "text-muted")}>{chance(o.buyYes)}% chance</span>
+            {c !== null && (
+              <span className={cn("mt-1.5 block text-[13px] font-bold tabular-nums", !on && (onHero ? "text-on-hero-muted" : "text-muted"))}>
+                cover {nairaShort(c)}
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function FeaturedMatch({
+  m,
+  now,
+  pick,
+  onPick,
+  cost,
+  promoLine,
+}: {
+  m: MatchOption;
+  now: number | null;
+  pick: Pick | null;
+  onPick: (i: number) => void;
+  cost: (buyYes: number) => number | null;
+  promoLine: string;
+}) {
+  const s = sides(m);
+  const t = Date.parse(m.kickoff);
+  return (
+    <section className="hero-band on-hero overflow-hidden rounded-card p-4 pt-5">
+      <p className="text-center text-[12px] text-on-hero-muted">
+        Featured match · {dayLabel(m.kickoff)}, {timeLabel(m.kickoff)}
+      </p>
+      <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-start gap-2">
+        <Side team={s.home} />
+        <div className="pt-5 text-center">
+          <span className="text-sm text-on-hero-muted">v</span>
+          {now !== null && t > now && <span className="mt-1 block max-w-[5.5rem] text-[11px] leading-tight text-on-hero-muted">kickoff {until(t - now)}</span>}
+        </div>
+        <Side team={s.away} />
+      </div>
+      {m.game?.venue && <p className="mt-3 text-center text-[11.5px] text-on-hero-muted">{m.game.venue}</p>}
+      <p className="mb-2 mt-4 text-[13px] font-semibold">Orders are free if…</p>
+      <OutcomeTiles m={m} pick={pick} onPick={onPick} cost={cost} onHero />
+      {promoLine && <p className="mt-2.5 text-center text-[11px] text-on-hero-muted">{promoLine}</p>}
+    </section>
+  );
+}
+
+function Side({ team }: { team: { name: string; logo: string | null; form: string | null } }) {
+  return (
+    <div className="flex min-w-0 flex-col items-center gap-1.5 text-center">
+      <Crest logo={team.logo} name={team.name} size={60} className="shadow-[0_6px_18px_rgb(0_0_0/0.25)]" />
+      <b className="mt-1 text-xl leading-tight tracking-[-0.02em]">{team.name}</b>
+      <Form form={team.form} onHero />
+    </div>
+  );
+}
+
+function FixtureRow({
+  m,
+  open,
+  onToggle,
+  pick,
+  onPick,
+  cost,
+}: {
+  m: MatchOption;
+  open: boolean;
+  onToggle: () => void;
+  pick: Pick | null;
+  onPick: (i: number) => void;
+  cost: (buyYes: number) => number | null;
+}) {
+  const s = sides(m);
+  const picked = pick?.eventId === m.eventId;
+  return (
+    <li className={cn("border-t border-line first:border-t-0", picked && "shadow-[inset_3px_0_0_var(--brand)]", open && "bg-fill/35")}>
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={onToggle}
+        className="grid w-full grid-cols-[2.75rem_1fr_5.75rem] items-center gap-2.5 px-3.5 py-3 text-left"
+      >
+        <span className="text-[13px] font-bold tabular-nums">{timeLabel(m.kickoff)}</span>
+        <span className="min-w-0 space-y-1.5">
+          {[s.home, s.away].map((t) => (
+            <span key={t.name} className="flex items-center gap-2 text-[14.5px] font-semibold">
+              <Crest logo={t.logo} name={t.name} size={22} />
+              <span className="truncate">{t.name}</span>
+            </span>
+          ))}
+        </span>
+        <span className="flex items-center gap-1.5">
+          <ChanceBar chances={m.outcomes.map((o) => chance(o.buyYes))} className="flex-1" />
+          <ChevronDown aria-hidden className={cn("size-4 shrink-0 text-muted transition", open && "rotate-180")} />
+        </span>
+      </button>
+      {open && (
+        <div className="animate-fade px-3.5 pb-3.5">
+          <OutcomeTiles m={m} pick={pick} onPick={onPick} cost={cost} />
+        </div>
+      )}
+    </li>
+  );
+}
+
+function SelectedMatch({ m, label, onChange }: { m: MatchOption; label: string; onChange: () => void }) {
+  const s = sides(m);
+  return (
+    <Card className="flex items-center justify-between gap-3 py-3.5">
+      <span className="flex min-w-0 items-center gap-3">
+        <span className="flex -space-x-2">
+          <Crest logo={s.home.logo} name={s.home.name} size={34} className="ring-2 ring-card" />
+          <Crest logo={s.away.logo} name={s.away.name} size={34} className="ring-2 ring-card" />
+        </span>
+        <span className="min-w-0">
+          <span className="block font-bold leading-snug text-brand-ink">Free if {outcomePhrase(label)}</span>
+          <span className="mt-0.5 block text-[13px] leading-snug text-muted">
+            {s.home.name} v {s.away.name} · {kickoffLabel(m.kickoff)}
+          </span>
+        </span>
+      </span>
+      <Button variant="secondary" size="sm" onClick={onChange}>
+        Change
+      </Button>
+    </Card>
   );
 }
