@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { headers } from "next/headers";
 import { buyingBlocked, BLOCKED_MESSAGE } from "@/lib/region";
 import { loadMatches } from "@/lib/load";
@@ -21,9 +22,9 @@ export default async function NewPromo({ searchParams }: { searchParams: Promise
         <div className="mx-auto max-w-xl">
           <nav className="flex items-center justify-between">
             <Logo />
-            <a href="/#how" className="text-[13px] font-medium text-on-hero-muted hover:text-on-hero">
+            <Link href="/#how" className="text-[13px] font-medium text-on-hero-muted hover:text-on-hero">
               How it works
-            </a>
+            </Link>
           </nav>
           <h1 className="mt-8 text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">Price your promo</h1>
           <p className="mt-2 text-[14px] text-on-hero-muted">Two steps. Nothing is bought until you approve it in your wallet.</p>
