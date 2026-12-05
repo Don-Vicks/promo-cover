@@ -47,6 +47,7 @@ Next 15.5 App Router, React 19, `@solana/web3.js` 1.x, wallet-adapter (Wallet St
 | Path | What |
 |---|---|
 | `src/lib/jupiter.ts` | Jupiter Prediction API client: matches, markets, orders, positions, claims |
+| `src/lib/espn.ts` | ESPN public scoreboard (no key): crests, short names, form, venue, live score. Display only; joined to Jupiter matches by kickoff + team names |
 | `src/lib/cover.ts` | Quote, fees, cheaper variants, break-even, top-ups, `withinCap` guard |
 | `src/lib/promo.ts` | Promo record, phase, cutoff, memo format (`pc1|…`), `termsHash`, `RULES_TEXT` |
 | `src/lib/result.ts` | Result states, refund list and CSV, net-cost summary |
@@ -54,6 +55,7 @@ Next 15.5 App Router, React 19, `@solana/web3.js` 1.x, wallet-adapter (Wallet St
 | `src/lib/store.ts` | Browser storage (`promo-cover:promos:v1`) |
 | `src/lib/region.ts` | Blocked countries (US, KR, AU) |
 | `src/app/api/cover/*` | build, execute, status, position, market, claim |
+| `src/app/api/match` | Live status and score for one match (ESPN), polled by the promo page |
 | `src/app/shop/[id]` | Shop's promo page; `/poster` is the printable A4 poster |
 | `src/app/p/[id]` | Public receipt page (no wallet) |
 | `src/components/` | BuyCover (+ LowSolWarning), PromoBuilder, PromoDashboard, Receipt, ResultPanel, Poster |
@@ -66,9 +68,18 @@ Next 15.5 App Router, React 19, `@solana/web3.js` 1.x, wallet-adapter (Wallet St
 - Buys from US, KR and AU are refused. An unfunded wallet gets `simulation_failed_unknown` or `INSUFFICIENT_FUNDS`.
 - Unverified until a real order: see HANDOFF.md "Things still unknown about Jupiter".
 
+## ESPN match data
+
+- `https://site.api.espn.com/apis/site/v2/sports/soccer/{eng.1|uefa.champions}/scoreboard?dates=YYYYMMDD`: one day per request (ranges return 400). Cached in memory 5 min, 45 s while a game is live.
+- Prices, results and settlement always come from Jupiter. ESPN only adds crests, short names (Spurs, Nottm Forest), form, venue and the live score. Any ESPN failure must degrade to plain text, never an error.
+- Crests are club trademarks served from ESPN's CDN: fine for the demo, needs licensed assets for a real product.
+- Same source as Touchline (`../football-prediction/apps/api/src/integrations/espn.ts`).
+
 ## UI conventions
 
-- Colours come from CSS variables in `globals.css` (`--bg`, `--card`, `--ink`, `--muted`, `--line`, `--accent`, `--accent-ink`, `--warn`), with dark mode built in. Text on `bg-[var(--accent)]` uses `text-[var(--accent-ink)]`, never `text-white`.
+- Brand and tokens are in [brand.md](brand.md): Forest `#1F3D2B`, Sand `#E8DCC4`, Electric Purple `#8B5CF6` (purple means "covered" only; it fails as text, so purple text uses `text-brand-ink`). Use the Tailwind token classes (`bg-page`, `bg-card`, `text-ink`, `text-muted`, `border-line`, `bg-primary text-on-primary`, `bg-brand-wash text-brand-ink`), never raw hex outside the poster.
+- Build screens from `src/components/ui.tsx` (Button, Card, Stat, Meter, Badge, Notice, Field, Choice, Tabs, Sheet…). Don't invent new card, button or field styles. Formatting helpers are in `src/lib/format.ts`.
+- Wireframes for every screen and state: `.design/wireframes.html` (local, not committed).
 - Money: naira as `₦` + `toLocaleString("en-NG")`; USD to 2 decimals. Times in WAT (`Africa/Lagos`).
 - Mobile first: check at 375px wide for no horizontal scroll.
 - Plain, short UI copy for shop owners who don't use crypto.
