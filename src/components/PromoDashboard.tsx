@@ -1,16 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { Printer, Trash2 } from "lucide-react";
 import { nextTopUp } from "@/lib/cover";
 import { coverage, pastCutoff, promoPhase, refundsOwedNgn, type BuyEntry, type PromoRecord } from "@/lib/promo";
 import { loadPromo, newId, savePromo } from "@/lib/store";
-import BuyCover, { short, Tx } from "./BuyCover";
+import { resultState } from "@/lib/result";
+import { clean, clock, count, kickoffLabel, naira, outcomePhrase, short, until, usd } from "@/lib/format";
+import { titleTeams } from "@/lib/matches";
+import type { Game } from "@/lib/espn";
+import BuyCover, { LowSolWarning, WalletMultiButton } from "./BuyCover";
 import Receipt from "./Receipt";
 import ResultPanel, { type PositionMoney } from "./ResultPanel";
-import { resultState } from "@/lib/result";
-
-const naira = (n: number) => "₦" + Math.round(n).toLocaleString("en-NG");
+import { Badge, Button, ButtonLink, Card, Choice, Crest, Details, ExternalLink, Field, HeroBand, Kicker, Logo, Meter, Notice, Rows, Tabs, cn } from "./ui";
 
 type PositionInfo = Partial<PositionMoney> & {
   exists: boolean;
@@ -18,11 +21,7 @@ type PositionInfo = Partial<PositionMoney> & {
   market: { status: string; result: string | null; priceUsd: number } | null;
 };
 
-function kickoffLabel(iso: string) {
-  return new Date(iso).toLocaleString("en-GB", {
-    weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Lagos",
-  }) + " WAT";
-}
+type Tab = "orders" | "cover" | "receipt";
 
 function useNow(ms = 30_000) {
   const [now, setNow] = useState(() => Date.now());
@@ -37,9 +36,21 @@ export default function PromoDashboard({ id }: { id: string }) {
   const [promo, setPromo] = useState<PromoRecord | null | undefined>(undefined);
   const [pos, setPos] = useState<PositionInfo | null>(null);
   const [posError, setPosError] = useState<string | null>(null);
+  const [tab, setTab] = useState<Tab>("orders");
+  const [buyOpen, setBuyOpen] = useState(false);
+  const [autoBuy, setAutoBuy] = useState(false);
+  const [game, setGame] = useState<Game | null>(null);
+  const orderInput = useRef<HTMLInputElement>(null);
   const now = useNow();
 
-  useEffect(() => setPromo(loadPromo(id)), [id]);
+  useEffect(() => {
+    setPromo(loadPromo(id));
+    // Arriving from setup with "Start and buy cover": open the buy sheet once prices load.
+    if (new URLSearchParams(window.location.search).get("buy") === "1") {
+      setAutoBuy(true);
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+  }, [id]);
 
   const update = useCallback((fn: (p: PromoRecord) => PromoRecord) => {
     setPromo((cur) => {
@@ -52,21 +63,19 @@ export default function PromoDashboard({ id }: { id: string }) {
 
   const refresh = useCallback(async () => {
     if (!promo) return;
-    const url = promo.positionPubkey
-      ? `/api/cover/position/${promo.positionPubkey}?marketId=${encodeURIComponent(promo.marketId)}`
-      : null;
-    if (!url) {
+    if (!promo.positionPubkey) {
       // No position yet: still read the market price for the first buy.
       const r = await fetch(`/api/cover/market/${encodeURIComponent(promo.marketId)}`).then((x) => x.json()).catch(() => null);
       if (r?.market) {
         setPosError(null);
         setPos({ exists: false, contractsMicro: 0, market: r.market });
-      } else setPosError("Live prices are unavailable right now.");
+      } else setPosError("Live prices are unavailable right now. Retrying…");
       return;
     }
+    const url = `/api/cover/position/${promo.positionPubkey}?marketId=${encodeURIComponent(promo.marketId)}`;
     const res = await fetch(url).catch(() => null);
     const r = res ? await res.json().catch(() => null) : null;
-    if (!res?.ok || !r) return setPosError(r?.error ?? "Cover status is unavailable right now.");
+    if (!res?.ok || !r) return setPosError(r?.error ?? "Cover status is unavailable right now. Retrying…");
     setPosError(null);
     setPos(r as PositionInfo);
   }, [promo]);
@@ -77,23 +86,50 @@ export default function PromoDashboard({ id }: { id: string }) {
     return () => clearInterval(t);
   }, [refresh]);
 
-  if (promo === undefined) return <p className="mt-8 text-sm text-[var(--muted)]">Loading…</p>;
+  // Live score from ESPN, from shortly before kickoff until the result is in.
+  const kickoffAt = promo ? Date.parse(promo.kickoff) : 0;
+  const scoreWindow = !!promo && now > kickoffAt - 20 * 60_000 && now < kickoffAt + 4 * 3_600_000;
+  useEffect(() => {
+    if (!promo || !scoreWindow) return;
+    const q = new URLSearchParams({ kickoff: promo.kickoff, teams: titleTeams(promo.match).join("|"), league: promo.league ?? "" });
+    const load = () =>
+      fetch(`/api/match?${q}`)
+        .then((r) => r.json())
+        .then((r) => r?.game && setGame(r.game as Game))
+        .catch(() => {});
+    load();
+    const t = setInterval(load, 30_000);
+    return () => clearInterval(t);
+  }, [promo, scoreWindow]);
+
+  if (promo === undefined) return <div className="hero-band h-64" />;
   if (promo === null) {
     return (
-      <p className="mt-8 rounded-lg border border-[var(--line)] bg-[var(--card)] p-4">
-        This promo isn&rsquo;t saved in this browser. <Link className="underline" href="/">Set up a promo</Link>.
-      </p>
+      <>
+        <HeroBand className="px-5 pb-10 pt-5">
+          <Logo />
+        </HeroBand>
+        <main className="mx-auto max-w-xl px-4 py-8">
+          <Card>
+            <p className="font-semibold">This promo isn&rsquo;t saved in this browser</p>
+            <p className="mt-1 text-sm text-muted">Promos are kept on the device that set them up. Open it there, or set up a new one.</p>
+            <ButtonLink href="/" className="mt-4">Set up a promo</ButtonLink>
+          </Card>
+        </main>
+      </>
     );
   }
 
+  const kickoffMs = new Date(promo.kickoff).getTime();
+  const what = outcomePhrase(promo.outcomeName ?? promo.outcome);
   const phase = promoPhase(now, promo.kickoff, promo.orders.length, promo.maxOrders);
   const cutoff = pastCutoff(now, promo.kickoff);
   const terms = { r: promo.refundPerOrderNgn, n: promo.maxOrders, x: promo.ngnPerUsd };
-  const held = pos?.contractsMicro ?? 0;
-  const cov = coverage(terms, held);
+  const cov = coverage(terms, pos?.contractsMicro ?? 0);
   const needed = Math.ceil((promo.refundPerOrderNgn * promo.maxOrders) / promo.ngnPerUsd - 1e-9);
   const price = pos?.market?.priceUsd ?? null;
   const marketOpen = pos?.market?.status === "open";
+  const owed = refundsOwedNgn(promo);
 
   // What to buy next: the whole shortfall up front, or as orders come in.
   let buyContracts: number | null = null;
@@ -106,7 +142,7 @@ export default function PromoDashboard({ id }: { id: string }) {
         buyReason = "upfront";
       }
     } else {
-      const atCutoff = now >= new Date(promo.kickoff).getTime() - 40 * 60_000; // last 10 min before the cutoff
+      const atCutoff = now >= kickoffMs - 40 * 60_000; // last 10 min before the cutoff
       const t = nextTopUp({
         ordersSoFar: Math.min(promo.orders.length, promo.maxOrders),
         refundPerOrderNgn: promo.refundPerOrderNgn,
@@ -121,7 +157,23 @@ export default function PromoDashboard({ id }: { id: string }) {
       }
     }
   }
-  const neededNow = promo.mode === "upfront" ? needed : Math.ceil((Math.min(promo.orders.length, promo.maxOrders) * promo.refundPerOrderNgn) / promo.ngnPerUsd - 1e-9);
+  const neededNow =
+    promo.mode === "upfront"
+      ? needed
+      : Math.ceil((Math.min(promo.orders.length, promo.maxOrders) * promo.refundPerOrderNgn) / promo.ngnPerUsd - 1e-9);
+
+  const buyTitle =
+    buyReason === "cutoff"
+      ? "Buy the rest before cutoff"
+      : !promo.positionPubkey
+        ? "Buy cover"
+        : "Top up cover";
+
+  // Open the sheet automatically once, when arriving from setup.
+  if (autoBuy && buyContracts !== null && !buyOpen) {
+    setAutoBuy(false);
+    setBuyOpen(true);
+  }
 
   const onBought = (positionPubkey: string, buy: BuyEntry) => {
     update((p) => {
@@ -132,197 +184,418 @@ export default function PromoDashboard({ id }: { id: string }) {
     setTimeout(refresh, 2_000);
   };
 
-  return (
-    <div className="mt-6 space-y-6">
-      <section className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-5">
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div>
-            <p className="text-sm text-[var(--muted)]">{promo.shop}</p>
-            <h1 className="text-xl font-semibold">Free if &ldquo;{promo.outcome}&rdquo;</h1>
-            <p className="text-sm">{promo.match} · {kickoffLabel(promo.kickoff)}</p>
-          </div>
-          <span className={`rounded-full px-3 py-1 text-xs font-medium ${phase === "open" ? "bg-[var(--accent)] text-[var(--accent-ink)]" : "border border-[var(--line)]"}`}>
-            {phase === "open" ? "Taking orders" : cutoff ? "Closed: kickoff soon" : "Full"}
-          </span>
-        </div>
-        <p className="mt-3 text-sm">
-          Refund {naira(promo.refundPerOrderNgn)} per order, up to {promo.maxOrders.toLocaleString("en-NG")} orders
-          (most it can cost: {naira(promo.refundPerOrderNgn * promo.maxOrders)}).
-        </p>
-        <p className="mt-2 text-sm">
-          <Link className="underline" href={`/shop/${promo.id}/poster`}>Poster for your counter</Link>
-          {promo.memoSig && <> · <a className="underline" href={`/p/${promo.memoSig}`}>Public receipt</a></>}
-        </p>
-      </section>
+  const state =
+    promo.positionPubkey && pos
+      ? resultState(
+          { marketStatus: pos.market?.status ?? null, marketResult: pos.market?.result ?? null, claimed: pos.claimed ?? false },
+          now,
+          promo.kickoff,
+        )
+      : null;
+  const afterKickoff = state !== null && state !== "before";
 
-      <section className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-5">
-        <h2 className="font-semibold">Cover</h2>
-        {posError && <p className="mt-2 text-sm text-[var(--warn)]">{posError}</p>}
-        {!promo.positionPubkey ? (
-          <p className="mt-2 text-sm text-[var(--muted)]">No cover bought yet.</p>
-        ) : !pos && !posError ? (
-          <p className="mt-2 text-sm text-[var(--muted)]">Checking cover with the market…</p>
-        ) : (
-          <div className="mt-2 text-sm">
-            <p className="text-lg font-semibold">
-              {cov.full ? "Fully covered" : `Covered up to ${naira(cov.coveredNgn)} of ${naira(cov.capNgn)}`}
-            </p>
-            <p className="text-[var(--muted)]">
-              {cov.contracts.toFixed(2)} contracts pay ${cov.payoutUsd.toFixed(2)} if it&rsquo;s &ldquo;{promo.outcome}&rdquo;.
-              Position <a className="underline" href={`https://solscan.io/account/${promo.positionPubkey}`} target="_blank" rel="noreferrer">{short(promo.positionPubkey)}</a>
-            </p>
+  // The one next action in the hero.
+  const covered = !!promo.positionPubkey && cov.coveredNgn > 0;
+  let action: { label: string; onClick?: () => void; href?: string } | null = null;
+  if (!afterKickoff) {
+    if (buyContracts !== null) action = { label: buyTitle, onClick: () => setBuyOpen(true) };
+    else if (covered && !promo.memoSig) action = { label: "Give customers a receipt", onClick: () => setTab("receipt") };
+    else if (phase === "open")
+      action = {
+        label: "Log an order",
+        onClick: () => {
+          setTab("orders");
+          setTimeout(() => orderInput.current?.focus(), 50);
+        },
+      };
+    else if (promo.memoSig) action = { label: "Print the poster", href: `/shop/${promo.id}/poster` };
+  }
+
+  const phaseBadge = afterKickoff ? (
+    <Badge tone="live">{state === "live" ? "Match on" : "Full time"}</Badge>
+  ) : phase === "open" ? (
+    <Badge tone="live">Taking orders</Badge>
+  ) : (
+    <Badge tone="on-hero">{cutoff ? "Closed · kickoff soon" : "Full"}</Badge>
+  );
+
+  return (
+    <>
+      <HeroBand className="px-5 pb-16 pt-5">
+        <div className="mx-auto max-w-xl">
+          <nav className="flex items-center justify-between gap-3">
+            <Logo />
+            <WalletMultiButton />
+          </nav>
+          <div className="mt-8 flex items-center justify-between gap-3">
+            <p className="truncate text-[13px] text-on-hero-muted">{promo.shop}</p>
+            {phaseBadge}
+          </div>
+          <h1 className="mt-1.5 text-[38px] font-semibold leading-[1.02] tracking-[-0.03em]">Free if {what}</h1>
+          <MatchLine promo={promo} game={game} now={now} />
+
+          <div className="mt-6">
+            <div className="flex items-baseline justify-between gap-3 text-sm">
+              <span className="font-semibold">
+                {!promo.positionPubkey
+                  ? "Not covered yet"
+                  : cov.full
+                    ? "Fully covered"
+                    : `Covered ${naira(cov.coveredNgn)}`}
+              </span>
+              <span className="tabular-nums text-on-hero-muted">of {naira(cov.capNgn)}</span>
+            </div>
+            <Meter onHero value={cov.capNgn ? cov.coveredNgn / cov.capNgn : 0} className="mt-2" />
+          </div>
+
+          {action && (
+            <div className="mt-6">
+              {action.href ? (
+                <ButtonLink href={action.href} variant="sand" size="lg" block>
+                  {action.label}
+                </ButtonLink>
+              ) : (
+                <Button variant="sand" size="lg" block onClick={action.onClick}>
+                  {action.label}
+                </Button>
+              )}
+            </div>
+          )}
+        </div>
+      </HeroBand>
+
+      <main className="mx-auto -mt-8 max-w-xl space-y-4 px-4 pb-16">
+        {posError && <Notice>{posError}</Notice>}
+
+        {state && afterKickoff && (
+          <ResultPanel
+            promo={promo}
+            state={state}
+            money={{
+              claimable: pos?.claimable ?? false,
+              claimed: pos?.claimed ?? false,
+              claimedUsd: pos?.claimedUsd ?? 0,
+              totalCostUsd: pos?.totalCostUsd ?? 0,
+              feesPaidUsd: pos?.feesPaidUsd ?? 0,
+              payoutUsd: pos?.payoutUsd ?? 0,
+            }}
+            contracts={cov.contracts}
+            onRefresh={refresh}
+            onClaimed={(claimSig) => update((p) => ({ ...p, claimSig }))}
+            score={game && game.state !== "pre" ? `${game.home.name} ${game.home.score ?? 0}–${game.away.score ?? 0} ${game.away.name}` : null}
+          />
+        )}
+
+        <Tabs
+          tabs={[
+            { id: "orders", label: "Orders", count: promo.orders.length },
+            { id: "cover", label: "Cover" },
+            { id: "receipt", label: "Receipt" },
+          ]}
+          value={tab}
+          onChange={setTab}
+          className="shadow-[0_10px_30px_-18px_rgb(22_46_32/0.5)]"
+        />
+
+        {tab === "orders" && <OrdersTab promo={promo} locked={phase !== "open"} update={update} coveredNgn={cov.coveredNgn} inputRef={orderInput} />}
+
+        {tab === "cover" && (
+          <div className="space-y-4">
+            <Card>
+              <Kicker>Cover</Kicker>
+              {!promo.positionPubkey ? (
+                <p className="mt-1 text-2xl font-bold tracking-tight">Not bought yet</p>
+              ) : !pos ? (
+                <p className="mt-1 text-sm text-muted">Checking cover with the market…</p>
+              ) : (
+                <>
+                  <p className="mt-1 text-2xl font-bold tracking-tight tabular-nums">
+                    {cov.full ? "Fully covered" : `${naira(cov.coveredNgn)} of ${naira(cov.capNgn)}`}
+                  </p>
+                  <p className="mt-1 text-sm text-muted">
+                    If {what}, {usd(cov.payoutUsd)} (about {naira(cov.coveredNgn)}) comes to your wallet.
+                  </p>
+                  <Meter value={cov.capNgn ? cov.coveredNgn / cov.capNgn : 0} className="mt-4" />
+                </>
+              )}
+
+              {promo.buys.length === 0 && !cutoff && (
+                <div className="mt-5">
+                  <p className="text-sm font-semibold">How to buy cover</p>
+                  <div role="radiogroup" className="mt-2 grid gap-2">
+                    <Choice
+                      selected={promo.mode === "upfront"}
+                      onSelect={() => update((p) => ({ ...p, mode: "upfront" }))}
+                      title="All at once, now"
+                      detail={`Covers all ${count(promo.maxOrders)} orders.`}
+                    />
+                    <Choice
+                      selected={promo.mode === "as-orders-come"}
+                      onSelect={() => update((p) => ({ ...p, mode: "as-orders-come" }))}
+                      title="As orders come in"
+                      detail="Pay only for orders you get."
+                    />
+                  </div>
+                </div>
+              )}
+
+              {buyContracts !== null && (
+                <Button className="mt-5" block onClick={() => setBuyOpen(true)}>
+                  {buyTitle}
+                </Button>
+              )}
+              {promo.mode === "as-orders-come" && buyContracts === null && !cutoff && promo.orders.length > 0 && cov.coveredNgn < owed && (
+                <p className="mt-4 text-sm text-muted">
+                  The next top-up appears once uncovered orders reach $5 (the market&rsquo;s minimum), or 40 minutes before kickoff.
+                </p>
+              )}
+              {cutoff && <p className="mt-4 text-sm text-muted">Cover closed 30 minutes before kickoff.</p>}
+              {pos?.market && !marketOpen && <p className="mt-2 text-sm text-muted">The market is {pos.market.status}.</p>}
+            </Card>
+
+            <LowSolWarning />
+
             {promo.buys.length > 0 && (
-              <ul className="mt-2 space-y-1">
-                {promo.buys.map((b, i) => (
-                  <li key={i}>
-                    ${b.depositUsd.toFixed(2)} · {b.status}
-                    {b.signature && <> · <Tx sig={b.signature} /></>}
-                  </li>
-                ))}
-              </ul>
+              <Card>
+                <Kicker>Purchases</Kicker>
+                <ul className="mt-2 divide-y divide-line text-sm">
+                  {promo.buys.map((b, i) => (
+                    <li key={i} className="flex items-center justify-between gap-3 py-2.5">
+                      <span>
+                        <span className="font-semibold tabular-nums">{usd(b.depositUsd)}</span>
+                        <span className="text-muted"> · {clock(b.at)}</span>
+                      </span>
+                      <span className="flex items-center gap-3">
+                        <Badge tone={b.status === "filled" ? "covered" : b.status === "failed" ? "danger" : "neutral"}>
+                          {b.status === "filled" ? "Filled" : b.status === "failed" ? "Didn’t fill" : "Confirming"}
+                        </Badge>
+                        {b.signature && <ExternalLink href={`https://solscan.io/tx/${b.signature}`}>Tx</ExternalLink>}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            )}
+
+            {promo.positionPubkey && (
+              <Details summary="Details on Solana" className="px-1">
+                <Rows
+                  rows={[
+                    ["Contracts held", cov.contracts.toFixed(2)],
+                    ["Market price now", price ? usd(price) : "—"],
+                    ["Your rate", `₦${count(promo.ngnPerUsd)} per $1`],
+                    ["Position", <ExternalLink key="p" href={`https://solscan.io/account/${promo.positionPubkey}`}>{short(promo.positionPubkey)}</ExternalLink>],
+                  ]}
+                />
+              </Details>
             )}
           </div>
         )}
-        {promo.buys.length === 0 && (
-          <fieldset className="mt-4 text-sm">
-            <legend className="text-[var(--muted)]">How to buy cover</legend>
-            <label className="mt-1 flex items-center gap-2">
-              <input type="radio" checked={promo.mode === "upfront"} onChange={() => update((p) => ({ ...p, mode: "upfront" }))} />
-              All at once now, for the whole promo
-            </label>
-            <label className="mt-1 flex items-center gap-2">
-              <input type="radio" checked={promo.mode === "as-orders-come"} onChange={() => update((p) => ({ ...p, mode: "as-orders-come" }))} />
-              As orders come in (pay only for orders you get)
-            </label>
-          </fieldset>
-        )}
-        {cutoff && <p className="mt-3 text-sm text-[var(--muted)]">Cover closed 30 minutes before kickoff.</p>}
-        {pos?.market && !marketOpen && <p className="mt-3 text-sm text-[var(--muted)]">The market is {pos.market.status}.</p>}
-      </section>
 
-      {buyContracts !== null && buyReason && (
+        {tab === "receipt" && <Receipt promo={promo} onWritten={(memoSig) => update((p) => ({ ...p, memoSig }))} />}
+
+        <p className="px-1 pt-2 text-center text-xs text-muted">
+          This promo and its customer list are saved in this browser only. Don&rsquo;t clear your browser data until the promo is
+          settled.
+        </p>
+      </main>
+
+      {buyContracts !== null && price && (
         <BuyCover
           key={`${buyReason}-${buyContracts}`}
-          title={
-            buyReason === "cutoff"
-              ? "Buy the rest before cutoff"
-              : !promo.positionPubkey
-                ? buyReason === "upfront" ? "Buy cover" : "Buy cover for these orders"
-                : buyReason === "upfront" ? "Top up cover" : "Top up cover for new orders"
-          }
+          open={buyOpen}
+          onClose={() => setBuyOpen(false)}
+          title={buyTitle}
           target={{
             eventId: promo.eventId,
             marketId: promo.marketId,
             outcome: promo.outcome,
             neededContracts: Math.max(neededNow, 1),
             buyContracts,
-            priceUsd: price!,
+            priceUsd: price,
+            ngnPerUsd: promo.ngnPerUsd,
           }}
           onBought={onBought}
+          onCovered={() => setTab("receipt")}
         />
       )}
-      {promo.mode === "as-orders-come" && buyContracts === null && !cutoff && promo.orders.length > 0 && cov.coveredNgn < refundsOwedNgn(promo) && (
-        <p className="text-sm text-[var(--muted)]">
-          The next top-up appears once uncovered orders are worth $5 (the market&rsquo;s minimum), or 40 minutes before kickoff.
-        </p>
-      )}
-
-      {promo.positionPubkey && pos && (
-        <ResultPanel
-          promo={promo}
-          state={resultState(
-            { marketStatus: pos.market?.status ?? null, marketResult: pos.market?.result ?? null, claimed: pos.claimed ?? false },
-            now,
-            promo.kickoff,
-          )}
-          money={{
-            claimable: pos.claimable ?? false,
-            claimed: pos.claimed ?? false,
-            claimedUsd: pos.claimedUsd ?? 0,
-            totalCostUsd: pos.totalCostUsd ?? 0,
-            feesPaidUsd: pos.feesPaidUsd ?? 0,
-            payoutUsd: pos.payoutUsd ?? 0,
-          }}
-          contracts={cov.contracts}
-          onRefresh={refresh}
-          onClaimed={(claimSig) => update((p) => ({ ...p, claimSig }))}
-        />
-      )}
-
-      <OrderLog promo={promo} locked={phase !== "open"} update={update} coveredNgn={cov.coveredNgn} />
-
-      <Receipt promo={promo} onWritten={(memoSig) => update((p) => ({ ...p, memoSig }))} />
-    </div>
+    </>
   );
 }
 
-function OrderLog({
+function OrdersTab({
   promo,
   locked,
   update,
   coveredNgn,
+  inputRef,
 }: {
   promo: PromoRecord;
   locked: boolean;
   update: (fn: (p: PromoRecord) => PromoRecord) => void;
   coveredNgn: number;
+  inputRef: React.RefObject<HTMLInputElement | null>;
 }) {
   const [customer, setCustomer] = useState("");
   const [amount, setAmount] = useState<number | "">("");
   const owed = refundsOwedNgn(promo);
-  const field = "mt-1 w-full rounded-md border border-[var(--line)] bg-[var(--bg)] px-3 py-2 text-base";
+  const uncovered = promo.positionPubkey ? Math.max(0, owed - coveredNgn) : owed;
 
   return (
-    <section className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-5">
-      <h2 className="font-semibold">Orders in the promo</h2>
-      <p className="mt-1 text-sm text-[var(--muted)]">
-        {promo.orders.length} of {promo.maxOrders} · refunds owed if it&rsquo;s &ldquo;{promo.outcome}&rdquo;: <strong>{naira(owed)}</strong>
-        {promo.positionPubkey && <> · covered: {naira(Math.min(coveredNgn, owed || coveredNgn))}</>}
-      </p>
-      {!locked && (
-        <form
-          className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_10rem_auto] sm:items-end"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!customer.trim()) return;
-            update((p) => ({
-              ...p,
-              orders: [...p.orders, { id: newId(), at: new Date().toISOString(), customer: customer.trim(), amountNgn: Number(amount) || 0 }],
-            }));
-            setCustomer("");
-            setAmount("");
-          }}
-        >
-          <label className="block text-sm text-[var(--muted)]">
-            Customer (name or phone)
-            <input className={field} value={customer} maxLength={60} onChange={(e) => setCustomer(e.target.value)} />
-          </label>
-          <label className="block text-sm text-[var(--muted)]">
-            Order (₦, optional)
-            <input className={field} type="number" min={0} value={amount} onChange={(e) => setAmount(e.target.value === "" ? "" : Number(e.target.value))} />
-          </label>
-          <button type="submit" className="rounded-md bg-[var(--accent)] px-4 py-2 font-medium text-[var(--accent-ink)]">Add order</button>
-        </form>
-      )}
-      {locked && <p className="mt-3 text-sm text-[var(--muted)]">The promo is closed to new orders.</p>}
+    <div className="space-y-4">
+      <Card>
+        <Kicker>Orders in the promo</Kicker>
+        <p className="mt-1 text-2xl font-bold tabular-nums tracking-tight">
+          {count(promo.orders.length)}
+          <span className="text-base font-medium text-muted"> of {count(promo.maxOrders)}</span>
+        </p>
+        <div className="mt-3 flex items-baseline justify-between gap-3 rounded-2xl bg-fill/60 px-4 py-2.5 text-sm">
+          <span className="text-muted">Refunds if {outcomePhrase(promo.outcomeName ?? promo.outcome)}</span>
+          <span className="shrink-0 font-bold tabular-nums">{naira(owed)}</span>
+        </div>
+        {owed > 0 && uncovered > 0 && promo.positionPubkey && (
+          <p className="mt-3 text-[13px] text-warn">{naira(uncovered)} of that isn&rsquo;t covered yet.</p>
+        )}
+
+        {!locked ? (
+          <form
+            className="mt-5 grid grid-cols-[1fr_7.5rem] gap-2.5"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!customer.trim()) return;
+              update((p) => ({
+                ...p,
+                orders: [...p.orders, { id: newId(), at: new Date().toISOString(), customer: customer.trim(), amountNgn: Number(amount) || 0 }],
+              }));
+              setCustomer("");
+              setAmount("");
+              inputRef.current?.focus();
+            }}
+          >
+            <OrderInput inputRef={inputRef} value={customer} onChange={setCustomer} />
+            <Field
+              label="Order ₦"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              placeholder="Optional"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value === "" ? "" : Number(e.target.value))}
+            />
+            <Button type="submit" block className="col-span-2" disabled={!customer.trim()}>
+              Add order
+            </Button>
+          </form>
+        ) : (
+          <Notice tone="info" className="mt-4">
+            The promo is closed to new orders.
+          </Notice>
+        )}
+      </Card>
+
       {promo.orders.length > 0 && (
-        <ul className="mt-4 divide-y divide-[var(--line)] text-sm">
-          {promo.orders.map((o, i) => (
-            <li key={o.id} className="flex items-center justify-between gap-3 py-2">
-              <span>{i + 1}. {o.customer}{o.amountNgn ? ` · ${naira(o.amountNgn)}` : ""}</span>
-              <span className="flex items-center gap-3 text-[var(--muted)]">
-                {new Date(o.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Lagos" })}
-                {!locked && (
-                  <button type="button" className="text-xs underline" onClick={() => update((p) => ({ ...p, orders: p.orders.filter((x) => x.id !== o.id) }))}>
-                    Remove
-                  </button>
-                )}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <Card className="py-2">
+          <ul className="divide-y divide-line">
+            {[...promo.orders].reverse().map((o, i) => (
+              <li key={o.id} className="flex items-center justify-between gap-3 py-3 text-sm">
+                <span className="min-w-0">
+                  <span className="mr-2 tabular-nums text-muted">{promo.orders.length - i}.</span>
+                  <span className="font-semibold">{o.customer}</span>
+                  {o.amountNgn ? <span className="text-muted"> · {naira(o.amountNgn)}</span> : null}
+                </span>
+                <span className="flex shrink-0 items-center gap-2 text-muted">
+                  <span className="tabular-nums">{clock(o.at)}</span>
+                  {!locked && (
+                    <button
+                      type="button"
+                      aria-label={`Remove order from ${o.customer}`}
+                      className="grid size-8 place-items-center rounded-full hover:bg-fill hover:text-danger"
+                      onClick={() => update((p) => ({ ...p, orders: p.orders.filter((x) => x.id !== o.id) }))}
+                    >
+                      <Trash2 className="size-4" />
+                    </button>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
       )}
-      <p className="mt-3 text-xs text-[var(--muted)]">Customer details stay in this browser. They are never written on-chain.</p>
-    </section>
+
+      {promo.memoSig && (
+        <ButtonLink href={`/shop/${promo.id}/poster`} variant="secondary" block>
+          <Printer className="size-4" /> Poster for your counter
+        </ButtonLink>
+      )}
+      <p className="px-1 text-xs text-muted">Customer details stay in this browser. They never go on-chain.</p>
+    </div>
+  );
+}
+
+function OrderInput({
+  inputRef,
+  value,
+  onChange,
+}: {
+  inputRef: React.RefObject<HTMLInputElement | null>;
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  return (
+    <div>
+      <label htmlFor="order-customer" className="block text-[13px] font-medium text-muted">
+        Customer name or phone
+      </label>
+      <input
+        id="order-customer"
+        ref={inputRef}
+        value={value}
+        maxLength={60}
+        onChange={(e) => onChange(e.target.value)}
+        autoComplete="off"
+        className={cn(
+          "mt-1.5 h-12 w-full rounded-field border border-line bg-card px-3.5 text-base text-ink placeholder:text-muted/80",
+          "focus:border-brand focus:outline-2 focus:outline-offset-1 focus:outline-brand/40",
+        )}
+      />
+    </div>
+  );
+}
+
+/** Crests and teams under the promo title; the live score once the match is on. */
+function MatchLine({ promo, game, now }: { promo: PromoRecord; game: Game | null; now: number }) {
+  const [h, a] = titleTeams(promo.match);
+  const home = promo.teams?.home ?? { name: clean(h ?? ""), logo: null };
+  const away = promo.teams?.away ?? { name: clean(a ?? ""), logo: null };
+  const t = Date.parse(promo.kickoff);
+  const live = game && game.state !== "pre";
+  return (
+    <div className="mt-3">
+      <div className="flex items-center gap-2.5 text-[15px] font-semibold">
+        <Crest logo={home.logo} name={home.name} size={26} />
+        <span className="truncate">{home.name}</span>
+        {live ? (
+          <span className="rounded-lg bg-sand px-2 py-0.5 text-[15px] font-bold tabular-nums text-forest">
+            {game.home.score ?? 0}–{game.away.score ?? 0}
+          </span>
+        ) : (
+          <span className="text-on-hero-muted">v</span>
+        )}
+        <span className="truncate">{away.name}</span>
+        <Crest logo={away.logo} name={away.name} size={26} />
+      </div>
+      <p className="mt-1.5 text-[13px] text-on-hero-muted">
+        {live ? (
+          <>
+            {game.state === "in" ? <span className="font-bold text-on-hero">Live {game.clock ?? ""}</span> : game.detail} · {kickoffLabel(promo.kickoff)}
+          </>
+        ) : (
+          <>
+            {kickoffLabel(promo.kickoff)}
+            {now < t && <> · kickoff {until(t - now)}</>}
+          </>
+        )}
+      </p>
+    </div>
   );
 }

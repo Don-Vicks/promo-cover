@@ -4,8 +4,13 @@ import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { LAMPORTS_PER_SOL, VersionedTransaction } from "@solana/web3.js";
+import { Check, CircleCheck } from "lucide-react";
 import { depositUsd } from "@/lib/cover";
 import type { BuyEntry } from "@/lib/promo";
+import { count, naira, outcomePhrase, short, usd } from "@/lib/format";
+import { Button, Details, ExternalLink, Notice, Rows, Sheet, Spinner, cn } from "./ui";
+
+export { short };
 
 // The wallet button reads window; render it on the client only.
 export const WalletMultiButton = dynamic(
@@ -15,9 +20,11 @@ export const WalletMultiButton = dynamic(
 
 /** Below this, a shop may not cover network fees and account rent. To verify on the first real buy. */
 const MIN_SOL = 0.01;
+/** A built order's price is only good for a short while. */
+const PRICE_TTL_MS = 60_000;
 
 /** Warns when the connected wallet has too little SOL to pay network fees. */
-export function LowSolWarning() {
+export function LowSolWarning({ className }: { className?: string }) {
   const { connection } = useConnection();
   const { publicKey } = useWallet();
   const [sol, setSol] = useState<number | null>(null);
@@ -34,9 +41,9 @@ export function LowSolWarning() {
   }, [connection, publicKey]);
   if (sol === null || sol >= MIN_SOL) return null;
   return (
-    <p className="mt-3 text-sm text-[var(--warn)]">
-      This wallet has {sol.toFixed(4)} SOL. Add about {MIN_SOL} SOL to pay Solana&rsquo;s network fees, or the transaction will fail.
-    </p>
+    <Notice title="Add a little SOL for network fees" className={className}>
+      This wallet has {sol.toFixed(4)} SOL. Add about {MIN_SOL} SOL, or the transaction will fail.
+    </Notice>
   );
 }
 
@@ -54,7 +61,7 @@ type Preview = {
 type Step =
   | { kind: "idle" }
   | { kind: "building" }
-  | { kind: "preview"; p: Preview }
+  | { kind: "preview"; p: Preview; at: number }
   | { kind: "signing"; p: Preview }
   | { kind: "filling"; p: Preview; signature: string | null }
   | { kind: "done"; p: Preview; signature: string | null; status: BuyEntry["status"] }
@@ -69,29 +76,43 @@ export type CoverTarget = {
   /** Contracts to buy now: the whole cap, or a top-up. */
   buyContracts: number;
   priceUsd: number;
+  ngnPerUsd: number;
 };
 
-const usd = (n: number) => "$" + n.toFixed(2);
-export const short = (s: string) => `${s.slice(0, 4)}…${s.slice(-4)}`;
 const toBase64 = (b: Uint8Array) => btoa(Array.from(b, (c) => String.fromCharCode(c)).join(""));
 const fromBase64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/** The buy flow in a sheet: connect → exact price → sign → fill → covered. */
 export default function BuyCover({
+  open,
+  onClose,
   target,
   title,
-  disabledReason = null,
   onBought,
+  onCovered,
 }: {
+  open: boolean;
+  onClose: () => void;
   target: CoverTarget;
   title: string;
-  disabledReason?: string | null;
   /** Called once the order is submitted, and again when its fill status is known. */
   onBought?: (positionPubkey: string, buy: BuyEntry) => void;
+  /** "Next: write the receipt" after a fill. */
+  onCovered?: () => void;
 }) {
   const { publicKey, signTransaction, connected } = useWallet();
   const [step, setStep] = useState<Step>({ kind: "idle" });
+  const [now, setNow] = useState(() => Date.now());
   const deposit = depositUsd(target.buyContracts, target.priceUsd);
+  const ngn = (u: number) => naira(u * target.ngnPerUsd);
+  const busy = step.kind === "building" || step.kind === "signing" || step.kind === "filling";
+
+  useEffect(() => {
+    if (step.kind !== "preview") return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [step.kind]);
 
   async function preview() {
     if (!publicKey) return;
@@ -106,10 +127,11 @@ export default function BuyCover({
         depositUsd: deposit,
         neededContracts: target.neededContracts,
       }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) return setStep({ kind: "error", message: data.error ?? "Couldn't build the order." });
-    setStep({ kind: "preview", p: data as Preview });
+    }).catch(() => null);
+    const data = res ? await res.json().catch(() => ({})) : {};
+    if (!res?.ok) return setStep({ kind: "error", message: data.error ?? "The market is busy. Try again in a minute." });
+    setNow(Date.now());
+    setStep({ kind: "preview", p: data as Preview, at: Date.now() });
   }
 
   async function buy(p: Preview) {
@@ -119,15 +141,15 @@ export default function BuyCover({
     try {
       signed = await signTransaction(VersionedTransaction.deserialize(fromBase64(p.transaction)));
     } catch {
-      return setStep({ kind: "preview", p }); // Declined in the wallet: nothing sent.
+      return setStep({ kind: "preview", p, at: Date.now() - PRICE_TTL_MS }); // Declined: nothing sent; ask for a fresh price.
     }
     const res = await fetch("/api/cover/execute", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ signedTransaction: toBase64(signed.serialize()), context: p.context }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) return setStep({ kind: "error", message: data.error ?? "Submission failed.", signature: data.signature });
+    }).catch(() => null);
+    const data = res ? await res.json().catch(() => ({})) : {};
+    if (!res?.ok) return setStep({ kind: "error", message: data.error ?? "Submission failed. Check your wallet history before trying again.", signature: data.signature });
     const signature: string | null = data.signature ?? null;
     const entry: BuyEntry = { orderPubkey: p.orderPubkey, signature, depositUsd: deposit, at: new Date().toISOString(), status: "submitted" };
     onBought?.(p.positionPubkey, entry);
@@ -146,79 +168,193 @@ export default function BuyCover({
     setStep({ kind: "done", p, signature, status: "unknown" });
   }
 
+  const close = () => {
+    if (busy) return;
+    if (step.kind === "done" || step.kind === "error") setStep({ kind: "idle" });
+    onClose();
+  };
+
+  const expired = step.kind === "preview" && now - step.at >= PRICE_TTL_MS;
+  const secondsLeft = step.kind === "preview" ? Math.max(0, Math.ceil((PRICE_TTL_MS - (now - step.at)) / 1000)) : 0;
+
   return (
-    <section className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-5">
-      <h2 className="font-semibold">{title}</h2>
-      <p className="mt-1 text-sm text-[var(--muted)]">
-        About {target.buyContracts} contracts. Each pays $1 in USDC to your wallet if it&rsquo;s &ldquo;{target.outcome}&rdquo;.
-        You sign in your own wallet; Promo Cover never holds your money.
-      </p>
-      {disabledReason && <p className="mt-4 text-sm text-[var(--warn)]">{disabledReason}</p>}
-      <div className={`mt-4 flex flex-wrap items-center gap-3 ${disabledReason ? "hidden" : ""}`}>
-        <WalletMultiButton />
-        {connected && !disabledReason && (step.kind === "idle" || step.kind === "error" || step.kind === "done") && (
-          <button type="button" onClick={preview} className="rounded-md bg-[var(--accent)] px-4 py-2 font-medium text-[var(--accent-ink)]">
-            Get exact price for {usd(deposit)}
-          </button>
-        )}
-      </div>
-
-      {connected && !disabledReason && <LowSolWarning />}
-      {step.kind === "building" && <p className="mt-4 text-sm">Asking the market for an exact price…</p>}
-
-      {(step.kind === "preview" || step.kind === "signing") && (
-        <div className="mt-4 rounded-lg border border-[var(--line)] p-4">
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
-            <dt className="text-[var(--muted)]">You pay</dt><dd>{usd(deposit)} USDC</dd>
-            <dt className="text-[var(--muted)]">Contracts</dt><dd>{step.p.contracts.toFixed(2)}</dd>
-            <dt className="text-[var(--muted)]">Fee (included)</dt><dd>{usd(step.p.feeUsd)}</dd>
-            <dt className="text-[var(--muted)]">Pays out if it happens</dt><dd>{usd(step.p.payoutUsd)}</dd>
-          </dl>
-          <button
-            type="button"
-            disabled={step.kind === "signing"}
-            onClick={() => buy(step.p)}
-            className="mt-4 rounded-md bg-[var(--accent)] px-4 py-2 font-medium text-[var(--accent-ink)] disabled:opacity-60"
-          >
-            {step.kind === "signing" ? "Waiting for your wallet…" : "Sign and buy cover"}
-          </button>
-          <p className="mt-2 text-xs text-[var(--muted)]">Real USDC on Solana mainnet. Not financial advice.</p>
+    <Sheet open={open} onClose={close} title={step.kind === "done" && step.status === "filled" ? "You’re covered" : title} dismissible={!busy}>
+      {/* 1. Connect */}
+      {!connected && (
+        <div className="space-y-4">
+          <p className="text-[15px] leading-relaxed">
+            Cover is bought from <strong>your own wallet</strong> with USDC. You approve it there; Promo Cover never holds your
+            money.
+          </p>
+          <Summary target={target} deposit={deposit} />
+          <div className="flex justify-center pt-1">
+            <WalletMultiButton />
+          </div>
+          <Details summary="Don’t have USDC on Solana?">
+            <p className="text-sm leading-relaxed text-muted">
+              Buy USDC on an exchange you already use and withdraw it to your Solana wallet (Phantom or Solflare) on the Solana
+              network. Keep a little SOL in the wallet too, for network fees.
+            </p>
+          </Details>
         </div>
       )}
 
-      {step.kind === "filling" && (
-        <p className="mt-4 text-sm">
-          Submitted{step.signature ? <> (<Tx sig={step.signature} />)</> : null}. Waiting for the market to fill it…
-        </p>
+      {/* 2. Connected, before a price */}
+      {connected && (step.kind === "idle" || step.kind === "building") && (
+        <div className="space-y-4">
+          <Summary target={target} deposit={deposit} />
+          <LowSolWarning />
+          <Button size="lg" block loading={step.kind === "building"} onClick={preview}>
+            {step.kind === "building" ? "Asking the market for an exact price…" : "Get the exact price"}
+          </Button>
+          <p className="text-center text-xs text-muted">Nothing is spent until you approve it in your wallet.</p>
+        </div>
       )}
 
+      {/* 3. Exact price */}
+      {connected && (step.kind === "preview" || step.kind === "signing") && (
+        <div className="space-y-4">
+          <div className="rounded-card bg-card p-5">
+            <p className="text-[13px] text-muted">You pay now</p>
+            <p className="mt-0.5 text-[40px] font-bold leading-none tracking-[-0.03em] tabular-nums">{usd(deposit)}</p>
+            <p className="mt-1 text-sm text-muted">about {ngn(deposit)}, fee included</p>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-2xl border-2 border-brand bg-brand-wash p-4">
+              <p className="text-[13px] font-semibold text-brand-ink">If {outcomePhrase(target.outcome)}</p>
+              <p className="mt-1 text-xl font-bold tabular-nums">{usd(step.p.payoutUsd)}</p>
+              <p className="text-[12.5px] text-brand-ink">to your wallet, for the refunds</p>
+            </div>
+            <div className="rounded-2xl border border-line bg-card p-4">
+              <p className="text-[13px] font-semibold text-muted">If not</p>
+              <p className="mt-1 text-xl font-bold">₦0 owed</p>
+              <p className="text-[12.5px] text-muted">no refunds to pay</p>
+            </div>
+          </div>
+          <Details summary="Details">
+            <Rows
+              rows={[
+                ["Contracts", step.p.contracts.toFixed(2)],
+                ["Fee (included)", usd(step.p.feeUsd)],
+                ["Pays out if it happens", usd(step.p.payoutUsd)],
+                ["Position", short(step.p.positionPubkey)],
+              ]}
+            />
+          </Details>
+          <LowSolWarning />
+          {expired ? (
+            <Button size="lg" block variant="secondary" onClick={preview}>
+              Get a new price
+            </Button>
+          ) : (
+            <Button size="lg" block loading={step.kind === "signing"} onClick={() => step.kind === "preview" && buy(step.p)}>
+              {step.kind === "signing" ? "Approve in your wallet…" : `Approve ${usd(deposit)} in wallet`}
+            </Button>
+          )}
+          <p className="text-center text-xs text-muted">
+            {expired ? "Prices move, so this one has expired." : step.kind === "preview" ? `Price held for ${secondsLeft}s. ` : ""}
+            Real USDC on Solana. Not financial advice.
+          </p>
+        </div>
+      )}
+
+      {/* 4. Tracking */}
+      {step.kind === "filling" && (
+        <div className="space-y-5">
+          <ol className="space-y-3">
+            <TimelineItem done>Approved in your wallet</TimelineItem>
+            <TimelineItem done>
+              Sent to the market{step.signature && <> · <ExternalLink href={`https://solscan.io/tx/${step.signature}`}>view</ExternalLink></>}
+            </TimelineItem>
+            <TimelineItem active>Filling your order… usually under a minute</TimelineItem>
+          </ol>
+          <p className="text-sm text-muted">Keep this open. You can close it once the order fills.</p>
+        </div>
+      )}
+
+      {/* 5. Result */}
       {step.kind === "done" && (
-        <div className="mt-4 rounded-lg border-2 border-[var(--accent)] p-4 text-sm">
-          <p className="font-semibold">
-            {step.status === "filled" ? "Covered." : step.status === "failed" ? "The order didn't fill." : "Submitted. The fill is still being confirmed."}
-          </p>
-          <p className="mt-1">
-            Position <a className="underline" href={`https://solscan.io/account/${step.p.positionPubkey}`} target="_blank" rel="noreferrer">{short(step.p.positionPubkey)}</a>
-            {step.signature && <> · transaction <Tx sig={step.signature} /></>}
-          </p>
-          {step.status === "failed" && <p className="mt-1 text-[var(--muted)]">Check your wallet for the returned deposit before trying again.</p>}
+        <div className="space-y-4">
+          {step.status === "filled" ? (
+            <>
+              <div className="flex flex-col items-center rounded-card bg-brand-wash px-5 py-6 text-center">
+                <CircleCheck aria-hidden className="size-12 text-brand-ink" strokeWidth={1.75} />
+                <p className="mt-3 text-lg font-bold">Your promo is covered</p>
+                <p className="mt-1 text-sm text-brand-ink">
+                  If {outcomePhrase(target.outcome)}, about {count(Math.floor(step.p.payoutUsd))} USDC comes to your wallet for the refunds.
+                </p>
+              </div>
+              <Button size="lg" block onClick={() => { setStep({ kind: "idle" }); onClose(); onCovered?.(); }}>
+                Next: give customers a receipt
+              </Button>
+            </>
+          ) : step.status === "failed" ? (
+            <Notice tone="danger" title="The order didn’t fill">
+              Your deposit should be back in your wallet. Check it before trying again.
+            </Notice>
+          ) : (
+            <Notice tone="info" title="Sent. The fill is still being confirmed">
+              Your cover status updates on the promo page in a moment.
+            </Notice>
+          )}
+          {step.signature && (
+            <p className="text-center text-sm">
+              <ExternalLink href={`https://solscan.io/tx/${step.signature}`}>See the purchase on Solana</ExternalLink>
+            </p>
+          )}
+          {step.status !== "filled" && (
+            <Button size="lg" block variant="secondary" onClick={close}>
+              Back to the promo
+            </Button>
+          )}
         </div>
       )}
 
       {step.kind === "error" && (
-        <p className="mt-4 text-sm text-[var(--warn)]">
-          {step.message}
-          {step.signature && <> (<Tx sig={step.signature} />)</>}
-        </p>
+        <div className="space-y-4">
+          <Notice tone="danger" title="That didn’t work">
+            {step.message}
+            {step.signature && <> <ExternalLink href={`https://solscan.io/tx/${step.signature}`}>Transaction</ExternalLink></>}
+          </Notice>
+          <Button size="lg" block variant="secondary" onClick={() => setStep({ kind: "idle" })}>
+            Try again
+          </Button>
+        </div>
       )}
-    </section>
+    </Sheet>
+  );
+}
+
+function Summary({ target, deposit }: { target: CoverTarget; deposit: number }) {
+  return (
+    <div className="rounded-card bg-card p-4 text-sm">
+      <Rows
+        rows={[
+          ["Pays your refunds if", outcomePhrase(target.outcome)],
+          ["Covers up to", naira(target.buyContracts * target.ngnPerUsd)],
+          ["Estimated cost", `${usd(deposit)} · about ${naira(deposit * target.ngnPerUsd)}`],
+        ]}
+      />
+    </div>
+  );
+}
+
+function TimelineItem({ done, active, children }: { done?: boolean; active?: boolean; children: React.ReactNode }) {
+  return (
+    <li className="flex items-center gap-3 text-[15px]">
+      <span
+        className={cn(
+          "grid size-7 shrink-0 place-items-center rounded-full",
+          done ? "bg-brand text-white" : active ? "bg-brand-wash text-brand-ink" : "bg-fill text-muted",
+        )}
+      >
+        {done ? <Check className="size-4" strokeWidth={3} /> : active ? <Spinner className="size-3.5" /> : null}
+      </span>
+      <span className={cn(!done && !active && "text-muted")}>{children}</span>
+    </li>
   );
 }
 
 export function Tx({ sig }: { sig: string }) {
-  return (
-    <a className="underline" href={`https://solscan.io/tx/${sig}`} target="_blank" rel="noreferrer">
-      {short(sig)}
-    </a>
-  );
+  return <ExternalLink href={`https://solscan.io/tx/${sig}`}>{short(sig)}</ExternalLink>;
 }
