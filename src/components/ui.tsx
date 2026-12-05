@@ -377,6 +377,18 @@ export function Tabs<T extends string>({
 /* ------------------------------------------------------------------ Sheet */
 
 /** Bottom sheet on phones, centred dialog on wider screens. */
+let locks = 0;
+let saved = "";
+function lockScroll() {
+  if (locks++ === 0) {
+    saved = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+  }
+}
+function unlockScroll() {
+  if (locks > 0 && --locks === 0) document.documentElement.style.overflow = saved;
+}
+
 export function Sheet({
   open,
   onClose,
@@ -392,18 +404,30 @@ export function Sheet({
   dismissible?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  const dismissRef = useRef(dismissible);
+  dismissRef.current = dismissible;
+
+  // Lock page scroll on <html>, not <body>: the wallet adapter's modal saves and
+  // restores body overflow, and sharing it could leave the page stuck unscrollable.
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && dismissible && onClose();
-    document.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    lockScroll();
     ref.current?.focus();
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
+    return unlockScroll;
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      // Escape belongs to the wallet modal while it's open on top of the sheet.
+      if (e.key !== "Escape" || !dismissRef.current || document.querySelector(".wallet-adapter-modal")) return;
+      closeRef.current();
     };
-  }, [open, dismissible, onClose]);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
