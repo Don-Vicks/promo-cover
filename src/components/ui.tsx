@@ -521,7 +521,7 @@ export function ChanceBar({ chances, className }: { chances: number[]; className
 /** Single-select filter pills (league filter). */
 export function Pills<T extends string>({ options, value, onChange }: { options: { id: T; label: string }[]; value: T; onChange: (v: T) => void }) {
   return (
-    <div role="radiogroup" className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
+    <div role="radiogroup" className="flex flex-wrap gap-1.5">
       {options.map((o) => (
         <button
           key={o.id}
