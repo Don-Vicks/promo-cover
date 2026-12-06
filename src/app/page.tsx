@@ -68,28 +68,16 @@ export default async function Landing() {
           </nav>
 
           <div className="mx-auto mt-12 max-w-3xl text-center sm:mt-16">
-            <p className="text-[13px] text-on-hero-muted">Big brands insure their match-day promos. Now a neighbourhood bar can too.</p>
-            <h1 className="mt-4 text-[40px] font-semibold leading-[1.02] tracking-[-0.03em] sm:text-[68px]">
-              Free if{" "}
-              <span className="whitespace-nowrap">
-                {favCrest && (
-                  <Crest
-                    fluid
-                    logo={favCrest}
-                    name={favTeam}
-                    size={64}
-                    className="ml-[0.04em] mr-[0.14em] inline-grid size-[0.95em] translate-y-[0.08em] align-baseline shadow-[0_6px_18px_rgb(0_0_0/0.3)]"
-                  />
-                )}
-                {favTeam} win.
-              </span>
+            <p className="text-[13px] text-on-hero-muted">For bars and viewing centres that run match-day promos</p>
+            <h1 className="mt-4 text-[40px] font-semibold leading-[1.02] tracking-[-0.03em] sm:text-[64px]">
+              Big brands insure their promos.
               <br />
-              Your worst case,{" "}
-              <span className="bg-[linear-gradient(transparent_62%,rgb(139_92_246/0.6)_62%)] px-[0.04em]">fixed</span>.
+              Now your bar{" "}
+              <span className="bg-[linear-gradient(transparent_62%,rgb(139_92_246/0.6)_62%)] px-[0.04em]">can too</span>.
             </h1>
             <p className="mx-auto mt-5 max-w-lg text-[15px] leading-relaxed text-on-hero-muted sm:text-base">
-              &ldquo;Free if they win&rdquo; fills the room, but nobody insures it, so a win can cost you a month&rsquo;s profit. Promo Cover
-              is cover for that one match: you pay a fixed amount before kickoff, and if they win, it pays for the free meals.
+              &ldquo;Free if {favTeam} win&rdquo; fills the room on match night. But nobody insures it, so if they win, you owe every
+              customer. Promo Cover fixes your cost before kickoff.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <ButtonLink href="/new" variant="sand" size="lg">
@@ -105,9 +93,48 @@ export default async function Landing() {
       </section>
 
       <div className="relative z-10 mx-auto -mt-16 max-w-5xl space-y-20 px-4 pb-20 sm:-mt-20 sm:space-y-28">
+        {/* ------------------------------------------------------ The story */}
+        <section aria-labelledby="story-title" className="mx-auto max-w-5xl">
+          <YourPromos className="mb-6" />
+          <h2 id="story-title" className="sr-only">The story</h2>
+          <ol className="grid gap-3 sm:grid-cols-3">
+            {[
+              {
+                k: "1 · The promo",
+                t: (
+                  <>
+                    &ldquo;If{" "}
+                    {favCrest && <Crest logo={favCrest} name={favTeam} size={22} className="inline-grid translate-y-[3px]" />}{" "}
+                    {favTeam} win, your food is free.&rdquo;
+                  </>
+                ),
+                d: "Every match night, spots across Lagos put up a board like this. It's how they fill the room.",
+              },
+              {
+                k: "2 · The risk",
+                t: <>If they win, you owe {naira(cap)}.</>,
+                d: `${count(EXAMPLE.maxOrders)} orders at ${naira(EXAMPLE.refundPerOrderNgn)}, all free, in one night. Big brands pay an insurer for this. Nobody insures the bar down the street.`,
+              },
+              {
+                k: "3 · The cover",
+                t: <>Your cost is fixed before kickoff.</>,
+                d: `Buy cover on the same result${favCost ? ` (about ${naira(favCost)} today)` : ""}. If they win, it pays for the free meals. If they lose, you had a full room. A free drink or 20% off costs far less to cover.`,
+              },
+            ].map((c, i) => (
+              <li key={c.k}>
+                <Card className={i === 2 ? "hero-band h-full" : "h-full shadow-[0_30px_80px_-40px_rgb(22_46_32/0.5)]"}>
+                  <Kicker className={i === 2 ? "text-on-hero-muted" : undefined}>{c.k}</Kicker>
+                  <p className="mt-2 text-xl font-bold leading-snug tracking-tight">{c.t}</p>
+                  <p className={i === 2 ? "mt-2 text-sm leading-relaxed text-on-hero-muted" : "mt-2 text-sm leading-relaxed text-muted"}>{c.d}</p>
+                </Card>
+              </li>
+            ))}
+          </ol>
+        </section>
+
         {/* ------------------------------------------------------ The example */}
         <section aria-labelledby="example" className="mx-auto max-w-3xl">
-          <YourPromos className="mb-6" />
+          <Kicker className="mb-3">Today&rsquo;s live example</Kicker>
           <Card className="overflow-hidden p-0 shadow-[0_30px_80px_-40px_rgb(22_46_32/0.5)]">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4 sm:px-6">
               <div className="flex items-center gap-3">
