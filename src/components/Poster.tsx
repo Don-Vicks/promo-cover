@@ -5,7 +5,7 @@ import Link from "next/link";
 import QRCode from "qrcode";
 import { ArrowLeft, Printer } from "lucide-react";
 import { RULES_TEXT, termsHash, type PromoRecord } from "@/lib/promo";
-import { loadPromo } from "@/lib/store";
+import { loadPromo, savePromo } from "@/lib/store";
 import { clean, count, kickoffLabel, naira, outcomePhrase } from "@/lib/format";
 import { Button, ButtonLink, Card, Notice } from "./ui";
 
@@ -48,7 +48,13 @@ export default function Poster({ id }: { id: string }) {
         <Link href={`/shop/${id}`} className="inline-flex items-center gap-1.5 text-sm font-medium">
           <ArrowLeft className="size-4" /> Back to the promo
         </Link>
-        <Button onClick={() => window.print()}>
+        <Button
+          onClick={() => {
+            // Ticks "Poster" on the promo page's steps.
+            if (!promo.posterAt) savePromo({ ...promo, posterAt: new Date().toISOString() });
+            window.print();
+          }}
+        >
           <Printer className="size-4" /> Print poster
         </Button>
       </div>

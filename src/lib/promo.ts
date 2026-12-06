@@ -41,6 +41,8 @@ export type PromoRecord = {
   /** Display only (crests, short names from ESPN). Not part of the terms or the receipt hash. */
   league?: string;
   outcomeName?: string;
+  /** When the shop printed the poster (journey step 3). */
+  posterAt?: string;
   teams?: { home: TeamFace; away: TeamFace };
 };
 

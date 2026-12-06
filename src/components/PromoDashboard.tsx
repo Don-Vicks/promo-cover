@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Printer, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { Check, Printer, Trash2 } from "lucide-react";
 import { nextTopUp } from "@/lib/cover";
 import { coverage, pastCutoff, promoPhase, refundsOwedNgn, type BuyEntry, type PromoRecord } from "@/lib/promo";
 import { loadPromo, newId, savePromo } from "@/lib/store";
@@ -37,18 +38,12 @@ export default function PromoDashboard({ id }: { id: string }) {
   const [posError, setPosError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("orders");
   const [buyOpen, setBuyOpen] = useState(false);
-  const [autoBuy, setAutoBuy] = useState(false);
   const [game, setGame] = useState<Game | null>(null);
   const orderInput = useRef<HTMLInputElement>(null);
   const now = useNow();
 
   useEffect(() => {
     setPromo(loadPromo(id));
-    // Arriving from setup with "Start and buy cover": open the buy sheet once prices load.
-    if (new URLSearchParams(window.location.search).get("buy") === "1") {
-      setAutoBuy(true);
-      window.history.replaceState(null, "", window.location.pathname);
-    }
   }, [id]);
 
   const update = useCallback((fn: (p: PromoRecord) => PromoRecord) => {
@@ -168,12 +163,6 @@ export default function PromoDashboard({ id }: { id: string }) {
         ? "Buy cover"
         : "Top up cover";
 
-  // Open the sheet automatically once, when arriving from setup.
-  if (autoBuy && buyContracts !== null && !buyOpen) {
-    setAutoBuy(false);
-    setBuyOpen(true);
-  }
-
   const onBought = (positionPubkey: string, buy: BuyEntry) => {
     update((p) => {
       // Replace the entry for the same order when its fill status arrives.
@@ -209,6 +198,42 @@ export default function PromoDashboard({ id }: { id: string }) {
       };
     else if (promo.memoSig) action = { label: "Print the poster", href: `/shop/${promo.id}/poster` };
   }
+
+  // The journey: where this promo is, and the one thing to do now.
+  const settled = state === "paid" || state === "didnt" || state === "cancelled";
+  const now_: StepId = afterKickoff
+    ? "result"
+    : buyContracts !== null
+      ? "cover"
+      : promo.positionPubkey && !promo.memoSig
+        ? "receipt"
+        : promo.memoSig && !promo.posterAt
+          ? "poster"
+          : "orders";
+  const done: Record<StepId, boolean> = {
+    cover: !!promo.positionPubkey && buyContracts === null,
+    receipt: !!promo.memoSig,
+    poster: !!promo.posterAt,
+    orders: phase !== "open" || afterKickoff,
+    result: settled,
+  };
+  const goTo = (s: StepId) => {
+    if (s === "cover") return buyContracts !== null ? setBuyOpen(true) : setTab("cover");
+    if (s === "receipt") return setTab("receipt");
+    if (s === "orders") {
+      setTab("orders");
+      return setTimeout(() => orderInput.current?.focus(), 50);
+    }
+    if (s === "result") return window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  const guide = guideText(now_, {
+    what,
+    cap: naira(cov.capNgn),
+    asOrders: promo.mode === "as-orders-come" && !promo.positionPubkey,
+    open: phase === "open",
+    settled,
+    topUp: !!promo.positionPubkey,
+  });
 
   const phaseBadge = afterKickoff ? (
     <Badge tone="live">{state === "live" ? "Match on" : "Full time"}</Badge>
@@ -264,6 +289,7 @@ export default function PromoDashboard({ id }: { id: string }) {
       </HeroBand>
 
       <main className="mx-auto -mt-8 max-w-xl space-y-4 px-4 pb-16">
+        <Journey current={now_} done={done} onGo={goTo} posterHref={`/shop/${promo.id}/poster`} guide={guide} asOrders={promo.mode === "as-orders-come"} />
         {posError && <Notice>{posError}</Notice>}
 
         {state && afterKickoff && (
@@ -596,5 +622,121 @@ function MatchLine({ promo, game, now }: { promo: PromoRecord; game: Game | null
         )}
       </p>
     </div>
+  );
+}
+
+type StepId = "cover" | "receipt" | "poster" | "orders" | "result";
+
+const STEPS: { id: StepId; label: string }[] = [
+  { id: "cover", label: "Cover" },
+  { id: "receipt", label: "Receipt" },
+  { id: "poster", label: "Poster" },
+  { id: "orders", label: "Orders" },
+  { id: "result", label: "Result" },
+];
+
+function guideText(
+  step: StepId,
+  o: { what: string; cap: string; asOrders: boolean; open: boolean; settled: boolean; topUp: boolean },
+): { title: string; body: string } {
+  switch (step) {
+    case "cover":
+      return o.topUp
+        ? { title: "Top up your cover", body: "New orders aren’t covered yet. Top up from your wallet so every refund is funded." }
+        : {
+            title: "Buy cover from your wallet",
+            body: `Until you do, if ${o.what} you could owe up to ${o.cap} in refunds. You’ll see the exact price before you approve.`,
+          };
+    case "receipt":
+      return {
+        title: "Give customers a receipt",
+        body: "Save the promo’s terms publicly on Solana, so anyone can check the refunds are funded. It costs a tiny network fee.",
+      };
+    case "poster":
+      return { title: "Print your poster", body: "It has the promo terms and a QR code customers scan to check the cover. Put it on your counter." };
+    case "orders":
+      return o.open
+        ? {
+            title: "Log orders as they come in",
+            body: o.asOrders
+              ? "Add each order on the promo. Cover is bought in step 1 once orders add up to the market’s $5 minimum."
+              : "Add each order on the promo with the customer’s name or phone. Orders close 30 minutes before kickoff.",
+          }
+        : { title: "Orders are closed", body: "No more orders join the promo. The result comes after full time." };
+    case "result":
+      return o.settled
+        ? { title: "All settled", body: "See what the promo cost you below. If refunds are due, pay customers the way you usually do." }
+        : { title: "The match is on", body: "Nothing to do until full time. If it’s a win, you’ll claim the payout here and get the refund list." };
+  }
+}
+
+/** Where the promo is in its journey, and what to do now. Each step jumps to its place. */
+function Journey({
+  current,
+  done,
+  onGo,
+  posterHref,
+  guide,
+  asOrders,
+}: {
+  current: StepId;
+  done: Record<StepId, boolean>;
+  onGo: (s: StepId) => void;
+  posterHref: string;
+  guide: { title: string; body: string };
+  asOrders: boolean;
+}) {
+  const idx = STEPS.findIndex((s) => s.id === current);
+  return (
+    <Card className="p-4 shadow-[0_14px_36px_-22px_rgb(22_46_32/0.55)]">
+      <ol className="grid grid-cols-5 gap-1.5" aria-label="Promo steps">
+        {STEPS.map((s, i) => {
+          const isNow = s.id === current;
+          const isDone = done[s.id] && !isNow;
+          const cls = cn(
+            "flex w-full flex-col items-center gap-1.5 rounded-xl px-1 py-2 text-center text-[11.5px] font-semibold transition",
+            isNow ? "bg-brand-wash text-brand-ink" : isDone ? "text-ink hover:bg-fill/60" : "text-muted hover:bg-fill/60",
+          );
+          const dot = (
+            <span
+              className={cn(
+                "grid size-7 place-items-center rounded-full text-[12px] font-bold",
+                isNow ? "bg-brand text-white" : isDone ? "bg-primary text-on-primary" : "border border-line bg-card",
+              )}
+            >
+              {isDone ? <Check className="size-3.5" strokeWidth={3} /> : i + 1}
+            </span>
+          );
+          const label = (
+            <>
+              {dot}
+              <span>{s.label}</span>
+            </>
+          );
+          return (
+            <li key={s.id} aria-current={isNow ? "step" : undefined}>
+              {s.id === "poster" ? (
+                <Link href={posterHref} className={cls}>
+                  {label}
+                </Link>
+              ) : (
+                <button type="button" onClick={() => onGo(s.id)} className={cls}>
+                  {label}
+                </button>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+      <div className="mt-3 rounded-2xl bg-fill/45 px-4 py-3">
+        <p className="text-[13px] font-bold">
+          Step {idx + 1} of 5 · {guide.title}
+        </p>
+        <p className="mt-0.5 text-[13px] leading-relaxed text-muted">{guide.body}</p>
+        {asOrders && current === "orders" && !done.cover && (
+          <p className="mt-1 text-[12px] text-muted">You chose to buy cover as orders come in.</p>
+        )}
+      </div>
+    </Card>
   );
 }
