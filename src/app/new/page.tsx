@@ -10,11 +10,12 @@ export const dynamic = "force-dynamic";
 export const preferredRegion = "fra1";
 export const metadata = { title: "Price my promo · Promo Cover" };
 
-export default async function NewPromo({ searchParams }: { searchParams: Promise<{ event?: string; o?: string }> }) {
+export default async function NewPromo({ searchParams }: { searchParams: Promise<{ event?: string; o?: string; demo?: string }> }) {
   const [{ matches, snapshotAt, rate }, sp] = await Promise.all([loadMatches(), searchParams]);
   const blocked = buyingBlocked(await headers());
   const idx = sp.o !== undefined && /^[0-2]$/.test(sp.o) ? Number(sp.o) : null;
   const initial = sp.event ? { eventId: sp.event, idx } : null;
+  const demo = sp.demo === "1";
 
   return (
     <main>
@@ -26,14 +27,18 @@ export default async function NewPromo({ searchParams }: { searchParams: Promise
               How it works
             </Link>
           </nav>
-          <h1 className="mt-8 text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">Price your promo</h1>
-          <p className="mt-2 text-[14px] text-on-hero-muted">Two steps, and nothing is bought yet. Then your promo page takes you through cover, receipt, poster and orders.</p>
+          <h1 className="mt-8 text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">{demo ? "Try the demo" : "Price your promo"}</h1>
+          <p className="mt-2 text-[14px] text-on-hero-muted">
+            {demo
+              ? "Live prices, nothing real. No wallet needed: buying cover, the receipt and the match result are simulated, so you can see every step."
+              : "Two steps, and nothing is bought yet. Then your promo page takes you through cover, receipt, poster and orders."}
+          </p>
         </div>
       </HeroBand>
 
       <section className="relative z-10 -mt-12 px-4 pb-16">
         <div className="mx-auto max-w-xl">
-          {snapshotAt && (
+          {snapshotAt && !demo && (
             <Notice title="Live prices are unavailable right now" className="mb-4">
               Showing prices from{" "}
               {new Date(snapshotAt).toLocaleString("en-GB", { timeZone: "Africa/Lagos", dateStyle: "medium", timeStyle: "short" })} WAT.
@@ -45,6 +50,7 @@ export default async function NewPromo({ searchParams }: { searchParams: Promise
               matches={matches}
               defaultRate={rate}
               initial={initial}
+              demo={demo}
               buyDisabledReason={snapshotAt ? "Buying is off while prices are from a snapshot." : blocked ? BLOCKED_MESSAGE : null}
             />
           </div>

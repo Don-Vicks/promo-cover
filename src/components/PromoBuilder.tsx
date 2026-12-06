@@ -6,6 +6,8 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, ChevronDown } from "lucide-react";
 import { alternatives, breakEvenOrders, quote } from "@/lib/cover";
 import { listPromos, newId, savePromo } from "@/lib/store";
+import { newDemo } from "@/lib/demo";
+import { MICRO } from "@/lib/jupiter";
 import { featuredIndex, outcomeName, titleTeams } from "@/lib/matches";
 import type { PromoRecord } from "@/lib/promo";
 import { chance, clean, count, kickoffLabel, naira, nairaShort, outcomePhrase, until, usd } from "@/lib/format";
@@ -40,7 +42,10 @@ export default function PromoBuilder({
   defaultRate,
   buyDisabledReason = null,
   initial = null,
+  demo = false,
 }: {
+  /** Demo mode: everything after pricing is simulated, and the promo says so. */
+  demo?: boolean;
   /** Pre-selection from the landing page: a match, and optionally an outcome. */
   initial?: { eventId: string; idx: number | null } | null;
   matches: MatchOption[];
@@ -59,7 +64,7 @@ export default function PromoBuilder({
   const [rate, setRate] = useState(defaultRate ? Math.round(defaultRate) : 1450);
   const [profit, setProfit] = useState(1500);
   const [mode, setMode] = useState<PromoRecord["mode"]>("upfront");
-  const [shop, setShop] = useState("");
+  const [shop, setShop] = useState(demo ? "Mama Amaka’s Suya" : "");
   const [mine, setMine] = useState<PromoRecord[]>([]);
   const [now, setNow] = useState<number | null>(null);
   const [showAll, setShowAll] = useState(!!start0); // a pre-selected match must be visible
@@ -140,6 +145,7 @@ export default function PromoBuilder({
       league: match.league,
       outcomeName: outcomeName(match, outcome.label),
       teams: { home: { name: s.home.name, logo: s.home.logo }, away: { name: s.away.name, logo: s.away.logo } },
+      ...(demo ? { demo: newDemo(outcome.buyYes / MICRO) } : {}),
     });
     router.push(`/shop/${id}`);
   }
@@ -377,7 +383,7 @@ export default function PromoBuilder({
             )}
           </Card>
 
-          {buyDisabledReason && <Notice title="Buying is off">{buyDisabledReason}</Notice>}
+          {buyDisabledReason && !demo && <Notice title="Buying is off">{buyDisabledReason}</Notice>}
 
           <p className="px-1 text-xs leading-relaxed text-muted">
             Prices are live from Jupiter&rsquo;s prediction markets and move until kickoff. The exact price is shown before you sign. Match
@@ -385,8 +391,8 @@ export default function PromoBuilder({
           </p>
 
           <StickyBar>
-            <Button size="lg" block disabled={!shop.trim() || !q || !!buyDisabledReason} onClick={start}>
-              {mode === "upfront" ? "Start and buy cover" : "Start the promo"}
+            <Button size="lg" block disabled={!shop.trim() || !q || (!!buyDisabledReason && !demo)} onClick={start}>
+              {demo ? "Start the demo" : mode === "upfront" ? "Start and buy cover" : "Start the promo"}
               <ArrowRight className="size-4" />
             </Button>
             {!shop.trim() && <p className="mt-2 text-center text-xs text-muted">Add your shop name to start.</p>}

@@ -95,10 +95,11 @@ export default async function Landing() {
               <ButtonLink href="/new" variant="sand" size="lg">
                 Price my promo <ArrowRight className="size-4" />
               </ButtonLink>
-              <ButtonLink href="#how" variant="on-hero" size="lg">
-                How it works
+              <ButtonLink href="/new?demo=1" variant="on-hero" size="lg">
+                Try the demo
               </ButtonLink>
             </div>
+            <p className="mt-3 text-[13px] text-on-hero-muted">The demo needs no wallet and moves no money.</p>
           </div>
         </div>
       </section>
@@ -407,9 +408,14 @@ export default async function Landing() {
             Run the promo. Know the bill before kickoff.
           </h2>
           <p className="mx-auto mt-3 max-w-md text-[15px] text-on-hero-muted">Two minutes to price it. Nothing is bought until you approve it.</p>
-          <ButtonLink href="/new" variant="sand" size="lg" className="mt-7">
-            Price my promo <ArrowRight className="size-4" />
-          </ButtonLink>
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <ButtonLink href="/new" variant="sand" size="lg">
+              Price my promo <ArrowRight className="size-4" />
+            </ButtonLink>
+            <ButtonLink href="/new?demo=1" variant="on-hero" size="lg">
+              Try the demo
+            </ButtonLink>
+          </div>
         </section>
       </div>
 
