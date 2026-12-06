@@ -3,6 +3,7 @@ import { CircleCheck, CircleAlert, Clock } from "lucide-react";
 import { readReceipt } from "@/lib/receipt";
 import { gameFor, sameTeam, teamsFromRules, type Game } from "@/lib/espn";
 import { RULES_TEXT } from "@/lib/promo";
+import { decodeDemoReceipt, type DemoReceipt } from "@/lib/demo";
 import { clean, count, kickoffLabel, naira, short, usd } from "@/lib/format";
 import { Badge, Card, Crest, ExternalLink, Kicker, Logo, Meter, Rows } from "@/components/ui";
 
@@ -25,8 +26,19 @@ function Shell({ children, band }: { children: React.ReactNode; band: React.Reac
   );
 }
 
-export default async function ReceiptPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ReceiptPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ t?: string }>;
+}) {
   const { id } = await params;
+  if (id === "demo") {
+    const demo = decodeDemoReceipt((await searchParams).t);
+    if (!demo) notFound();
+    return <DemoReceiptPage d={demo} />;
+  }
   const view = await readReceipt(id, process.env.JUP_API_KEY).catch(() => ({ kind: "confirming" as const }));
   if (view.kind === "not-found") notFound();
 
@@ -149,6 +161,82 @@ export default async function ReceiptPage({ params }: { params: Promise<{ id: st
           ]}
         />
         <p className="mt-3 text-[13px] text-muted">Match the receipt code with the one on the shop&rsquo;s poster.</p>
+      </Card>
+
+      <p className="px-1 text-xs leading-relaxed text-muted">
+        {RULES_TEXT} Promo Cover doesn&rsquo;t pay refunds. The shop does, the way it usually pays. Not financial advice.
+      </p>
+    </Shell>
+  );
+}
+
+/**
+ * A demo promo's check page. Its terms come from the link, nothing is on
+ * Solana, and the page says so. The match and live score are real (ESPN).
+ */
+async function DemoReceiptPage({ d }: { d: DemoReceipt }) {
+  const game: Game | null = await gameFor(d.k * 1000, [d.h, d.a]).catch(() => null);
+  const capNgn = d.r * d.n;
+  const coveredNgn = Math.round(d.c * d.x);
+  const full = coveredNgn >= capNgn;
+  return (
+    <Shell
+      band={
+        <>
+          <Badge tone="on-hero">Demo · no money moves</Badge>
+          <CircleCheck aria-hidden className="mt-4 size-11 text-sand" strokeWidth={1.75} />
+          <h1 className="mt-3 text-[38px] font-semibold leading-[1.02] tracking-[-0.03em]">
+            {full ? "This promo is covered" : `Covered up to ${naira(coveredNgn)}`}
+          </h1>
+          <Meter onHero className="mt-5" value={capNgn ? Math.min(1, coveredNgn / capNgn) : 0} />
+          <p className="mt-2 text-sm text-on-hero-muted">
+            {naira(Math.min(coveredNgn, capNgn))} of {naira(capNgn)} in refunds
+          </p>
+        </>
+      }
+    >
+      <Card>
+        <Kicker>The promo</Kicker>
+        <p className="mt-1 text-xl font-bold tracking-tight">Free if {d.o}</p>
+        <p className="mt-0.5 text-sm text-muted">at {d.s}</p>
+        {game ? (
+          <div className="mt-3 flex items-center gap-2.5 text-[15px] font-semibold">
+            <Crest logo={game.home.logo} name={game.home.name} size={28} />
+            <span className="truncate">{game.home.name}</span>
+            {game.state !== "pre" ? (
+              <span className="rounded-lg bg-primary px-2 py-0.5 font-bold tabular-nums text-on-primary">
+                {game.home.score ?? 0}–{game.away.score ?? 0}
+              </span>
+            ) : (
+              <span className="text-muted">v</span>
+            )}
+            <span className="truncate">{game.away.name}</span>
+            <Crest logo={game.away.logo} name={game.away.name} size={28} />
+          </div>
+        ) : (
+          <p className="mt-1 text-sm text-muted">
+            {clean(d.h)} v {clean(d.a)}
+          </p>
+        )}
+        <p className="mt-1.5 text-[13px] text-muted">
+          {game?.state === "in" ? `Live ${game.clock ?? ""}` : game?.state === "post" ? game.detail : kickoffLabel(d.k * 1000)}
+          {game?.venue ? ` · ${game.venue}` : ""}
+        </p>
+        <p className="mt-3 text-sm">
+          Refund up to {naira(d.r)} per order, for up to {count(d.n)} orders.
+        </p>
+        <p className="mt-4 text-sm text-muted">
+          If it happens, the cover pays {usd(d.c)} (about {naira(coveredNgn)}) to the shop for refunds.
+        </p>
+      </Card>
+
+      <Card tone="warn">
+        <Kicker>This is a demo</Kicker>
+        <p className="mt-1 text-sm leading-relaxed">
+          Nothing here is on Solana. On a real promo this page reads the receipt from Solana and checks it against the shop&rsquo;s cover
+          on Jupiter, with links to both.
+        </p>
+        <Rows className="mt-2" rows={[["Receipt code", <span key="h" className="font-mono">{d.hash}</span>]]} />
       </Card>
 
       <p className="px-1 text-xs leading-relaxed text-muted">
