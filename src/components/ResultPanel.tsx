@@ -219,7 +219,10 @@ export default function ResultPanel({
               ["Cover cost", naira(sum.coverCostNgn)],
               ["Payout", naira(sum.payoutNgn)],
               ["Refunds owed", naira(sum.refundsNgn)],
-              [<span key="n" className="font-semibold text-ink">Net cost</span>, <span key="v" className="text-lg">{naira(sum.netNgn)}</span>],
+              [
+                <span key="n" className="font-semibold text-ink">{sum.netNgn < 0 ? "Left over after refunds" : "Net cost"}</span>,
+                <span key="v" className="text-lg">{naira(Math.abs(sum.netNgn))}</span>,
+              ],
               ["Without cover it would be", naira(sum.withoutCoverNgn)],
             ]}
           />

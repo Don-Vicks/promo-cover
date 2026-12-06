@@ -1,6 +1,6 @@
 // Display formatting shared by every screen. Naira as ₦ + en-NG, USD to 2 dp, times in WAT.
 
-export const naira = (n: number) => "₦" + Math.round(n).toLocaleString("en-NG");
+export const naira = (n: number) => (Math.round(n) < 0 ? "−₦" : "₦") + Math.abs(Math.round(n)).toLocaleString("en-NG");
 export const usd = (n: number) => "$" + n.toFixed(2);
 /** Compact naira for tight spaces: ₦259k, ₦1.2m, ₦8,500. */
 export function nairaShort(n: number): string {
