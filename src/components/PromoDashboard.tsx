@@ -253,6 +253,7 @@ export default function PromoDashboard({ id }: { id: string }) {
     asOrders: promo.mode === "as-orders-come" && !promo.positionPubkey,
     open: phase === "open",
     settled,
+    claim: state === "happened",
     topUp: !!promo.positionPubkey,
   });
 
@@ -650,7 +651,7 @@ const STEPS: { id: StepId; label: string }[] = [
 
 function guideText(
   step: StepId,
-  o: { what: string; cap: string; asOrders: boolean; open: boolean; settled: boolean; topUp: boolean },
+  o: { what: string; cap: string; asOrders: boolean; open: boolean; settled: boolean; topUp: boolean; claim: boolean },
 ): { title: string; body: string } {
   switch (step) {
     case "cover":
@@ -677,7 +678,9 @@ function guideText(
           }
         : { title: "Orders are closed", body: "No more orders join the promo. The result comes after full time." };
     case "result":
-      return o.settled
+      return o.claim
+        ? { title: `It’s ${o.what}: claim your payout`, body: "Claim the payout to your wallet below, then pay back each customer on the refund list." }
+        : o.settled
         ? { title: "All settled", body: "See what the promo cost you below. If refunds are due, pay customers the way you usually do." }
         : { title: "The match is on", body: "Nothing to do until full time. If it’s a win, you’ll claim the payout here and get the refund list." };
   }
