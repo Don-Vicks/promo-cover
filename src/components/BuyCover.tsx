@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { LAMPORTS_PER_SOL, VersionedTransaction } from "@solana/web3.js";
 import { Check, CircleCheck } from "lucide-react";
-import { depositUsd } from "@/lib/cover";
+import { depositUsd, estimateFeeUsd } from "@/lib/cover";
 import type { BuyEntry } from "@/lib/promo";
 import { count, naira, outcomePhrase, short, usd } from "@/lib/format";
 import { Button, Details, ExternalLink, Notice, Rows, Sheet, Spinner, cn } from "./ui";
@@ -91,6 +91,7 @@ export default function BuyCover({
   title,
   onBought,
   onCovered,
+  demo = false,
 }: {
   open: boolean;
   onClose: () => void;
@@ -100,8 +101,12 @@ export default function BuyCover({
   onBought?: (positionPubkey: string, buy: BuyEntry) => void;
   /** "Next: write the receipt" after a fill. */
   onCovered?: () => void;
+  /** Demo mode: no wallet, nothing signed or sent; the steps are simulated. */
+  demo?: boolean;
 }) {
-  const { publicKey, signTransaction, connected } = useWallet();
+  const wallet = useWallet();
+  const { publicKey, signTransaction } = wallet;
+  const connected = demo || wallet.connected;
   const [step, setStep] = useState<Step>({ kind: "idle" });
   const [now, setNow] = useState(() => Date.now());
   const deposit = depositUsd(target.buyContracts, target.priceUsd);
@@ -115,6 +120,23 @@ export default function BuyCover({
   }, [step.kind]);
 
   async function preview() {
+    if (demo) {
+      setStep({ kind: "building" });
+      await sleep(900);
+      const feeUsd = estimateFeeUsd(target.buyContracts, target.priceUsd);
+      const p: Preview = {
+        transaction: "",
+        context: null,
+        orderPubkey: null,
+        positionPubkey: `demo-position-${target.marketId}`,
+        contracts: target.buyContracts,
+        costUsd: deposit - feeUsd,
+        feeUsd,
+        payoutUsd: target.buyContracts,
+      };
+      setNow(Date.now());
+      return setStep({ kind: "preview", p, at: Date.now() });
+    }
     if (!publicKey) return;
     setStep({ kind: "building" });
     const res = await fetch("/api/cover/build", {
@@ -135,6 +157,16 @@ export default function BuyCover({
   }
 
   async function buy(p: Preview) {
+    if (demo) {
+      setStep({ kind: "signing", p });
+      await sleep(1400);
+      const entry: BuyEntry = { orderPubkey: null, signature: null, depositUsd: deposit, at: new Date().toISOString(), status: "submitted" };
+      onBought?.(p.positionPubkey, entry);
+      setStep({ kind: "filling", p, signature: null });
+      await sleep(2200);
+      onBought?.(p.positionPubkey, { ...entry, status: "filled" });
+      return setStep({ kind: "done", p, signature: null, status: "filled" });
+    }
     if (!signTransaction) return setStep({ kind: "error", message: "This wallet can't sign transactions." });
     setStep({ kind: "signing", p });
     let signed: VersionedTransaction;
@@ -203,11 +235,13 @@ export default function BuyCover({
       {connected && (step.kind === "idle" || step.kind === "building") && (
         <div className="space-y-4">
           <Summary target={target} deposit={deposit} />
-          <LowSolWarning />
+          {!demo && <LowSolWarning />}
           <Button size="lg" block loading={step.kind === "building"} onClick={preview}>
             {step.kind === "building" ? "Asking the market for an exact price…" : "Get the exact price"}
           </Button>
-          <p className="text-center text-xs text-muted">Nothing is spent until you approve it in your wallet.</p>
+          <p className="text-center text-xs text-muted">
+            {demo ? "Demo: the price is live, nothing is bought." : "Nothing is spent until you approve it in your wallet."}
+          </p>
         </div>
       )}
 
@@ -241,19 +275,19 @@ export default function BuyCover({
               ]}
             />
           </Details>
-          <LowSolWarning />
+          {!demo && <LowSolWarning />}
           {expired ? (
             <Button size="lg" block variant="secondary" onClick={preview}>
               Get a new price
             </Button>
           ) : (
             <Button size="lg" block loading={step.kind === "signing"} onClick={() => step.kind === "preview" && buy(step.p)}>
-              {step.kind === "signing" ? "Approve in your wallet…" : `Approve ${usd(deposit)} in wallet`}
+              {step.kind === "signing" ? (demo ? "Approving (demo)…" : "Approve in your wallet…") : `Approve ${usd(deposit)} in wallet${demo ? " (demo)" : ""}`}
             </Button>
           )}
           <p className="text-center text-xs text-muted">
             {expired ? "Prices move, so this one has expired." : step.kind === "preview" ? `Price held for ${secondsLeft}s. ` : ""}
-            Real USDC on Solana. Not financial advice.
+            {demo ? "Demo: no money moves." : "Real USDC on Solana. Not financial advice."}
           </p>
         </div>
       )}
@@ -262,7 +296,7 @@ export default function BuyCover({
       {step.kind === "filling" && (
         <div className="space-y-5">
           <ol className="space-y-3">
-            <TimelineItem done>Approved in your wallet</TimelineItem>
+            <TimelineItem done>Approved in your wallet{demo && " (demo)"}</TimelineItem>
             <TimelineItem done>
               Sent to the market{step.signature && <> · <ExternalLink href={`https://solscan.io/tx/${step.signature}`}>view</ExternalLink></>}
             </TimelineItem>
@@ -279,7 +313,7 @@ export default function BuyCover({
             <>
               <div className="flex flex-col items-center rounded-card bg-brand-wash px-5 py-6 text-center">
                 <CircleCheck aria-hidden className="size-12 text-brand-ink" strokeWidth={1.75} />
-                <p className="mt-3 text-lg font-bold">Your promo is covered</p>
+                <p className="mt-3 text-lg font-bold">Your promo is covered{demo && " (demo)"}</p>
                 <p className="mt-1 text-sm text-brand-ink">
                   If {outcomePhrase(target.outcome)}, about {count(Math.floor(step.p.payoutUsd))} USDC comes to your wallet for the refunds.
                 </p>

@@ -8,6 +8,8 @@ import { PublicKey, Transaction, TransactionInstruction } from "@solana/web3.js"
 import { Copy, Printer, Share2 } from "lucide-react";
 import { MEMO_PROGRAM_ID, memoText, RULES_TEXT, termsHash, type PromoRecord } from "@/lib/promo";
 import { naira, outcomePhrase } from "@/lib/format";
+import { titleTeams } from "@/lib/matches";
+import { DEMO_RECEIPT_PREFIX, encodeDemoReceipt } from "@/lib/demo";
 import { LowSolWarning, Tx, WalletMultiButton } from "./BuyCover";
 import { Badge, Button, ButtonLink, Card, Kicker, Notice, useCopy } from "./ui";
 
@@ -22,6 +24,39 @@ type State =
  * signed by the wallet that owns the cover. Its signature is the id of the
  * public /p/ page customers open from the poster's QR code.
  */
+/**
+ * The link customers open from the QR code: the memo's signature, or for a
+ * demo, a link carrying the demo terms (a scanning phone has no local data).
+ */
+export function useReceiptUrl(promo: PromoRecord | null): string | null {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!promo?.memoSig) return setUrl(null);
+    const origin = window.location.origin;
+    if (!promo.demo) return setUrl(`${origin}/p/${promo.memoSig}`);
+    const [h, a] = titleTeams(promo.match);
+    termsHash(promo)
+      .then((hash) =>
+        setUrl(
+          `${origin}/p/demo?t=${encodeDemoReceipt({
+            s: promo.shop,
+            o: outcomePhrase(promo.outcomeName ?? promo.outcome),
+            h: h ?? "",
+            a: a ?? "",
+            k: Math.floor(Date.parse(promo.kickoff) / 1000),
+            r: Math.round(promo.refundPerOrderNgn),
+            n: promo.maxOrders,
+            x: Math.round(promo.ngnPerUsd),
+            c: promo.demo?.contracts ?? 0,
+            hash,
+          })}`,
+        ),
+      )
+      .catch(() => setUrl(null));
+  }, [promo]);
+  return url;
+}
+
 export default function Receipt({ promo, onWritten }: { promo: PromoRecord; onWritten: (sig: string) => void }) {
   const { connection } = useConnection();
   const { publicKey, sendTransaction, connected } = useWallet();
@@ -29,7 +64,7 @@ export default function Receipt({ promo, onWritten }: { promo: PromoRecord; onWr
   const [hash, setHash] = useState<string>("");
   const [qr, setQr] = useState<string>("");
   const { copied, copy } = useCopy();
-  const url = promo.memoSig && typeof window !== "undefined" ? `${window.location.origin}/p/${promo.memoSig}` : null;
+  const url = useReceiptUrl(promo);
 
   useEffect(() => {
     termsHash(promo).then(setHash).catch(() => setHash(""));
@@ -41,6 +76,12 @@ export default function Receipt({ promo, onWritten }: { promo: PromoRecord; onWr
   }, [url]);
 
   async function write() {
+    if (promo.demo) {
+      setState({ kind: "signing" });
+      await new Promise((r) => setTimeout(r, 1300));
+      onWritten(`${DEMO_RECEIPT_PREFIX}${promo.id}`);
+      return setState({ kind: "idle" });
+    }
     if (!publicKey) return;
     setState({ kind: "signing" });
     let sig: string | undefined;
@@ -79,7 +120,7 @@ export default function Receipt({ promo, onWritten }: { promo: PromoRecord; onWr
         <Card>
           <div className="flex items-center justify-between gap-3">
             <Kicker>Receipt for customers</Kicker>
-            <Badge tone="covered">On Solana</Badge>
+            <Badge tone="covered">{promo.demo ? "Demo" : "On Solana"}</Badge>
           </div>
           <div className="mt-4 flex flex-col items-center text-center">
             {qr ? (
@@ -103,7 +144,7 @@ export default function Receipt({ promo, onWritten }: { promo: PromoRecord; onWr
           </div>
         </Card>
         <p className="px-1 text-xs leading-relaxed text-muted">
-          {RULES_TEXT} Written on Solana: <Tx sig={promo.memoSig} />
+          {RULES_TEXT} {promo.demo ? "Demo receipt: nothing was written to Solana." : <>Written on Solana: <Tx sig={promo.memoSig} /></>}
         </p>
       </div>
     );
@@ -140,9 +181,15 @@ export default function Receipt({ promo, onWritten }: { promo: PromoRecord; onWr
           Costs a tiny network fee in SOL, no USDC. Customer names and phone numbers are never included.
         </p>
         <div className="mt-5">
-          {connected ? (
+          {connected || promo.demo ? (
             <Button size="lg" block loading={state.kind === "signing" || state.kind === "sent"} onClick={write}>
-              {state.kind === "signing" ? "Approve in your wallet…" : state.kind === "sent" ? "Confirming…" : "Create the receipt"}
+              {state.kind === "signing"
+                ? promo.demo
+                  ? "Writing the receipt (demo)…"
+                  : "Approve in your wallet…"
+                : state.kind === "sent"
+                  ? "Confirming…"
+                  : `Create the receipt${promo.demo ? " (demo)" : ""}`}
             </Button>
           ) : (
             <div className="flex justify-center">
@@ -152,7 +199,7 @@ export default function Receipt({ promo, onWritten }: { promo: PromoRecord; onWr
         </div>
         <p className="mt-3 text-center font-mono text-xs text-muted">Receipt code {hash || "…"}</p>
       </Card>
-      {connected && <LowSolWarning />}
+      {connected && !promo.demo && <LowSolWarning />}
       {state.kind === "error" && (
         <Notice tone="danger" title="The receipt wasn’t written">
           {state.message}

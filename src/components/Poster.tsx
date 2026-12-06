@@ -8,6 +8,7 @@ import { RULES_TEXT, termsHash, type PromoRecord } from "@/lib/promo";
 import { loadPromo, savePromo } from "@/lib/store";
 import { clean, count, kickoffLabel, naira, outcomePhrase } from "@/lib/format";
 import { Button, ButtonLink, Card, Notice } from "./ui";
+import { useReceiptUrl } from "./Receipt";
 
 /**
  * A printable A4 poster for the shop's counter or window, in brand colours.
@@ -19,7 +20,7 @@ export default function Poster({ id }: { id: string }) {
   const [hash, setHash] = useState("");
 
   useEffect(() => setPromo(loadPromo(id)), [id]);
-  const url = promo?.memoSig ? `${window.location.origin}/p/${promo.memoSig}` : null;
+  const url = useReceiptUrl(promo ?? null);
 
   useEffect(() => {
     if (!promo) return;
@@ -127,7 +128,9 @@ export default function Poster({ id }: { id: string }) {
           <p className="mt-auto pt-8 text-sm leading-relaxed text-[#4F5C4A]">
             {RULES_TEXT} Refunds are paid by {promo.shop}, the way it usually pays customers. Keep your receipt.
           </p>
-          <p className="mt-2 text-xs text-[#4F5C4A]">Cover by Promo Cover · promo-cover.vercel.app</p>
+          <p className="mt-2 text-xs text-[#4F5C4A]">
+            Cover by Promo Cover · promo-cover.vercel.app{promo.demo && " · Demo poster: no real cover"}
+          </p>
         </div>
       </article>
     </div>

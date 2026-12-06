@@ -67,6 +67,12 @@ export default function ResultPanel({
   const what = outcomePhrase(promo.outcomeName ?? promo.outcome);
 
   async function claim() {
+    if (promo.demo) {
+      setStep({ kind: "signing" });
+      await sleep(1400);
+      onClaimed("demo-claim");
+      return setStep({ kind: "idle" });
+    }
     if (!publicKey || !signTransaction || !promo.positionPubkey) return;
     setStep({ kind: "building" });
     const res = await fetch("/api/cover/claim", {
@@ -150,7 +156,7 @@ export default function ResultPanel({
             <p className="mt-1 text-sm text-muted">About {naira(payoutUsd * promo.ngnPerUsd)}, for {naira(refundsNgn)} of refunds.</p>
             {money.claimable ? (
               <div className="mt-5 space-y-3">
-                {connected ? (
+                {connected || promo.demo ? (
                   <Button
                     size="lg"
                     block
@@ -160,10 +166,12 @@ export default function ResultPanel({
                     {step.kind === "building"
                       ? "Preparing…"
                       : step.kind === "signing"
-                        ? "Approve in your wallet…"
+                        ? promo.demo
+                          ? "Claiming (demo)…"
+                          : "Approve in your wallet…"
                         : step.kind === "confirming"
                           ? "Confirming…"
-                          : "Claim payout to my wallet"}
+                          : `Claim payout to my wallet${promo.demo ? " (demo)" : ""}`}
                   </Button>
                 ) : (
                   <div className="flex justify-center">
@@ -189,7 +197,7 @@ export default function ResultPanel({
             <Badge tone="covered">Paid</Badge>
             <p className="mt-3 text-[30px] font-bold leading-tight tracking-[-0.03em] tabular-nums">{usd(payoutUsd)} is in your wallet</p>
             <p className="mt-1 text-sm text-muted">
-              Now pay your customers back the usual way.{promo.claimSig && <> <Tx sig={promo.claimSig} /></>}
+              Now pay your customers back the usual way.{promo.claimSig && !promo.demo && <> <Tx sig={promo.claimSig} /></>}
             </p>
           </>
         )}
