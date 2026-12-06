@@ -10,7 +10,7 @@ import { resultState } from "@/lib/result";
 import { clean, clock, count, kickoffLabel, naira, outcomePhrase, short, until, usd } from "@/lib/format";
 import { titleTeams } from "@/lib/matches";
 import type { Game } from "@/lib/espn";
-import BuyCover, { LowSolWarning, WalletMultiButton } from "./BuyCover";
+import BuyCover, { LowSolWarning, WalletMultiButton, type CoverTarget } from "./BuyCover";
 import Receipt from "./Receipt";
 import ResultPanel, { type PositionMoney } from "./ResultPanel";
 import { Badge, Button, ButtonLink, Card, Choice, Crest, Details, ExternalLink, Field, HeroBand, Kicker, Logo, Meter, Notice, Rows, Tabs, cn } from "./ui";
@@ -40,6 +40,8 @@ export default function PromoDashboard({ id }: { id: string }) {
   const [buyOpen, setBuyOpen] = useState(false);
   const [game, setGame] = useState<Game | null>(null);
   const orderInput = useRef<HTMLInputElement>(null);
+  // The buy sheet keeps its target while open, so "You're covered" stays up after the fill.
+  const lastBuy = useRef<{ key: string; title: string; target: CoverTarget } | null>(null);
   const now = useNow();
 
   useEffect(() => {
@@ -171,6 +173,25 @@ export default function PromoDashboard({ id }: { id: string }) {
     });
     setTimeout(refresh, 2_000);
   };
+
+  const currentBuy =
+    buyContracts !== null && price
+      ? {
+          key: `${buyReason}-${buyContracts}`,
+          title: buyTitle,
+          target: {
+            eventId: promo.eventId,
+            marketId: promo.marketId,
+            outcome: promo.outcomeName ?? promo.outcome, // display only
+            neededContracts: Math.max(neededNow, 1),
+            buyContracts,
+            priceUsd: price,
+            ngnPerUsd: promo.ngnPerUsd,
+          },
+        }
+      : null;
+  if (!buyOpen) lastBuy.current = currentBuy;
+  const sheet = buyOpen ? (lastBuy.current ?? currentBuy) : currentBuy;
 
   const state =
     promo.positionPubkey && pos
@@ -425,21 +446,13 @@ export default function PromoDashboard({ id }: { id: string }) {
         </p>
       </main>
 
-      {buyContracts !== null && price && (
+      {sheet && (
         <BuyCover
-          key={`${buyReason}-${buyContracts}`}
+          key={sheet.key}
           open={buyOpen}
           onClose={() => setBuyOpen(false)}
-          title={buyTitle}
-          target={{
-            eventId: promo.eventId,
-            marketId: promo.marketId,
-            outcome: promo.outcome,
-            neededContracts: Math.max(neededNow, 1),
-            buyContracts,
-            priceUsd: price,
-            ngnPerUsd: promo.ngnPerUsd,
-          }}
+          title={sheet.title}
+          target={sheet.target}
           onBought={onBought}
           onCovered={() => setTab("receipt")}
         />
