@@ -1,0 +1,32 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { decodeTicket, encodeTicket, ticketState, type Ticket } from "./ticket.ts";
+
+const T: Ticket = { v: 1, p: "abc123", c: "0a1b2c3d4e5f", s: "Mama Tee’s", o: "Arsenal FC win", h: "Tottenham", a: "Arsenal", k: 1796574600, n: 37, of: 100, g: 5000 };
+const g = (state: "pre" | "in" | "post", hs: number | null, as: number | null, detail = "FT") => ({
+  state,
+  detail,
+  home: { name: "Spurs", fullName: "Tottenham Hotspur", score: hs },
+  away: { name: "Arsenal", fullName: "Arsenal", score: as },
+});
+
+test("ticket round-trips through its link", () => {
+  assert.deepEqual(decodeTicket(encodeTicket(T)), T);
+});
+
+test("tampered or junk tickets are refused", () => {
+  assert.equal(decodeTicket("not-a-ticket"), null);
+  assert.equal(decodeTicket(encodeTicket({ ...T, c: "ZZZ" })), null);
+  assert.equal(decodeTicket(encodeTicket({ ...T, g: -1 })), null);
+  assert.equal(decodeTicket(null), null);
+});
+
+test("ticket state follows the match", () => {
+  assert.equal(ticketState(T.o, null), "before");
+  assert.equal(ticketState(T.o, g("pre", null, null, "Scheduled")), "before");
+  assert.equal(ticketState(T.o, g("in", 0, 1, "Second Half")), "live");
+  assert.equal(ticketState(T.o, g("post", 1, 2)), "won");
+  assert.equal(ticketState(T.o, g("post", 2, 2)), "lost");
+  assert.equal(ticketState("Draw", g("post", 2, 2)), "won");
+  assert.equal(ticketState(T.o, g("post", 0, 0, "Postponed")), "void");
+});

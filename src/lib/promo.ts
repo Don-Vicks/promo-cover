@@ -11,7 +11,7 @@ export const RULES_VERSION = "ft90";
 export const RULES_TEXT =
   "Full time is 90 minutes plus stoppage time. No extra time or penalties. If the match is cancelled, the promo is void and no refunds are due.";
 
-export type OrderEntry = { id: string; at: string; customer: string; amountNgn: number };
+export type OrderEntry = { id: string; at: string; customer: string; amountNgn: number; redeemedAt?: string };
 
 export type BuyEntry = {
   orderPubkey: string | null;
