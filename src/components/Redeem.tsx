@@ -1,0 +1,68 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { CircleCheck, CircleAlert } from "lucide-react";
+import { loadPromo, savePromo } from "@/lib/store";
+import type { PromoRecord } from "@/lib/promo";
+import { clock, count, naira, outcomePhrase } from "@/lib/format";
+import { Button, ButtonLink, Card, HeroBand, Kicker, Logo, Notice } from "./ui";
+
+/** The shop scans a customer's ticket QR and lands here, on its own device. */
+export default function Redeem({ id, code }: { id: string; code: string }) {
+  const [promo, setPromo] = useState<PromoRecord | null | undefined>(undefined);
+  useEffect(() => setPromo(loadPromo(id)), [id]);
+
+  if (promo === undefined) return null;
+  const idx = promo ? promo.orders.findIndex((o) => o.id === code) : -1;
+  const order = promo && idx >= 0 ? promo.orders[idx] : null;
+
+  const redeem = () => {
+    if (!promo || !order) return;
+    const next = { ...promo, orders: promo.orders.map((o) => (o.id === code ? { ...o, redeemedAt: new Date().toISOString() } : o)) };
+    savePromo(next);
+    setPromo(next);
+  };
+
+  return (
+    <main className="mx-auto max-w-md space-y-4 px-4 py-6">
+      <Logo />
+      {!promo || !order ? (
+        <Notice tone="warn">
+          This ticket can only be redeemed on the shop&rsquo;s own phone, the one that runs the promo. If that&rsquo;s this phone,
+          the ticket isn&rsquo;t in this promo&rsquo;s order list.
+        </Notice>
+      ) : (
+        <>
+          <HeroBand>
+            <Kicker className="text-on-hero-muted">Ticket #{count(idx + 1)}</Kicker>
+            <p className="mt-2 text-3xl font-semibold tracking-tight">{order.customer}</p>
+            <p className="mt-1 text-sm text-on-hero-muted">
+              Free if {outcomePhrase(promo.outcomeName ?? promo.outcome)} · gets back{" "}
+              {naira(order.amountNgn > 0 ? Math.min(order.amountNgn, promo.refundPerOrderNgn) : promo.refundPerOrderNgn)}
+            </p>
+          </HeroBand>
+          {idx >= promo.maxOrders ? (
+            <Notice tone="warn">This order came after the promo was full, so it doesn&rsquo;t qualify.</Notice>
+          ) : order.redeemedAt ? (
+            <Card className="flex items-start gap-3">
+              <CircleAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-warn" />
+              <p className="text-sm">
+                <span className="font-bold">Already redeemed</span> at {clock(order.redeemedAt)}. Don&rsquo;t pay it twice.
+              </p>
+            </Card>
+          ) : (
+            <Card>
+              <p className="text-sm text-muted">Only redeem once the match is over and the promo&rsquo;s result happened.</p>
+              <Button block className="mt-3" onClick={redeem}>
+                <CircleCheck className="size-4" /> Mark as redeemed
+              </Button>
+            </Card>
+          )}
+          <ButtonLink href={`/shop/${promo.id}`} variant="secondary" block>
+            Back to the promo
+          </ButtonLink>
+        </>
+      )}
+    </main>
+  );
+}

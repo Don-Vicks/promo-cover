@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Check, FastForward, Printer, RotateCcw, Trash2, UserPlus } from "lucide-react";
+import { Check, FastForward, Printer, RotateCcw, Send, Trash2, UserPlus } from "lucide-react";
 import { depositUsd, estimateFeeUsd, nextTopUp } from "@/lib/cover";
 import { demoPosition, newDemo } from "@/lib/demo";
 import { coverage, pastCutoff, promoPhase, refundsOwedNgn, type BuyEntry, type PromoRecord } from "@/lib/promo";
@@ -10,6 +10,7 @@ import { loadPromo, newId, savePromo } from "@/lib/store";
 import { resultState } from "@/lib/result";
 import { clean, clock, count, kickoffLabel, naira, outcomePhrase, short, until, usd } from "@/lib/format";
 import { titleTeams } from "@/lib/matches";
+import { encodeTicket } from "@/lib/ticket";
 import type { Game } from "@/lib/espn";
 import BuyCover, { LowSolWarning, WalletMultiButton, type CoverTarget } from "./BuyCover";
 import Receipt from "./Receipt";
@@ -529,6 +530,28 @@ export default function PromoDashboard({ id }: { id: string }) {
   );
 }
 
+/** The WhatsApp message carrying a customer's ticket link. */
+function ticketMessage(promo: PromoRecord, orderId: string, n: number): string {
+  const [h, a] = titleTeams(promo.match);
+  const order = promo.orders.find((o) => o.id === orderId);
+  const g = order && order.amountNgn > 0 ? Math.min(order.amountNgn, promo.refundPerOrderNgn) : promo.refundPerOrderNgn;
+  const token = encodeTicket({
+    v: 1,
+    p: promo.id,
+    c: orderId,
+    s: promo.shop || "The shop",
+    o: promo.outcomeName ?? promo.outcome,
+    h: promo.teams?.home.name ?? clean(h ?? "Home"),
+    a: promo.teams?.away.name ?? clean(a ?? "Away"),
+    k: Math.round(new Date(promo.kickoff).getTime() / 1000),
+    n,
+    of: promo.maxOrders,
+    g,
+    ...(promo.memoSig && !promo.demo ? { rc: promo.memoSig } : {}),
+  });
+  return `Your ticket #${n} for ${promo.shop || "the promo"}: free if ${outcomePhrase(promo.outcomeName ?? promo.outcome)}. Keep this link: ${location.origin}/t/${token}`;
+}
+
 function OrdersTab({
   promo,
   locked,
@@ -610,7 +633,19 @@ function OrdersTab({
                   {o.amountNgn ? <span className="text-muted"> · {naira(o.amountNgn)}</span> : null}
                 </span>
                 <span className="flex shrink-0 items-center gap-2 text-muted">
-                  <span className="tabular-nums">{clock(o.at)}</span>
+                  {o.redeemedAt ? <Badge tone="covered">Redeemed</Badge> : <span className="tabular-nums">{clock(o.at)}</span>}
+                  {promo.orders.length - i <= promo.maxOrders && (
+                    <a
+                      aria-label={`Send ticket to ${o.customer}`}
+                      title="Send ticket"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="grid size-8 place-items-center rounded-full hover:bg-fill hover:text-ink"
+                      href={`https://wa.me/?text=${encodeURIComponent(ticketMessage(promo, o.id, promo.orders.length - i))}`}
+                    >
+                      <Send className="size-4" />
+                    </a>
+                  )}
                   {!locked && (
                     <button
                       type="button"
