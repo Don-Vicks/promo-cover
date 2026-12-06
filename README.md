@@ -4,7 +4,7 @@
 
 A small viewing centre in Lagos puts up a board: "If Arsenal win, your food is free." It's how it fills the room, and every spot on the street runs some version of it. It's all informal: no insurer covers it, so if Arsenal win, 100 orders at ₦5,000 is ₦500,000 owed in one night. Promo Cover lets the owner buy cover on that same result, from their own wallet, on a prediction market on Solana. If Arsenal win, the cover pays for the free meals. If they lose, the room was full anyway. Either way, the cost was fixed before kickoff. The terms go on Solana as a receipt, and the poster's QR code lets any customer check the promo is really covered, with no wallet.
 
-**[Open the live app](https://promo-cover.vercel.app)** (Solana mainnet, no sign-up) · [Pitch script](docs/pitch-script.md) · [Product requirements](docs/PRD.md)
+**[Try the demo, no wallet needed](https://promo-cover.vercel.app/new?demo=1)** (live mainnet prices, no money moves) · [Open the live app](https://promo-cover.vercel.app) (Solana mainnet, no sign-up) · [Pitch script](docs/pitch-script.md) · [Product requirements](docs/PRD.md)
 
 Built for the Solana **Perps & Prediction Markets** hackathon. Every line of code in this repo is new: the first commit is 4 Dec 2026, and nothing was carried over from an earlier project.
 
@@ -139,9 +139,11 @@ Refresh the bundled fallback snapshot with `node --experimental-strip-types scri
 
 - **Cover doesn't make a promo free.** The shop pays roughly the market's chance × the cap, plus a fee. What it gets is certainty. Cover is cheapest on less likely outcomes and partial refunds.
 - **Market rules decide the result.** 90 minutes plus stoppage time, no extra time or penalties; a cancelled match voids the promo. The receipt and poster state these rules.
-- **The shop needs USDC and a little SOL** on Solana for now. A naira on-ramp is future work.
+- **Pick a promo the shop can afford to cover.** At even chances, covering a free ₦5,000 meal costs about half of it. A free drink or "20% off" is far cheaper to cover, and the quote shows how many extra orders pay for the cover.
+- **The shop needs USDC and a little SOL** on Solana for now, bought through a P2P desk or an exchange. A naira on-ramp is future work.
 - **Orders live in one browser** for the hackathon. The cover and the receipt are on-chain; a server-side order log is future work.
 - **Permits.** A promotion that depends on chance may need a permit where the shop trades (in Nigeria, possibly the NLRC or a state lottery board). Promo Cover doesn't handle that.
+- **Where cover can be bought.** Cover comes from Polymarket liquidity through Jupiter. Whether those terms allow buyers in Nigeria hasn't been confirmed yet.
 - **Jupiter's API is in beta** and doesn't take buy orders from the US, South Korea or Australia.
 - Not financial advice.
 
