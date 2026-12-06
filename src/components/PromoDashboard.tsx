@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Check, Printer, Trash2 } from "lucide-react";
-import { nextTopUp } from "@/lib/cover";
+import { Check, FastForward, Printer, RotateCcw, Trash2, UserPlus } from "lucide-react";
+import { depositUsd, estimateFeeUsd, nextTopUp } from "@/lib/cover";
+import { demoPosition, newDemo } from "@/lib/demo";
 import { coverage, pastCutoff, promoPhase, refundsOwedNgn, type BuyEntry, type PromoRecord } from "@/lib/promo";
 import { loadPromo, newId, savePromo } from "@/lib/store";
 import { resultState } from "@/lib/result";
@@ -34,7 +35,8 @@ function useNow(ms = 30_000) {
 
 export default function PromoDashboard({ id }: { id: string }) {
   const [promo, setPromo] = useState<PromoRecord | null | undefined>(undefined);
-  const [pos, setPos] = useState<PositionInfo | null>(null);
+  const [livePos, setPos] = useState<PositionInfo | null>(null);
+  const [livePrice, setLivePrice] = useState<number | null>(null);
   const [posError, setPosError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("orders");
   const [buyOpen, setBuyOpen] = useState(false);
@@ -42,7 +44,9 @@ export default function PromoDashboard({ id }: { id: string }) {
   const orderInput = useRef<HTMLInputElement>(null);
   // The buy sheet keeps its target while open, so "You're covered" stays up after the fill.
   const lastBuy = useRef<{ key: string; title: string; target: CoverTarget } | null>(null);
-  const now = useNow();
+  const clockNow = useNow();
+  // A demo can jump ahead to kickoff and full time.
+  const now = clockNow + (promo?.demo?.shiftMs ?? 0);
 
   useEffect(() => {
     setPromo(loadPromo(id));
@@ -59,6 +63,12 @@ export default function PromoDashboard({ id }: { id: string }) {
 
   const refresh = useCallback(async () => {
     if (!promo) return;
+    if (promo.demo) {
+      // Demo: the price is live; the position is simulated.
+      const r = await fetch(`/api/cover/market/${encodeURIComponent(promo.marketId)}`).then((x) => x.json()).catch(() => null);
+      if (r?.market?.priceUsd) setLivePrice(r.market.priceUsd);
+      return;
+    }
     if (!promo.positionPubkey) {
       // No position yet: still read the market price for the first buy.
       const r = await fetch(`/api/cover/market/${encodeURIComponent(promo.marketId)}`).then((x) => x.json()).catch(() => null);
@@ -116,6 +126,8 @@ export default function PromoDashboard({ id }: { id: string }) {
     );
   }
 
+  const demo = promo.demo;
+  const pos: PositionInfo | null = demo ? demoPosition(demo, livePrice) : livePos;
   const kickoffMs = new Date(promo.kickoff).getTime();
   const what = outcomePhrase(promo.outcomeName ?? promo.outcome);
   const phase = promoPhase(now, promo.kickoff, promo.orders.length, promo.maxOrders);
@@ -166,6 +178,18 @@ export default function PromoDashboard({ id }: { id: string }) {
         : "Top up cover";
 
   const onBought = (positionPubkey: string, buy: BuyEntry) => {
+    if (demo && buy.status === "filled" && buyContracts !== null && price) {
+      const fee = estimateFeeUsd(buyContracts, price);
+      const paid = depositUsd(buyContracts, price);
+      const n = buyContracts;
+      update((p) => ({
+        ...p,
+        positionPubkey,
+        buys: [...p.buys.filter((b) => b.status !== "submitted"), buy],
+        demo: p.demo && { ...p.demo, contracts: p.demo.contracts + n, costUsd: p.demo.costUsd + paid - fee, feesUsd: p.demo.feesUsd + fee },
+      }));
+      return;
+    }
     update((p) => {
       // Replace the entry for the same order when its fill status arrives.
       const buys = buy.orderPubkey ? p.buys.filter((b) => b.orderPubkey !== buy.orderPubkey) : p.buys;
@@ -271,7 +295,7 @@ export default function PromoDashboard({ id }: { id: string }) {
         <div className="mx-auto max-w-xl">
           <nav className="flex items-center justify-between gap-3">
             <Logo />
-            <WalletMultiButton />
+            {demo ? <Badge tone="on-hero">Demo · no money moves</Badge> : <WalletMultiButton />}
           </nav>
           <div className="mt-8 flex items-center justify-between gap-3">
             <p className="truncate text-[13px] text-on-hero-muted">{promo.shop}</p>
@@ -312,6 +336,47 @@ export default function PromoDashboard({ id }: { id: string }) {
 
       <main className="mx-auto -mt-8 max-w-xl space-y-4 px-4 pb-16">
         <Journey current={now_} done={done} onGo={goTo} posterHref={`/shop/${promo.id}/poster`} guide={guide} asOrders={promo.mode === "as-orders-come"} />
+        {demo && (
+          <DemoControls
+            what={what}
+            now={now}
+            kickoffMs={kickoffMs}
+            result={demo.result}
+            canAddOrders={phase === "open"}
+            onShift={(to) => update((p) => ({ ...p, demo: p.demo && { ...p.demo, shiftMs: Math.max(0, to - clockNow) } }))}
+            onResult={(result) =>
+              update((p) => ({
+                ...p,
+                demo: p.demo && { ...p.demo, result, shiftMs: Math.max(p.demo.shiftMs, kickoffMs + 2 * 3_600_000 - clockNow) },
+              }))
+            }
+            onSampleOrders={(all) =>
+              update((p) => {
+                const room = p.maxOrders - p.orders.length;
+                const pool = ["Amaka", "Tunde", "Chidi", "Halima", "Emeka", "Bisi", "Musa", "Ngozi", "Femi", "Zainab"];
+                const want = all ? room : Math.min(5, room);
+                const names = Array.from({ length: Math.max(0, want) }, (_, i) => {
+                  const k = p.orders.length + i;
+                  return k < pool.length ? pool[k] : `Customer ${k + 1}`;
+                });
+                const at = new Date().toISOString();
+                return { ...p, orders: [...p.orders, ...names.map((customer) => ({ id: newId(), at, customer, amountNgn: 5000 }))] };
+              })
+            }
+            onReset={() =>
+              update((p) => ({
+                ...p,
+                orders: [],
+                buys: [],
+                positionPubkey: undefined,
+                memoSig: undefined,
+                claimSig: undefined,
+                posterAt: undefined,
+                demo: newDemo(p.demo?.price ?? 0.5),
+              }))
+            }
+          />
+        )}
         {posError && <Notice>{posError}</Notice>}
 
         {state && afterKickoff && (
@@ -328,7 +393,7 @@ export default function PromoDashboard({ id }: { id: string }) {
             }}
             contracts={cov.contracts}
             onRefresh={refresh}
-            onClaimed={(claimSig) => update((p) => ({ ...p, claimSig }))}
+            onClaimed={(claimSig) => update((p) => ({ ...p, claimSig, demo: p.demo && { ...p.demo, claimed: true } }))}
             score={game && game.state !== "pre" ? `${game.home.name} ${game.home.score ?? 0}–${game.away.score ?? 0} ${game.away.name}` : null}
           />
         )}
@@ -400,7 +465,7 @@ export default function PromoDashboard({ id }: { id: string }) {
               {pos?.market && !marketOpen && <p className="mt-2 text-sm text-muted">The market is {pos.market.status}.</p>}
             </Card>
 
-            <LowSolWarning />
+            {!demo && <LowSolWarning />}
 
             {promo.buys.length > 0 && (
               <Card>
@@ -424,7 +489,7 @@ export default function PromoDashboard({ id }: { id: string }) {
               </Card>
             )}
 
-            {promo.positionPubkey && (
+            {promo.positionPubkey && !demo && (
               <Details summary="Details on Solana" className="px-1">
                 <Rows
                   rows={[
@@ -442,6 +507,7 @@ export default function PromoDashboard({ id }: { id: string }) {
         {tab === "receipt" && <Receipt promo={promo} onWritten={(memoSig) => update((p) => ({ ...p, memoSig }))} />}
 
         <p className="px-1 pt-2 text-center text-xs text-muted">
+          {demo && "Demo: prices are live from Jupiter; the wallet, cover, receipt and result are simulated. "}
           This promo and its customer list are saved in this browser only. Don&rsquo;t clear your browser data until the promo is
           settled.
         </p>
@@ -456,6 +522,7 @@ export default function PromoDashboard({ id }: { id: string }) {
           target={sheet.target}
           onBought={onBought}
           onCovered={() => setTab("receipt")}
+          demo={!!demo}
         />
       )}
     </>
@@ -751,6 +818,68 @@ function Journey({
         <p className="mt-0.5 text-[13px] leading-relaxed text-muted">{guide.body}</p>
         {asOrders && current === "orders" && !done.cover && (
           <p className="mt-1 text-[12px] text-muted">You chose to buy cover as orders come in.</p>
+        )}
+      </div>
+    </Card>
+  );
+}
+
+/** Demo only: jump the clock and pick the result, so the whole journey fits in a few minutes. */
+function DemoControls({
+  what,
+  now,
+  kickoffMs,
+  result,
+  canAddOrders,
+  onShift,
+  onResult,
+  onSampleOrders,
+  onReset,
+}: {
+  what: string;
+  now: number;
+  kickoffMs: number;
+  result: "yes" | "no" | null;
+  canAddOrders: boolean;
+  onShift: (to: number) => void;
+  onResult: (r: "yes" | "no") => void;
+  onSampleOrders: (all: boolean) => void;
+  onReset: () => void;
+}) {
+  return (
+    <Card tone="warn" className="p-4">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-[13px] font-bold">Demo controls</p>
+        <button type="button" onClick={onReset} className="inline-flex items-center gap-1 text-[12.5px] font-medium text-muted hover:text-ink">
+          <RotateCcw className="size-3.5" /> Start over
+        </button>
+      </div>
+      <p className="mt-0.5 text-[12.5px] leading-relaxed text-muted">No money moves. Live prices; the wallet and the result are simulated.</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {canAddOrders && (
+          <>
+            <Button size="sm" variant="secondary" onClick={() => onSampleOrders(false)}>
+              <UserPlus className="size-3.5" /> Add 5 orders
+            </Button>
+            <Button size="sm" variant="secondary" onClick={() => onSampleOrders(true)}>
+              <UserPlus className="size-3.5" /> Fill the promo
+            </Button>
+          </>
+        )}
+        {now < kickoffMs && (
+          <Button size="sm" variant="secondary" onClick={() => onShift(kickoffMs + 10 * 60_000)}>
+            <FastForward className="size-3.5" /> Jump to kickoff
+          </Button>
+        )}
+        {result === null && (
+          <>
+            <Button size="sm" variant="secondary" onClick={() => onResult("yes")}>
+              <FastForward className="size-3.5" /> Full time: {what}
+            </Button>
+            <Button size="sm" variant="secondary" onClick={() => onResult("no")}>
+              <FastForward className="size-3.5" /> Full time: it doesn&rsquo;t happen
+            </Button>
+          </>
         )}
       </div>
     </Card>
