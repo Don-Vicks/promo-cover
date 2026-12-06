@@ -2,6 +2,7 @@
 // Pure functions only, so the phase, memo and coverage rules are unit-tested.
 
 import { MICRO } from "./jupiter.ts";
+import type { DemoState } from "./demo.ts";
 
 export const CUTOFF_MS = 30 * 60_000;
 export const MEMO_PROGRAM_ID = "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr";
@@ -44,6 +45,8 @@ export type PromoRecord = {
   /** When the shop printed the poster (journey step 3). */
   posterAt?: string;
   teams?: { home: TeamFace; away: TeamFace };
+  /** Demo mode: everything after pricing is simulated. Never mixed with a real promo. */
+  demo?: DemoState;
 };
 
 export type TeamFace = { name: string; logo: string | null };
