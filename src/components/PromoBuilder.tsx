@@ -141,7 +141,7 @@ export default function PromoBuilder({
       outcomeName: outcomeName(match, outcome.label),
       teams: { home: { name: s.home.name, logo: s.home.logo }, away: { name: s.away.name, logo: s.away.logo } },
     });
-    router.push(`/shop/${id}${mode === "upfront" && !buyDisabledReason ? "?buy=1" : ""}`);
+    router.push(`/shop/${id}`);
   }
 
   return (
