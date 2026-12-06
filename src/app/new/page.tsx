@@ -27,7 +27,7 @@ export default async function NewPromo({ searchParams }: { searchParams: Promise
             </Link>
           </nav>
           <h1 className="mt-8 text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">Price your promo</h1>
-          <p className="mt-2 text-[14px] text-on-hero-muted">Two steps. Nothing is bought until you approve it in your wallet.</p>
+          <p className="mt-2 text-[14px] text-on-hero-muted">Two steps, and nothing is bought yet. Then your promo page takes you through cover, receipt, poster and orders.</p>
         </div>
       </HeroBand>
 

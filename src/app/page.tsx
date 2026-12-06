@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, CalendarCheck, QrCode, ShieldCheck, Wallet } from "lucide-react";
+import { ArrowRight, BadgeCheck, CalendarCheck, ClipboardList, QrCode, ShieldCheck, Wallet } from "lucide-react";
 import { loadMatches } from "@/lib/load";
 import { breakEvenOrders, quote } from "@/lib/cover";
 import { featuredIndex, outcomeName, titleTeams, type MatchOption } from "@/lib/matches";
@@ -235,15 +235,20 @@ export default async function Landing() {
           <div className="max-w-xl">
             <Kicker>How it works</Kicker>
             <h2 id="how-title" className="mt-2 text-[32px] font-semibold leading-[1.08] tracking-[-0.03em] sm:text-[40px]">
-              Four steps, and nobody holds your money but you.
+              From pricing to payout, in five steps.
             </h2>
           </div>
-          <ol className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <p className="mt-3 max-w-xl text-muted">
+            First you price the promo (two minutes, nothing bought). Then your promo page walks you through the rest, one step at a
+            time, and shows where you are.
+          </p>
+          <ol className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {[
-              { icon: CalendarCheck, t: "Pick the match", d: "Choose the game and what makes orders free: a win, or a draw." },
-              { icon: ShieldCheck, t: "See your worst case", d: "In naira, before you agree to anything. Try cheaper options in one tap." },
-              { icon: Wallet, t: "Cover it from your wallet", d: "You approve it in your own wallet. If the result goes against you, it pays the refunds." },
-              { icon: QrCode, t: "Show your customers", d: "A receipt and a QR code for your counter prove the refunds are funded." },
+              { icon: CalendarCheck, t: "Price it", d: "Pick the match and what makes orders free. See your worst case in naira, and cheaper options." },
+              { icon: Wallet, t: "Cover it", d: "Buy cover from your own wallet. You see the exact price before you approve." },
+              { icon: QrCode, t: "Show customers", d: "Save a public receipt and print a poster with a QR code they can scan." },
+              { icon: ClipboardList, t: "Take orders", d: "Log each order on the promo. It closes 30 minutes before kickoff." },
+              { icon: ShieldCheck, t: "Settle up", d: "If it's a win, claim the payout and get your refund list. If not, nobody's owed." },
             ].map((s, i) => (
               <li key={s.t}>
                 <Card className="h-full">
