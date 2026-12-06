@@ -1,125 +1,128 @@
-# Promo Cover · pitch video script (2:55)
+# Promo Cover · demo video script (2:50)
 
-Read the lines to the picture, starting each one at the time shown. Use the same words for the on-screen captions. Read calmly and confidently at about 2.5 words a second, and leave the pauses between scenes. The hackathon allows up to 3:00, so this script leaves 5 seconds spare.
+The hackathon allows up to 3:00; this runs about 2:50, leaving 10 seconds spare. Read at about 2.5 words a second and start each line at its time. Use the same words for the on-screen captions, because many judges watch muted. Every picture is the real site, https://promo-cover.vercel.app, in light mode.
 
 **The one sentence to land:** a shop runs "free if Arsenal win" and knows its worst case before kickoff.
+
+**The order of the video is the order of the site:** landing → price it → cover it → show customers → take orders → settle up. The promo page's five-step strip (Cover · Receipt · Poster · Orders · Result) is on screen in every app scene, so the viewer always sees where they are.
 
 ## Script
 
 **[0:00–0:08] HOOK**
-*Picture: the printed poster on a shop counter: "FREE if Arsenal win".*
-- 0:00 Sunday. Spurs against Arsenal.
-- 0:03 A suya spot in Lagos puts up a sign:
+*Picture: the landing hero. "Free if [Arsenal crest] Arsenal win. Your worst case, fixed." Slow push in.*
+- 0:00 Spurs against Arsenal.
+- 0:02 A suya spot in Lagos puts up a sign:
 - 0:05 free if Arsenal win.
 
-**[0:08–0:28] PROBLEM**
-*Picture: the quote screen, with "without cover: ₦500,000" large.*
-- 0:08 It fills the place.
-- 0:10 But if Arsenal win, the owner refunds every order.
+**[0:08–0:24] PROBLEM**
+*Picture: scroll to the worked example card. Hold on "Without cover ₦500,000".*
+- 0:08 It packs the place.
+- 0:10 But if Arsenal win, every order is free.
 - 0:13 A hundred orders at five thousand naira
-- 0:16 is half a million naira, in one evening.
-- 0:19 Big brands buy prize insurance for this.
-- 0:22 Nobody sells it to a suya spot.
-- 0:24 So small shops gamble, or skip the promo.
+- 0:16 is half a million naira, in one afternoon.
+- 0:19 Big brands insure promos like this.
+- 0:21 Nobody insures a suya spot.
 
-**[0:28–0:34] PROMISE**
-*Picture: the home page headline.*
-- 0:28 Promo Cover.
-- 0:30 Run the promo. Know your worst case before kickoff.
+**[0:24–0:48] THE IDEA**
+*Picture: the "What cover means" section, with the two cards side by side. Highlight each row as it's read.*
+- 0:24 Promo Cover buys the promo's own result
+- 0:27 on a live prediction market: Jupiter, on Solana.
+- 0:31 If Arsenal win, the market pays out,
+- 0:33 and that pays the refunds.
+- 0:35 If they don't, nobody is owed anything.
+- 0:38 Either way, the shop's cost is fixed before kickoff.
+- 0:42 It isn't a bet. The shop already holds the risk;
+- 0:45 cover cancels it, and never buys more than the promo can cost.
 
-**[0:34–0:58] THE IDEA**
-*Picture: a simple diagram. The promo loses money if Arsenal win, the cover pays if Arsenal win, and the two cancel out.*
-- 0:34 It buys the promo's own outcome on a live prediction market.
-- 0:39 If Arsenal win, the market pays out,
-- 0:41 and that pays the refunds.
-- 0:43 If they don't, the shop paid a small, known price
-- 0:47 for a full room.
-- 0:49 It isn't a bet. The shop already holds the risk.
-- 0:52 Cover cancels it, and the server refuses to buy more
-- 0:55 than the promo can cost.
+**[0:48–1:08] PRICE IT**
+*Picture: tap "Price my promo". On /new, the featured match card with crests and form. Tap "Arsenal win · cover ₦259k". On step 2, change the orders from 100 to 60 and watch the worst case update. Scroll to "Make it cheaper" and tap "Use" on "Half price if it's a draw".*
+- 0:48 Pick the match and what makes orders free.
+- 0:52 Every option shows its cover price.
+- 0:55 Set the refund and how many orders count.
+- 0:58 The worst case updates as you type,
+- 1:01 with how many extra orders pay for it,
+- 1:04 and cheaper ways to run the same promo.
 
-**[0:58–1:20] SET UP**
-*Picture: screen recording of picking the match, outcome, refund per order and cap, then the quote, then "Make it cheaper".*
-- 0:58 Pick the match and what makes orders free.
-- 1:02 Set the refund and how many orders qualify.
-- 1:06 The quote shows the worst case without cover,
-- 1:09 the worst case with it,
-- 1:11 and how many extra orders pay for it.
-- 1:14 Make it cheaper shows every other way
-- 1:16 to run the same promo, cheapest first.
+**[1:08–1:28] COVER IT**
+*Picture: tap Start. The promo page opens with the step strip on step 1, Cover. Tap "Buy cover". The panel shows the exact price, then approval in Phantom, then "You're covered" (see "What needs a real purchase").*
+- 1:08 The promo page walks the shop through five steps.
+- 1:12 First, cover.
+- 1:14 The exact price comes from Jupiter before anything is signed,
+- 1:18 and the shop approves it in its own wallet.
+- 1:22 Promo Cover never holds the money.
+- 1:25 Step one, done.
 
-**[1:20–1:42] BUY AND RUN**
-*Picture: the promo page: the wallet signing, "Covered", then orders added to the log.*
-- 1:20 Start the promo.
-- 1:22 Cover is bought from the shop's own wallet,
-- 1:25 at the exact price Jupiter quotes,
-- 1:27 all at once or as orders come in.
-- 1:30 Promo Cover never holds the money.
-- 1:33 Orders go in the log.
-- 1:35 It closes when it's full,
-- 1:37 or thirty minutes before kickoff.
+**[1:28–1:52] SHOW CUSTOMERS**
+*Picture: the strip moves to step 2, Receipt. Create the receipt, and the QR code appears. Step 3: print the poster. Cut to a real phone scanning the poster on a counter. The check page opens with "This promo is covered", the crests and the live score.*
+- 1:28 Next, a receipt.
+- 1:30 The promo's terms are saved on Solana,
+- 1:33 signed by the wallet that holds the cover.
+- 1:36 The poster's QR code opens it.
+- 1:39 A customer scans it. No app, no wallet.
+- 1:43 They see the promo is covered,
+- 1:46 and the score while the match is on.
 
-**[1:42–2:05] RECEIPT AND POSTER**
-*Picture: the receipt being written, the poster printing, then a phone scanning the QR code and opening "This promo is covered".*
-- 1:42 Then the terms go on Solana as a receipt,
-- 1:45 signed by the wallet that holds the cover.
-- 1:48 Print the poster. Its QR code is the receipt.
-- 1:52 A customer scans it. No wallet, no app.
-- 1:56 The page checks on-chain that the cover is real
-- 1:59 and matches the promo.
-- 2:01 This promo is covered.
+**[1:52–2:06] TAKE ORDERS**
+*Picture: the strip on step 4, Orders. Type "Amaka", add the order, then two more. The refunds owed go up.*
+- 1:52 During the day, each order goes in the log.
+- 1:56 Names stay on the shop's phone, never on-chain.
+- 2:00 The promo closes thirty minutes before kickoff.
 
-**[2:05–2:22] AFTER THE MATCH**
-*Picture: the result screen: "Claim payout", the refund list, the CSV download, the net cost with and without cover.*
-- 2:05 If Arsenal win, the shop claims the payout in USDC
-- 2:09 and downloads the refund list.
-- 2:12 Either way, it sees what the promo really cost,
-- 2:16 with cover and without.
+**[2:06–2:24] SETTLE UP**
+*Picture: the strip on step 5, Result. The result card shows "Spurs 1–2 Arsenal · Your cover pays …". Tap "Claim payout". The refund list appears, then the CSV download, then the net cost with and without cover.*
+- 2:06 After full time, if Arsenal win,
+- 2:09 the shop claims the payout
+- 2:11 and gets the list of who to refund.
+- 2:14 If they don't, nobody is owed.
+- 2:17 Either way, it sees what the promo really cost,
+- 2:21 with cover and without.
 
-**[2:22–2:42] WHY SOLANA**
-*Picture: four short captions, one per line.*
-- 2:22 Why Solana?
-- 2:24 Covers are five to a hundred dollars, so fees must be fractions of a cent.
-- 2:29 Jupiter brings the football markets to Solana.
-- 2:32 The shop keeps its own money.
-- 2:35 And the promise is public:
-- 2:37 any phone can check it.
+**[2:24–2:40] WHY SOLANA**
+*Picture: four short captions, one per line, over the forest background.*
+- 2:24 Why Solana?
+- 2:26 Covers cost tens of dollars, so fees must be fractions of a cent.
+- 2:31 Jupiter brings football markets here.
+- 2:34 The shop keeps its own money.
+- 2:36 And the promise is public: any phone can check it.
 
-**[2:42–2:50] THREE**
-*Picture: one phrase per beat, large.*
-- 2:42 Fill the room.
-- 2:45 Cap the risk.
-- 2:47 Prove it.
+**[2:40–2:50] CLOSE**
+*Picture: one phrase per beat, large, then the logo and promo-cover.vercel.app.*
+- 2:40 Fill the room.
+- 2:42 Cap the risk.
+- 2:44 Prove it.
+- 2:46 Promo Cover. Live on Solana mainnet.
 
-**[2:50–2:55] CLOSE**
-*Picture: logo and promo-cover.vercel.app.*
-- 2:50 Promo Cover.
-- 2:52 Live on Solana mainnet.
+About 360 words, so roughly 2:25 of speech plus pauses.
 
-410 words in all. At 2.5 words a second that is about 2:45 of speech, which leaves room for the pauses.
+## What needs a real purchase
 
-## Shot list, and what needs a real purchase
+**Rule:** the video shows only what actually ran. The README says no real USDC has been spent yet, and the video must not contradict it.
 
-| Scene | Can film today | Needs D1 (one real buy, about $5 to $10 USDC) |
+| Scene | Can film now, with no money | Needs D1 (one real buy, Victor's yes) |
 |---|---|---|
-| Hook: poster on a counter | ✅ Print `/shop/<id>/poster` (no QR code yet) | The poster with a working QR code |
-| Problem, promise, idea | ✅ Quote screen and home page | No |
-| Set up | ✅ Live mainnet prices | No |
-| Buy and run | Wallet connect and order log only | Jupiter's exact price, the signing and "Covered" |
-| Receipt and poster | ❌ | The receipt memo, the QR code, and `/p/` showing "This promo is covered" |
-| After the match | ❌ until the match settles (Sun 6 Dec about 19:30 WAT) | Claim, if Arsenal win; otherwise "No refunds owed" and the net cost |
+| Hook, problem, idea | ✅ Landing page with live prices | No |
+| Price it | ✅ `/new` with live prices and ESPN crests | No |
+| Cover it | The strip, the panel and wallet connect | The exact price (an empty wallet fails the market's simulation), the signing, "You're covered" |
+| Show customers | The poster layout (no QR code yet) | The receipt, the QR code, and the check page saying "This promo is covered" |
+| Take orders | ✅ The order log and the strip on step 4 | No |
+| Settle up | ❌ | A settled position: the claim if Arsenal win; otherwise "nobody owed" and the net cost |
+| Live score | ✅ During any match, on the promo page | The check page also needs a receipt |
 | Why Solana, close | ✅ | No |
 
-**If there's no real buy before recording,** keep the script but change three lines so the video doesn't claim something that hasn't happened:
-- 1:25 becomes "at the exact price Jupiter quotes." Show the quote screen, not a fill.
-- 2:01 becomes "It shows whether this promo is covered." Show the page's states from the README, labelled "illustration".
-- 2:05 is unchanged, with the caption "Result screen, demo data".
-
-Judges reward honesty, and the README already says no real USDC has been spent yet. The video shouldn't contradict it.
+**Three ways to film the scenes after "Cover it":**
+1. **A real purchase (best).** Victor approves one small buy, about $5–$10 on a low-cost outcome. The cover, receipt, QR code and check page are then real. If the match it covers finishes before recording, the claim or "nobody owed" screen is real too. Today's Spurs v Arsenal kicks off at 17:30 WAT and settles around 19:30 WAT.
+2. **Demo mode (built: "Try the demo" on the landing page, or `/new?demo=1`).** Live Jupiter prices; the wallet, cover, receipt, claim and result are simulated, with no wallet needed. The demo controls add sample orders, fill the promo, jump to kickoff and pick the result. The demo QR opens a real check page on a phone, marked as a demo. Every demo screen shows "Demo · no money moves"; keep that visible, and change line 2:46 to "Promo Cover. Running on live Solana mainnet prices." Click **Fill the promo** before full time, so the result shows the capped case (cover pays the refunds) rather than a leftover.
+3. **Neither.** Stop the live footage at Jupiter's price in "Cover it". Show the later screens from local test data with the caption "Illustration", and change these lines:
+   - 1:25 "Step one, done." → "That's step one."
+   - 1:43 "They see the promo is covered," → "They see whether the promo is covered,"
+   - 2:06–2:21 unchanged, with the caption "Result screen, test data".
 
 ## Recording notes
 
-- Record the screens at 1920×1080 in light mode, with browser zoom at 125% so the text reads on a phone.
-- Use a clean wallet with no other tokens, and hide the balance if it shows anything personal.
-- Film the QR scan on a real phone. It's the shot that makes the product feel real.
-- Captions on: many judges watch muted.
+- **Screen:** record at 1920×1080 in light mode, browser zoom 125%. For phone scenes, use a real phone or a 390 px window.
+- **Wallet:** use a clean one. Hide the balance and anything personal.
+- **QR scan:** film it on a real phone, on a printed poster on a real counter. It's the shot that makes the product feel real.
+- **Live score:** if today's match is used, film the promo page during the match. The score updates every 30 seconds.
+- **Captions:** on, large enough to read on a phone. For an X clip, also export 1080×1350.
+- **Crests:** club crests come from ESPN. They're fine for a demo; don't use them in a thumbnail or any paid promotion.
+- **Pace:** let each number sit for a beat. ₦500,000 and the cover price are the story.
