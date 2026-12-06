@@ -2,37 +2,37 @@
 
 The hackathon allows up to 3:00; this runs about 2:50, leaving 10 seconds spare. Read at about 2.5 words a second and start each line at its time. Use the same words for the on-screen captions, because many judges watch muted. Every picture is the real site, https://promo-cover.vercel.app, in light mode.
 
-**The one sentence to land:** a shop runs "free if Arsenal win" and knows its worst case before kickoff.
+**The one sentence to land:** big brands insure their match-day promos; now a neighbourhood bar can too.
+
+**Words:** say promo, cover, worst case, before kickoff, safety net. Never say bet, trade or odds.
 
 **The order of the video is the order of the site:** landing → price it → cover it → show customers → take orders → settle up. The promo page's five-step strip (Cover · Receipt · Poster · Orders · Result) is on screen in every app scene, so the viewer always sees where they are.
 
 ## Script
 
-**[0:00–0:08] HOOK**
-*Picture: the landing hero. "Free if [Arsenal crest] Arsenal win. Your worst case, fixed." Slow push in.*
-- 0:00 Spurs against Arsenal.
-- 0:02 A suya spot in Lagos puts up a sign:
-- 0:05 free if Arsenal win.
+**[0:00–0:10] HOOK**
+*Picture: a real "If Arsenal win, food is free" board at a Lagos spot (photo or clip). If none, the landing hero.*
+- 0:00 Every match night, a spot in Lagos puts up a board:
+- 0:04 "If Arsenal win, your food is free."
+- 0:07 Every spot on the street does it.
 
-**[0:08–0:24] PROBLEM**
-*Picture: scroll to the worked example card. Hold on "Without cover ₦500,000".*
-- 0:08 It packs the place.
-- 0:10 But if Arsenal win, every order is free.
-- 0:13 A hundred orders at five thousand naira
-- 0:16 is half a million naira, in one afternoon.
-- 0:19 Big brands insure promos like this.
-- 0:21 Nobody insures a suya spot.
+**[0:10–0:26] PROBLEM**
+*Picture: the worked example card. Hold on "Without cover ₦500,000".*
+- 0:10 None of them are insured.
+- 0:12 If Arsenal win and a hundred people ate,
+- 0:15 that's half a million naira, owed in one night.
+- 0:19 Big brands pay an insurer for promos like this.
+- 0:22 Nobody insures the bar down the street.
 
-**[0:24–0:48] THE IDEA**
-*Picture: the "What cover means" section, with the two cards side by side. Highlight each row as it's read.*
-- 0:24 Promo Cover buys the promo's own result
-- 0:27 on a live prediction market: Jupiter, on Solana.
-- 0:31 If Arsenal win, the market pays out,
-- 0:33 and that pays the refunds.
-- 0:35 If they don't, nobody is owed anything.
-- 0:38 Either way, the shop's cost is fixed before kickoff.
-- 0:42 It isn't a bet. The shop already holds the risk;
-- 0:45 cover cancels it, and never buys more than the promo can cost.
+**[0:26–0:48] THE IDEA**
+*Picture: the "What cover means" section, two cards side by side. Highlight each row as it's read.*
+- 0:26 Promo Cover gives it a safety net.
+- 0:28 Before kickoff, the owner buys cover on that same result,
+- 0:32 on a prediction market on Solana, from their own wallet.
+- 0:36 If Arsenal win, the cover pays for the free meals.
+- 0:40 If they lose, the room was full anyway.
+- 0:43 Either way, the cost was fixed before kickoff,
+- 0:46 and cover can never be bigger than the promo.
 
 **[0:48–1:08] PRICE IT**
 *Picture: tap "Price my promo". On /new, the featured match card with crests and form. Tap "Arsenal win · cover ₦259k". On step 2, change the orders from 100 to 60 and watch the worst case update. Scroll to "Make it cheaper" and tap "Use" on "Half price if it's a draw".*
@@ -86,10 +86,9 @@ The hackathon allows up to 3:00; this runs about 2:50, leaving 10 seconds spare.
 - 2:36 And the promise is public: any phone can check it.
 
 **[2:40–2:50] CLOSE**
-*Picture: one phrase per beat, large, then the logo and promo-cover.vercel.app.*
-- 2:40 Fill the room.
-- 2:42 Cap the risk.
-- 2:44 Prove it.
+*Picture: one line per beat, large, then the logo and promo-cover.vercel.app.*
+- 2:40 Big brands insure their promos.
+- 2:43 Now the bar down the street can too.
 - 2:46 Promo Cover. Live on Solana mainnet.
 
 About 360 words, so roughly 2:25 of speech plus pauses.
