@@ -68,7 +68,7 @@ export default async function Landing() {
           </nav>
 
           <div className="mx-auto mt-12 max-w-3xl text-center sm:mt-16">
-            <p className="text-[13px] text-on-hero-muted">For bars, suya spots and online shops running match-day promos</p>
+            <p className="text-[13px] text-on-hero-muted">Big brands insure their match-day promos. Now a neighbourhood bar can too.</p>
             <h1 className="mt-4 text-[40px] font-semibold leading-[1.02] tracking-[-0.03em] sm:text-[68px]">
               Free if{" "}
               <span className="whitespace-nowrap">
@@ -88,8 +88,8 @@ export default async function Landing() {
               <span className="bg-[linear-gradient(transparent_62%,rgb(139_92_246/0.6)_62%)] px-[0.04em]">fixed</span>.
             </h1>
             <p className="mx-auto mt-5 max-w-lg text-[15px] leading-relaxed text-on-hero-muted sm:text-base">
-              &ldquo;Free if they win&rdquo; packs your shop, but a win means refunding every order. Promo Cover is like insurance for
-              that one match: you pay a fixed amount before kickoff, and if they win, it pays for the refunds.
+              &ldquo;Free if they win&rdquo; fills the room, but nobody insures it, so a win can cost you a month&rsquo;s profit. Promo Cover
+              is cover for that one match: you pay a fixed amount before kickoff, and if they win, it pays for the free meals.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <ButtonLink href="/new" variant="sand" size="lg">
@@ -288,7 +288,7 @@ export default async function Landing() {
           {/* A miniature of the real A4 poster. */}
           <div className="mx-auto w-full max-w-sm rotate-[-1.5deg] overflow-hidden rounded-[22px] bg-[#E8DCC4] text-[#1F3D2B] shadow-[0_30px_80px_-30px_rgb(22_46_32/0.6)]">
             <div className="hero-band px-6 pb-6 pt-6">
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-on-hero-muted">Chinedu Suya, Yaba</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-on-hero-muted">Mama Tee&rsquo;s, Yaba</p>
               <p className="mt-3 text-[34px] font-semibold leading-[0.98] tracking-[-0.03em]">
                 Free if
                 <br />
@@ -367,8 +367,8 @@ export default async function Landing() {
           <div className="mt-8 divide-y divide-line rounded-card border border-line bg-card">
             {[
               {
-                q: "Is this betting?",
-                a: "No. Promo Cover only buys what your promo can cost you, never more, and only for a promo you've set up. It works like insurance: you pay a fixed amount so a bad result can't hurt you.",
+                q: "Why is this cover, not a gamble?",
+                a: "Your promo already carries the risk. Promo Cover only buys what your promo can cost you, never more, and only for a promo you've set up. It works like insurance: you pay a fixed amount so a bad result can't hurt you.",
               },
               {
                 q: "Do my customers need crypto?",
