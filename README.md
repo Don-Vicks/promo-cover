@@ -1,8 +1,8 @@
 # Promo Cover
 
-**Run a match-day promo. Know your worst case before kickoff.**
+**Big brands insure their match-day promos. Now a neighbourhood bar can too.**
 
-A food spot puts up "free if Arsenal win". If Arsenal win, it refunds every order: 100 orders at ₦5,000 is ₦500,000 in one evening. Promo Cover buys that same outcome on a live prediction market from the shop's own wallet, so if it happens the payout funds the refunds. The terms go on Solana as a receipt, and the poster's QR code lets any customer check the promo is really covered, with no wallet.
+A small viewing centre in Lagos puts up a board: "If Arsenal win, your food is free." It's how it fills the room, and every spot on the street runs some version of it. It's all informal: no insurer covers it, so if Arsenal win, 100 orders at ₦5,000 is ₦500,000 owed in one night. Promo Cover lets the owner buy cover on that same result, from their own wallet, on a prediction market on Solana. If Arsenal win, the cover pays for the free meals. If they lose, the room was full anyway. Either way, the cost was fixed before kickoff. The terms go on Solana as a receipt, and the poster's QR code lets any customer check the promo is really covered, with no wallet.
 
 **[Open the live app](https://promo-cover.vercel.app)** (Solana mainnet, no sign-up) · [Pitch script](docs/pitch-script.md) · [Product requirements](docs/PRD.md)
 
@@ -12,20 +12,28 @@ Built for the Solana **Perps & Prediction Markets** hackathon. Every line of cod
 
 | The judges ask | Promo Cover's answer |
 |---|---|
-| **Real user and problem?** | A bar or food spot that wants to run "free if Arsenal win" on match day, and can't risk refunding every order if Arsenal do win. |
+| **Real user and problem?** | A neighbourhood bar or viewing centre that already runs informal "if Arsenal win" promos with no insurance, and can't afford to pay out if Arsenal do win. |
 | **Working end-to-end demo?** | Live on mainnet: set up a promo, see the worst case, buy cover from your own wallet, log orders, publish a receipt customers can check, print the poster, claim the payout and get the refund list. |
 | **Why Solana?** | Small covers ($5–$100) only make sense where fees are a fraction of a cent. The prediction market, the USDC payout and the public receipt are all on Solana, so the shop never hands its money to anyone. |
 | **Quality of execution?** | Hedge-only guard on the server, spending cap, kickoff cutoff, region block, a fallback when the market API is down, and 23 tests on the money maths. |
 
 ## The user and the problem
 
-On match day, "free if Arsenal win" fills a bar. If Arsenal do win, though, the owner refunds every order. A 100-order promo at ₦5,000 each is a ₦500,000 bill that lands on a single evening.
+**The spot.** Mama Tee runs a small viewing centre in Yaba. On big match nights her board says "If Arsenal win, your food is free." Neighbourhood spots everywhere do some version of it: free food, a discount, a free drink, money back.
 
-Big brands handle this by paying an underwriter for prize insurance. Nobody sells that to a suya spot. So small shops either take the risk blind or don't run the promo.
+**The problem.** It's informal. Big brands that run prize promos pay an insurer to cover them; no insurer covers a ₦500,000 promo at a neighbourhood spot on a Sunday. If Arsenal win and 100 people ate at ₦5,000, she owes ₦500,000 in one night. So she keeps the promo tiny, or quietly drops it, and the customers who believed her feel cheated.
 
-**Promo Cover lets any shop cap that risk.** It buys the promo's own outcome on a live prediction market. If the outcome happens, the payout funds the refunds. If it doesn't, the shop has paid a known, small price for a promo that filled the room. Customers never touch crypto: refunds go out the way the shop already pays people.
+**Promo Cover.** Before kickoff she enters the promo, sees her worst case, and buys cover on that same result from her own wallet, on a prediction market on Solana. The cover is sized to the promo and can never be bigger. She prints the poster; anyone can scan its QR code and see the cover is real.
 
-This isn't betting on football. The shop holds the opposite risk already, through the promo. The cover is sized to cancel it, and the server refuses to buy more than the promo can cost.
+| | Arsenal win | Arsenal don't win |
+|---|---|---|
+| Customers | Eat free, and trust her next time | Pay as normal, and had a full room to watch in |
+| The cover | Pays out, and that pays for the free meals | Expires |
+| Mama Tee | Her real cost is the price of the cover | Keeps her sales; her real cost is the price of the cover |
+
+**Either way, her cost is fixed before kickoff.** A risk she couldn't afford becomes a marketing cost she chose. Customers never touch crypto: the shop pays them the way it already does.
+
+The shop already carries the risk through its promo. Cover only cancels it, and the server refuses to buy more than the promo can cost.
 
 ## Try it
 
