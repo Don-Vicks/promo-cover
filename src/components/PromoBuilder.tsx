@@ -237,7 +237,7 @@ export default function PromoBuilder({
           <Card>
             <div className="grid grid-cols-2 gap-3">
               <Field
-                label="Refund per order"
+                label="Each customer gets back"
                 prefix="₦"
                 inputMode="numeric"
                 type="number"
@@ -253,6 +253,25 @@ export default function PromoBuilder({
                 value={maxOrders || ""}
                 onChange={(e) => setMaxOrders(Number(e.target.value))}
               />
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2 text-[12.5px]">
+              {[
+                ["Free meal", 5000],
+                ["Free drink", 1500],
+                ["20% off a ₦5,000 order", 1000],
+              ].map(([label, ngn]) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => setRefund(ngn as number)}
+                  className={cn(
+                    "rounded-full border px-3 py-1",
+                    refund === ngn ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]" : "border-line text-muted",
+                  )}
+                >
+                  {label} · {naira(ngn as number)}
+                </button>
+              ))}
             </div>
           </Card>
 
@@ -345,7 +364,7 @@ export default function PromoBuilder({
           </Card>
 
           <Card>
-            <Field label="Shop name (shown to customers)" value={shop} maxLength={40} onChange={(e) => setShop(e.target.value)} placeholder="e.g. Chinedu Suya, Yaba" />
+            <Field label="Shop name (shown to customers)" value={shop} maxLength={40} onChange={(e) => setShop(e.target.value)} placeholder="e.g. Mama Tee’s, Yaba" />
             <Details summary="Advanced: exchange rate and profit" className="mt-4">
               <div className="grid grid-cols-2 gap-3">
                 <Field
