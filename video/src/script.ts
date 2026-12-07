@@ -76,8 +76,8 @@ const RAW: Caption[] = [
   { beat: "solana", from: 66.5, to: 68.5, text: "Why Solana? *Tiny fees,* Jupiter's markets,", onScreen: true },
   { beat: "solana", from: 68.5, to: 72, text: "and the shop *keeps its own money.*", onScreen: true },
 
-  { beat: "close", from: 72.5, to: 75.5, text: "Big businesses like *Jordan's* and *Mattress Mack* do this." },
-  { beat: "close", from: 75.5, to: 77.5, text: "Why only *the big players?*" },
+  { beat: "close", from: 72.5, to: 75.5, text: "Big businesses like *Jordan's* and *Mattress Mack* do this.", onScreen: true },
+  { beat: "close", from: 75.5, to: 77.5, text: "Why only *the big players?*", onScreen: true },
   { beat: "close", from: 77.5, to: 82.0, text: "Now a restaurant in Lagos or a bar in Madrid *can too.*" },
   { beat: "close", from: 82.0, to: 86, text: "*Keeper.* Prediction-market cover for match-day promos.", onScreen: true },
 ];

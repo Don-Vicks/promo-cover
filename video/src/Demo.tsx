@@ -329,10 +329,12 @@ const Customer: React.FC = () => {
   );
 };
 
+/** Seconds the "you won" phone holds before the shop redeems the voucher. */
+const WON_AFTER = 1.4;
 const FullTime: React.FC = () => {
   const c = (i: number) => cue("fulltime", i);
   const len = BEATS.fulltime[1] - BEATS.fulltime[0];
-  const WON = c(1) + 1.4; // the voucher, then the shop redeems it
+  const WON = c(1) + WON_AFTER; // the voucher, then the shop redeems it
   const RED = c(2) - 0.5 - markAt("redeem", "used"); // "Already redeemed" on "good once"
   return (
     <AbsoluteFill>
@@ -380,8 +382,8 @@ const Solana: React.FC = () => (
     <Rise at={0}>
       <Label style={{ color: D.accent }}>Why Solana</Label>
     </Rise>
-    <Big at={cue("solana", 0)} text="*Tiny* fees." />
-    <Big at={cue("solana", 0) + 1} text="*Jupiter's* markets." />
+    <Big at={0.15} text="*Tiny* fees." />
+    <Big at={cue("solana", 0) + 0.6} text="*Jupiter's* markets." />
     <Big at={cue("solana", 1)} text="The shop keeps *its own money.*" />
   </Center>
 );
@@ -408,10 +410,10 @@ const Close: React.FC = () => {
   return (
     <AbsoluteFill>
       <Center gap={50} style={{ opacity: brandsOut, paddingBottom: 200 }}>
-        <Big at={c(0)} text="Big businesses *already do this.*" size={80} />
+        <Big at={0.15} text="Big businesses *already do this.*" size={80} />
         <div style={{ display: "flex", gap: 40 }}>
           {BRANDS.map((b, i) => (
-            <Tile key={b.name} name={b.name} line={b.line} ok at={c(0) + 0.3 + i * 0.35} w={440} />
+            <Tile key={b.name} name={b.name} line={b.line} ok at={0.6 + i * 0.35} w={440} />
           ))}
         </div>
         <Big at={c(1)} text="Why only *the big players?*" size={80} />
@@ -421,22 +423,32 @@ const Close: React.FC = () => {
           <Venue name="Mama Tee's" line="a restaurant in Lagos" at={c(2)} />
           <Venue name="The bar" line="a sports bar in Madrid" at={c(2) + 0.7} />
         </div>
-        <Big at={c(2) + 1.6} text="Great promos, *no money at risk.*" size={80} />
+        <Big at={c(2) + 1.6} text="Big promos, *a known worst case.*" size={80} />
       </Center>
-      <Center gap={28} style={{ opacity: logo, paddingBottom: 60 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 30, transform: `scale(${0.94 + 0.06 * logo})` }}>
-          <KeeperMark size={130} />
-          <div style={{ fontSize: 150, fontWeight: 700, letterSpacing: "-0.04em" }}>Keeper</div>
+      <Center gap={0} style={{ opacity: logo, paddingBottom: 0 }}>
+        <div style={{ position: "absolute", width: 1100, height: 700, borderRadius: "50%", background: "radial-gradient(closest-side, rgba(139,92,246,0.22), rgba(139,92,246,0))" }} />
+        <div style={{ display: "flex", alignItems: "center", gap: 34, transform: `scale(${0.94 + 0.06 * logo})` }}>
+          <KeeperMark size={200} tile={false} />
+          <div style={{ fontSize: 200, fontWeight: 700, letterSpacing: "-0.045em", lineHeight: 1 }}>Keeper</div>
         </div>
-        <div style={{ fontSize: 46, fontWeight: 600, color: D.accent }}>Prediction-market cover for match-day promos</div>
-        <div style={{ fontFamily: mono, fontSize: 40, color: D.ink2 }}>keepercover.vercel.app</div>
-        <div style={{ fontSize: 32, color: D.muted }}>App shown in demo mode, on live Solana mainnet prices.</div>
+        <div style={{ marginTop: 30, fontSize: 58, fontWeight: 600, color: D.accent, letterSpacing: "-0.01em" }}>Prediction-market cover for match-day promos</div>
+        <Rise at={c(3) + 0.7}>
+          <div style={{ marginTop: 64, padding: "22px 48px", borderRadius: 999, background: "rgba(139,92,246,0.16)", boxShadow: `0 0 0 3px ${D.purple}`, fontSize: 46, fontWeight: 600 }}>
+            Try it: <span style={{ fontFamily: mono, color: D.accent }}>keepercover.vercel.app</span>
+          </div>
+        </Rise>
+        <div style={{ position: "absolute", bottom: 70, fontSize: 30, color: D.muted, textAlign: "center", lineHeight: 1.5 }}>
+          Built on Solana with Jupiter&rsquo;s prediction markets.
+          <br />
+          App shown in demo mode, on live mainnet prices.
+        </div>
       </Center>
     </AbsoluteFill>
   );
 };
 
 /** The headline over each app shot (film seconds). The captions under it narrate; this says what the shot proves. */
+const PAYOUT_USD = facts.payoutUsd.replace(/\.00$/, ""); // what the dashboard shows
 const at = (beat: Beat, i: number) => BEATS[beat][0] + cue(beat, i);
 const HEADLINES = [
   { at: at("setup", 0), text: "Set up in *two minutes.*" },
@@ -444,9 +456,10 @@ const HEADLINES = [
   { at: DROP, text: `Worst case: *${FACTS.cover}, locked in.*` },
   { at: at("customer", 0), text: "Customers can *check it's real.*" },
   { at: at("customer", 1), text: "One *ticket* per order." },
-  { at: at("customer", 2), text: "Names stay *off-chain.*" },
-  { at: at("fulltime", 0), text: `${FACTS.team} win. *The market pays.*` },
-  { at: at("fulltime", 1), text: "A voucher, *good once.*" },
+  { at: at("customer", 2), text: "Private *by default.*" },
+  { at: at("fulltime", 0), text: `The cover pays *${PAYOUT_USD}.*` },
+  { at: at("fulltime", 1), text: "The win shows *on her phone.*" },
+  { at: at("fulltime", 1) + WON_AFTER, text: "The shop scans it. *No double claims.*" },
   { at: at("fulltime", 2), text: `Her cost: *the cover, ${FACTS.cover}.*` },
   { at: BEATS.fulltime[1], text: "" },
 ];
