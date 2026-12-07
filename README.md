@@ -71,7 +71,7 @@ pnpm dev       # http://localhost:3000, no keys needed
 | Only the match's own result market can be bought | `pnpm test` (`src/lib/guard.test.ts`: decoy market, another match's eventId, cutoff, client-sent contracts) | `ℹ fail 0` |
 | Cover never pays more than the promo can cost | `pnpm test` (`withinCap` in `src/lib/cover.test.ts`, `guardPreview` in `guard.test.ts`) | `ℹ fail 0` |
 | Inputs are validated before Jupiter is called | `curl -s https://keepercover.vercel.app/api/cover/position/bad` | `"Bad position."` |
-| The demo receipt can't pass as a real one | `curl -s "https://keepercover.vercel.app/p/demo?t=e30" \| grep -c "Demo receipt"` | `1` or more, and no "This promo is covered" |
+| The demo receipt can't pass as a real one | `pnpm verify` opens a complete demo receipt link (the film's promo) | `200`, "Demo receipt", and no "This promo is covered" |
 
 ## How cover works, in plain words
 

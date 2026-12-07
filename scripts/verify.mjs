@@ -29,6 +29,7 @@ async function build(body) {
   return { status: r.status, json: await r.json().catch(() => ({})) };
 }
 const WALLET = "11111111111111111111111111111111";
+const DEMO_TOKEN = "eyJzIjoiTWFtYSBUZWXigJlzLCBZYWJhIiwibyI6IkNoZWxzZWEgd2luIiwiaCI6Ik1hbmNoZXN0ZXIgQ2l0eSBGQyIsImEiOiJDaGVsc2VhIEZDIiwiayI6MTc5NzA5NjYwMCwiciI6NTAwMCwibiI6MTAwLCJxIjozMDAwLCJ5IjozMCwieCI6MTM1NywiYyI6MzY5LCJoYXNoIjoiZjdkZjNiMDNhOGUyNGM4MiJ9";
 
 const live = [
   ["The landing page and the no-wallet demo load", async () => {
@@ -47,7 +48,7 @@ const live = [
     const r = await build({ ownerPubkey: WALLET, eventId: "x-event", marketId: "x-market", depositUsd: 4, neededContracts: 10 });
     return [r.status === 400 && /\$5/.test(r.json.error ?? ""), r.json.error];
   }],
-  ["A market that isn't the match's result market is refused", async () => {
+  ["An unknown match or market is refused before any order is built", async () => {
     const r = await build({ ownerPubkey: WALLET, eventId: "x-event", marketId: "x-market", depositUsd: 10, neededContracts: 20 });
     return [r.status >= 400 && r.status < 500, `${r.status} ${r.json.error ?? ""}`];
   }],
@@ -61,9 +62,11 @@ const live = [
     return [r.status === 404, String(r.status)];
   }],
   ["The demo receipt is labelled as a demo", async () => {
-    const t = Buffer.from(JSON.stringify({ s: "Any Bar", o: "Chelsea win" })).toString("base64url");
-    const html = await (await fetch(`${BASE}/p/demo?t=${t}`)).text();
-    return [/demo/i.test(html) && !/This promo is covered/.test(html), /demo/i.test(html) ? "labelled" : "no label"];
+    // A complete demo link, as the app makes it (the film's own promo).
+    const r = await fetch(`${BASE}/p/demo?t=${DEMO_TOKEN}`);
+    const html = await r.text();
+    const ok = r.status === 200 && html.includes("Demo receipt") && !html.includes("This promo is covered");
+    return [ok, `${r.status}, ${html.includes("Demo receipt") ? "says Demo receipt" : "no demo label"}`];
   }],
 ];
 
