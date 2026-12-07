@@ -333,9 +333,9 @@ export default function PromoDashboard({ id }: { id: string }) {
             <Meter onHero value={cov.capNgn ? cov.coveredNgn / cov.capNgn : 0} className="mt-2" />
             {worstNgn !== null && (
               <p className="mt-3 text-sm">
-                <span className="text-on-hero-muted">Your promo budget </span>
+                <span className="text-on-hero-muted">The most you can lose: </span>
                 <span className="font-semibold tabular-nums">{naira(worstNgn)}</span>
-                <span className="text-on-hero-muted">. That is the most you can lose, whatever the score.</span>
+                <span className="text-on-hero-muted">, whatever the score.</span>
               </p>
             )}
           </div>
@@ -574,6 +574,7 @@ function ticketMessage(promo: PromoRecord, orderId: string, n: number): string {
     g,
     ...(voucherDays(promo) > 0 ? { y: "v" as const, d: voucherDays(promo) } : {}),
     ...(promo.memoSig && !promo.demo ? { rc: promo.memoSig } : {}),
+    ...(promo.demo ? { dm: promo.demo.result === "yes" ? ("w" as const) : promo.demo.result === "no" ? ("l" as const) : ("p" as const) } : {}),
   });
   const what = outcomePhrase(promo.outcomeName ?? promo.outcome);
   const head = voucherDays(promo) > 0 ? `a ${naira(g)} voucher for your next visit if ${what}` : `free if ${what}`;
@@ -611,7 +612,7 @@ function OrdersTab({
         </p>
         {minSpend > 0 && <p className="mt-1 text-[13px] text-muted">Orders from {naira(minSpend)} qualify.</p>}
         <div className="mt-3 flex items-baseline justify-between gap-3 rounded-2xl bg-fill/60 px-4 py-2.5 text-sm">
-          <span className="text-muted">Refunds if {outcomePhrase(promo.outcomeName ?? promo.outcome)}</span>
+          <span className="text-muted">{voucherDays(promo) > 0 ? "Vouchers" : "Refunds"} if {outcomePhrase(promo.outcomeName ?? promo.outcome)}</span>
           <span className="shrink-0 font-bold tabular-nums">{naira(owed)}</span>
         </div>
         {owed > 0 && uncovered > 0 && promo.positionPubkey && (

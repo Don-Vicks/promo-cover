@@ -327,14 +327,14 @@ export default function PromoBuilder({
                 <Stat
                   onHero
                   size="xl"
-                  label="Your promo budget"
+                  label="The most you can lose"
                   value={naira(q.worstCaseCoveredNgn)}
-                  caption={`Cover ${naira(q.worstCaseCoveredNgn)}. That's the most you can lose, whatever the score.`}
+                  caption={`Without cover, a win could cost you ${naira(q.capNgn)}. With cover, it's ${naira(q.worstCaseCoveredNgn)}, whatever the score.`}
                 />
                 <p className="mt-2 text-[13px] text-on-hero-muted">
                   {mode === "upfront"
-                    ? `Paid once, before kickoff. It covers up to ${naira(q.capNgn)} of refunds.`
-                    : `You pay as orders arrive. It covers up to ${naira(q.capNgn)} of refunds.`}
+                    ? `Paid once, before kickoff. It covers up to ${naira(q.capNgn)} of payouts.`
+                    : `You pay as orders arrive. It covers up to ${naira(q.capNgn)} of payouts.`}
                 </p>
                 <Meter onHero value={1} className="mt-5" />
                 <div className="mt-3">
