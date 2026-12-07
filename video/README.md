@@ -24,7 +24,7 @@ pnpm srt                    # only out/keeper-demo.srt (after editing src/script
 pnpm stills out/stills 17:problem 46:covered   # PNGs at given seconds: node scripts/stills.mjs <dir> <seconds:name>...
 ```
 
-Outputs in `out/`: `keeper-demo.mp4` (gitignored), `keeper-demo.srt`, and `stills/*.png`.
+Outputs in `out/`: `keeper-demo.mp4` (gitignored) and `keeper-demo.srt`. A 720p copy of the film is committed at `docs/media/keeper-demo-720p.mp4`.
 
 `pnpm studio` and `pnpm render` run `scripts/scan-assets.mjs` first, which records in `src/assets.json` whether `public/music.wav` exists.
 
