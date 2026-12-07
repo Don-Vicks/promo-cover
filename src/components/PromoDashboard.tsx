@@ -12,6 +12,7 @@ import { clean, clock, count, kickoffLabel, naira, outcomePhrase, short, until, 
 import { titleTeams } from "@/lib/matches";
 import { MICRO } from "@/lib/jupiter";
 import { encodeTicket } from "@/lib/ticket";
+import { orderStatuses, qualifyingCount, ticketNumber } from "@/lib/qualify";
 import type { Game } from "@/lib/espn";
 import BuyCover, { LowSolWarning, WalletMultiButton, type CoverTarget } from "./BuyCover";
 import Receipt from "./Receipt";
@@ -132,7 +133,7 @@ export default function PromoDashboard({ id }: { id: string }) {
   const pos: PositionInfo | null = demo ? demoPosition(demo, livePrice) : livePos;
   const kickoffMs = new Date(promo.kickoff).getTime();
   const what = outcomePhrase(promo.outcomeName ?? promo.outcome);
-  const phase = promoPhase(now, promo.kickoff, promo.orders.length, promo.maxOrders);
+  const phase = promoPhase(now, promo.kickoff, qualifyingCount(promo.orders, promo.minSpendNgn, promo.maxOrders), promo.maxOrders);
   const cutoff = pastCutoff(now, promo.kickoff);
   const terms = { r: promo.refundPerOrderNgn, n: promo.maxOrders, x: promo.ngnPerUsd };
   const cov = coverage(terms, pos?.contractsMicro ?? 0);
@@ -140,6 +141,7 @@ export default function PromoDashboard({ id }: { id: string }) {
   const price = pos?.market?.priceUsd ?? null;
   const marketOpen = pos?.market?.status === "open";
   const owed = refundsOwedNgn(promo);
+  const qualifying = qualifyingCount(promo.orders, promo.minSpendNgn, promo.maxOrders);
   // The most the promo can cost: what the cover costs, whatever the score.
   const spentNgn = pos?.totalCostUsd ? Math.round(((pos.totalCostUsd ?? 0) + (pos.feesPaidUsd ?? 0)) * promo.ngnPerUsd) : 0;
   let worstNgn: number | null = null;
@@ -165,7 +167,7 @@ export default function PromoDashboard({ id }: { id: string }) {
     } else {
       const atCutoff = now >= kickoffMs - 40 * 60_000; // last 10 min before the cutoff
       const t = nextTopUp({
-        ordersSoFar: Math.min(promo.orders.length, promo.maxOrders),
+        ordersSoFar: qualifying,
         refundPerOrderNgn: promo.refundPerOrderNgn,
         ngnPerUsd: promo.ngnPerUsd,
         contractsHeld: Math.floor(cov.contracts),
@@ -181,7 +183,7 @@ export default function PromoDashboard({ id }: { id: string }) {
   const neededNow =
     promo.mode === "upfront"
       ? needed
-      : Math.ceil((Math.min(promo.orders.length, promo.maxOrders) * promo.refundPerOrderNgn) / promo.ngnPerUsd - 1e-9);
+      : Math.ceil((qualifying * promo.refundPerOrderNgn) / promo.ngnPerUsd - 1e-9);
 
   const buyTitle =
     buyReason === "cutoff"
@@ -372,7 +374,8 @@ export default function PromoDashboard({ id }: { id: string }) {
             }
             onSampleOrders={(all) =>
               update((p) => {
-                const room = p.maxOrders - p.orders.length;
+                const room = p.maxOrders - qualifyingCount(p.orders, p.minSpendNgn, p.maxOrders);
+                const amount = Math.max(5000, p.minSpendNgn ?? 0);
                 const pool = ["Amaka", "Tunde", "Chidi", "Halima", "Emeka", "Bisi", "Musa", "Ngozi", "Femi", "Zainab"];
                 const want = all ? room : Math.min(5, room);
                 const names = Array.from({ length: Math.max(0, want) }, (_, i) => {
@@ -380,7 +383,10 @@ export default function PromoDashboard({ id }: { id: string }) {
                   return k < pool.length ? pool[k] : `Customer ${k + 1}`;
                 });
                 const at = new Date().toISOString();
-                return { ...p, orders: [...p.orders, ...names.map((customer) => ({ id: newId(), at, customer, amountNgn: 5000 }))] };
+                const added = names.map((customer) => ({ id: newId(), at, customer, amountNgn: amount }));
+                // With a minimum, show one order that falls short of it.
+                if (p.minSpendNgn && !all && added.length > 1) added[1] = { ...added[1], customer: `${added[1].customer} (small order)`, amountNgn: Math.round(p.minSpendNgn / 2) };
+                return { ...p, orders: [...p.orders, ...added] };
               })
             }
             onReset={() =>
@@ -420,7 +426,7 @@ export default function PromoDashboard({ id }: { id: string }) {
 
         <Tabs
           tabs={[
-            { id: "orders", label: "Orders", count: promo.orders.length },
+            { id: "orders", label: "Orders", count: qualifying },
             { id: "cover", label: "Cover" },
             { id: "receipt", label: "Receipt" },
           ]}
@@ -476,7 +482,7 @@ export default function PromoDashboard({ id }: { id: string }) {
                   {buyTitle}
                 </Button>
               )}
-              {promo.mode === "as-orders-come" && buyContracts === null && !cutoff && promo.orders.length > 0 && cov.coveredNgn < owed && (
+              {promo.mode === "as-orders-come" && buyContracts === null && !cutoff && qualifying > 0 && cov.coveredNgn < owed && (
                 <p className="mt-4 text-sm text-muted">
                   The next top-up appears once uncovered orders reach $5 (the market&rsquo;s minimum), or 40 minutes before kickoff.
                 </p>
@@ -587,6 +593,9 @@ function OrdersTab({
   const [customer, setCustomer] = useState("");
   const [amount, setAmount] = useState<number | "">("");
   const owed = refundsOwedNgn(promo);
+  const minSpend = promo.minSpendNgn ?? 0;
+  const qualifying = qualifyingCount(promo.orders, minSpend, promo.maxOrders);
+  const statuses = orderStatuses(promo.orders, minSpend, promo.maxOrders);
   const uncovered = promo.positionPubkey ? Math.max(0, owed - coveredNgn) : owed;
 
   return (
@@ -594,9 +603,10 @@ function OrdersTab({
       <Card>
         <Kicker>Orders in the promo</Kicker>
         <p className="mt-1 text-2xl font-bold tabular-nums tracking-tight">
-          {count(promo.orders.length)}
+          {count(qualifying)}
           <span className="text-base font-medium text-muted"> of {count(promo.maxOrders)}</span>
         </p>
+        {minSpend > 0 && <p className="mt-1 text-[13px] text-muted">Orders from {naira(minSpend)} qualify.</p>}
         <div className="mt-3 flex items-baseline justify-between gap-3 rounded-2xl bg-fill/60 px-4 py-2.5 text-sm">
           <span className="text-muted">Refunds if {outcomePhrase(promo.outcomeName ?? promo.outcome)}</span>
           <span className="shrink-0 font-bold tabular-nums">{naira(owed)}</span>
@@ -610,7 +620,7 @@ function OrdersTab({
             className="mt-5 grid grid-cols-[1fr_7.5rem] gap-2.5"
             onSubmit={(e) => {
               e.preventDefault();
-              if (!customer.trim()) return;
+              if (!customer.trim() || (minSpend > 0 && !(Number(amount) > 0))) return;
               update((p) => ({
                 ...p,
                 orders: [...p.orders, { id: newId(), at: new Date().toISOString(), customer: customer.trim(), amountNgn: Number(amount) || 0 }],
@@ -622,15 +632,16 @@ function OrdersTab({
           >
             <OrderInput inputRef={inputRef} value={customer} onChange={setCustomer} />
             <Field
-              label="Order ₦"
+              label={minSpend > 0 ? "Order ₦ (needed)" : "Order ₦"}
               type="number"
               inputMode="numeric"
               min={0}
-              placeholder="Optional"
+              required={minSpend > 0}
+              placeholder={minSpend > 0 ? `From ${naira(minSpend)}` : "Optional"}
               value={amount}
               onChange={(e) => setAmount(e.target.value === "" ? "" : Number(e.target.value))}
             />
-            <Button type="submit" block className="col-span-2" disabled={!customer.trim()}>
+            <Button type="submit" block className="col-span-2" disabled={!customer.trim() || (minSpend > 0 && !(Number(amount) > 0))}>
               Add order
             </Button>
           </form>
@@ -644,23 +655,29 @@ function OrdersTab({
       {promo.orders.length > 0 && (
         <Card className="py-2">
           <ul className="divide-y divide-line">
-            {[...promo.orders].reverse().map((o, i) => (
+            {[...promo.orders].reverse().map((o, i) => {
+              const idx = promo.orders.length - 1 - i;
+              const st = statuses[idx];
+              const num = ticketNumber(promo.orders, o.id, minSpend, promo.maxOrders);
+              return (
               <li key={o.id} className="flex items-center justify-between gap-3 py-3 text-sm">
                 <span className="min-w-0">
-                  <span className="mr-2 tabular-nums text-muted">{promo.orders.length - i}.</span>
+                  <span className="mr-2 tabular-nums text-muted">{idx + 1}.</span>
                   <span className="font-semibold">{o.customer}</span>
                   {o.amountNgn ? <span className="text-muted"> · {naira(o.amountNgn)}</span> : null}
+                  {st === "under-minimum" && <span className="block text-[12.5px] text-warn">Under {naira(minSpend)} · doesn&rsquo;t qualify</span>}
+                  {st === "over-cap" && <span className="block text-[12.5px] text-warn">After the promo was full · doesn&rsquo;t qualify</span>}
                 </span>
                 <span className="flex shrink-0 items-center gap-2 text-muted">
                   {o.redeemedAt ? <Badge tone="covered">Redeemed</Badge> : <span className="tabular-nums">{clock(o.at)}</span>}
-                  {promo.orders.length - i <= promo.maxOrders && (
+                  {num !== null && (
                     <a
                       aria-label={`Send ticket to ${o.customer}`}
                       title="Send ticket"
                       target="_blank"
                       rel="noreferrer"
                       className="grid size-8 place-items-center rounded-full hover:bg-fill hover:text-ink"
-                      href={`https://wa.me/?text=${encodeURIComponent(ticketMessage(promo, o.id, promo.orders.length - i))}`}
+                      href={`https://wa.me/?text=${encodeURIComponent(ticketMessage(promo, o.id, num))}`}
                     >
                       <Send className="size-4" />
                     </a>
@@ -677,7 +694,8 @@ function OrdersTab({
                   )}
                 </span>
               </li>
-            ))}
+              );
+            })}
           </ul>
         </Card>
       )}

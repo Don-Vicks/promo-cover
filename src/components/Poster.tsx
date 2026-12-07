@@ -101,7 +101,9 @@ export default function Poster({ id }: { id: string }) {
         <div className="flex flex-1 flex-col px-8 py-8 sm:px-14 sm:py-10">
           <div className="rounded-[24px] border-[3px] border-[#1F3D2B] px-6 py-5">
             <p className="text-2xl font-bold leading-snug sm:text-3xl">Your order is refunded, up to {naira(promo.refundPerOrderNgn)}.</p>
-            <p className="mt-2 text-lg">For the first {count(promo.maxOrders)} orders placed before kickoff.</p>
+            <p className="mt-2 text-lg">
+              For the first {count(promo.maxOrders)} orders{promo.minSpendNgn ? ` from ${naira(promo.minSpendNgn)}` : ""} placed before kickoff.
+            </p>
           </div>
 
           <div className="mt-8 flex flex-col items-center gap-6 sm:flex-row">

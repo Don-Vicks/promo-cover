@@ -46,6 +46,7 @@ export function useReceiptUrl(promo: PromoRecord | null): string | null {
             k: Math.floor(Date.parse(promo.kickoff) / 1000),
             r: Math.round(promo.refundPerOrderNgn),
             n: promo.maxOrders,
+            ...(promo.minSpendNgn && promo.minSpendNgn > 0 ? { q: Math.round(promo.minSpendNgn) } : {}),
             x: Math.round(promo.ngnPerUsd),
             c: promo.demo?.contracts ?? 0,
             hash,
@@ -167,7 +168,7 @@ export default function Receipt({ promo, onWritten }: { promo: PromoRecord; onWr
         <p className="mt-1 text-xl font-bold tracking-tight">Show customers the promo is real</p>
         <ol className="mt-4 space-y-3 text-sm">
           {[
-            `Your terms (free if ${outcomePhrase(promo.outcomeName ?? promo.outcome)}, up to ${naira(promo.refundPerOrderNgn)} per order) are saved publicly on Solana, signed by your wallet.`,
+            `Your terms (free if ${outcomePhrase(promo.outcomeName ?? promo.outcome)}, up to ${naira(promo.refundPerOrderNgn)} per order${promo.minSpendNgn ? `, orders from ${naira(promo.minSpendNgn)}` : ""}) are saved publicly on Solana, signed by your wallet.`,
             "You get a link and a QR code for your poster.",
             "Anyone can open it and see the cover that pays the refunds.",
           ].map((t, i) => (

@@ -51,7 +51,7 @@ export default function ResultPanel({
   const { publicKey, signTransaction, connected } = useWallet();
   const [step, setStep] = useState<ClaimStep>({ kind: "idle" });
 
-  const rows = refundList(promo.orders, promo.refundPerOrderNgn, promo.maxOrders);
+  const rows = refundList(promo.orders, promo.refundPerOrderNgn, promo.maxOrders, promo.minSpendNgn ?? 0);
   const refundsNgn = rows.reduce((a, r) => a + r.refundNgn, 0);
   const payoutUsd = money.claimed ? money.claimedUsd : money.payoutUsd || contracts;
   const sum = summary({

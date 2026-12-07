@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { CircleCheck, CircleAlert } from "lucide-react";
 import { loadPromo, savePromo } from "@/lib/store";
 import type { PromoRecord } from "@/lib/promo";
+import { orderStatuses, ticketNumber } from "@/lib/qualify";
 import { clock, count, naira, outcomePhrase } from "@/lib/format";
 import { Button, ButtonLink, Card, HeroBand, Kicker, Logo, Notice } from "./ui";
 
@@ -15,6 +16,8 @@ export default function Redeem({ id, code }: { id: string; code: string }) {
   if (promo === undefined) return null;
   const idx = promo ? promo.orders.findIndex((o) => o.id === code) : -1;
   const order = promo && idx >= 0 ? promo.orders[idx] : null;
+  const status = promo && idx >= 0 ? orderStatuses(promo.orders, promo.minSpendNgn, promo.maxOrders)[idx] : null;
+  const number = promo && order ? ticketNumber(promo.orders, order.id, promo.minSpendNgn, promo.maxOrders) : null;
 
   const redeem = () => {
     if (!promo || !order) return;
@@ -34,14 +37,16 @@ export default function Redeem({ id, code }: { id: string; code: string }) {
       ) : (
         <>
           <HeroBand>
-            <Kicker className="text-on-hero-muted">Ticket #{count(idx + 1)}</Kicker>
+            <Kicker className="text-on-hero-muted">Ticket {number ? `#${count(number)}` : "(doesn’t qualify)"}</Kicker>
             <p className="mt-2 text-3xl font-semibold tracking-tight">{order.customer}</p>
             <p className="mt-1 text-sm text-on-hero-muted">
               Free if {outcomePhrase(promo.outcomeName ?? promo.outcome)} · gets back{" "}
               {naira(order.amountNgn > 0 ? Math.min(order.amountNgn, promo.refundPerOrderNgn) : promo.refundPerOrderNgn)}
             </p>
           </HeroBand>
-          {idx >= promo.maxOrders ? (
+          {status === "under-minimum" ? (
+            <Notice tone="warn">This order was under the {naira(promo.minSpendNgn ?? 0)} minimum, so it doesn&rsquo;t qualify.</Notice>
+          ) : status === "over-cap" ? (
             <Notice tone="warn">This order came after the promo was full, so it doesn&rsquo;t qualify.</Notice>
           ) : order.redeemedAt ? (
             <Card className="flex items-start gap-3">

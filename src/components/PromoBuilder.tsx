@@ -61,6 +61,7 @@ export default function PromoBuilder({
   const [league, setLeague] = useState<League>("all");
   const [refund, setRefund] = useState(5000);
   const [maxOrders, setMaxOrders] = useState(100);
+  const [minSpend, setMinSpend] = useState(0);
   const [rate, setRate] = useState(defaultRate ? Math.round(defaultRate) : 1450);
   const [profit, setProfit] = useState(1500);
   const [mode, setMode] = useState<PromoRecord["mode"]>("upfront");
@@ -137,6 +138,7 @@ export default function PromoBuilder({
       kickoff: match.kickoff,
       refundPerOrderNgn: refund,
       maxOrders,
+      ...(minSpend > 0 ? { minSpendNgn: Math.round(minSpend) } : {}),
       ngnPerUsd: rate,
       mode,
       orders: [],
@@ -272,6 +274,34 @@ export default function PromoBuilder({
                   {label} · {naira(ngn as number)}
                 </button>
               ))}
+            </div>
+            <div className="mt-5">
+              <Field
+                label="Orders from ₦… qualify (optional)"
+                prefix="₦"
+                inputMode="numeric"
+                type="number"
+                min={0}
+                value={minSpend || ""}
+                placeholder="No minimum"
+                onChange={(e) => setMinSpend(Math.max(0, Number(e.target.value)))}
+                hint="Smaller orders aren't in the promo, so a free drink can't be won on a ₦500 order."
+              />
+              <div className="mt-3 flex flex-wrap gap-2 text-[12.5px]">
+                {[0, 2000, 3000].map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    onClick={() => setMinSpend(v)}
+                    className={cn(
+                      "rounded-full border px-3 py-1",
+                      minSpend === v ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]" : "border-line text-muted",
+                    )}
+                  >
+                    {v === 0 ? "No minimum" : naira(v)}
+                  </button>
+                ))}
+              </div>
             </div>
           </Card>
 
