@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
 import assets from "./assets.json";
 import facts from "../public/shots/facts.json";
-import { Crop, D, DemoTag, Ground, Kinetic, Label, Marked, Phone, Rise, Shield, clamp, ease, sec, useIn, useOut } from "./kit";
+import { onBeat, Crop, D, DemoTag, Ground, Kinetic, Label, Marked, Phone, Rise, Shield, clamp, ease, sec, useIn, useOut } from "./kit";
 import { BEATS, CAPTIONS, END, FACTS, naira, type Beat } from "./script";
 import { C, FPS, loadFonts, mono, sans } from "./theme";
 
@@ -19,17 +19,19 @@ const At: React.FC<{ beat: Beat; children: React.ReactNode }> = ({ beat, childre
 };
 const Fade: React.FC<{ len: number; children: React.ReactNode }> = ({ len, children }) => {
   const f = useCurrentFrame();
-  const o = Math.min(interpolate(f, [0, 8], [0, 1], clamp), interpolate(f, [sec(len) - 8, sec(len)], [1, 0], clamp));
+  const o = Math.min(interpolate(f, [0, 4], [0, 1], clamp), interpolate(f, [sec(len) - 4, sec(len)], [1, 0], clamp));
   return <AbsoluteFill style={{ opacity: o }}>{children}</AbsoluteFill>;
 };
 /** One shot inside a scene, from `a` to `b` seconds (scene clock), crossfading. */
-const Cut: React.FC<{ a: number; b: number; children: React.ReactNode; style?: React.CSSProperties }> = ({ a, b, children, style }) => {
+const Cut: React.FC<{ a: number; b: number; children: React.ReactNode; style?: React.CSSProperties }> = ({ a: a0, b: b0, children, style }) => {
   const f = useCurrentFrame();
+  const a = onBeat(a0);
+  const b = onBeat(b0);
   if (f < sec(a) - 1 || f > sec(b) + 1) return null;
-  const o = Math.min(interpolate(f, [sec(a), sec(a) + 7], [0, 1], clamp), interpolate(f, [sec(b) - 6, sec(b)], [1, 0], clamp));
-  const y = interpolate(f, [sec(a), sec(a) + 12], [24, 0], { ...clamp, easing: ease });
+  const o = Math.min(interpolate(f, [sec(a), sec(a) + 3], [0, 1], clamp), interpolate(f, [sec(b) - 3, sec(b)], [1, 0], clamp));
+  const z = interpolate(f, [sec(a), sec(a) + 9], [1.06, 1], { ...clamp, easing: ease });
   return (
-    <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", paddingBottom: 150, opacity: o, transform: `translateY(${y}px)`, ...style }}>
+    <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", paddingBottom: 150, opacity: o, transform: `scale(${z})`, ...style }}>
       <Sequence from={sec(a)} layout="none">
         {children}
       </Sequence>
@@ -125,8 +127,8 @@ const Brands: React.FC = () => (
 
 const Bar: React.FC = () => {
   const f = useCurrentFrame();
-  const n = interpolate(f, [sec(2.6), sec(6)], [0, FACTS.worstNgn], { ...clamp, easing: ease });
-  const owed = interpolate(f, [sec(6), sec(6.4)], [0, 1], clamp);
+  const n = interpolate(f, [sec(2), sec(6)], [0, FACTS.worstNgn], { ...clamp, easing: ease });
+  const owed = interpolate(f, [sec(6), sec(6.2)], [0, 1], clamp);
   const orders = Math.round(n / 5000);
   return (
     <Center>
@@ -247,7 +249,7 @@ const Cover: React.FC = () => (
 );
 
 const Check: React.FC = () => {
-  const ph = useIn(3.1, 0.7);
+  const ph = useIn(4);
   return (
     <AbsoluteFill>
       <Cut a={0} b={10} style={{ justifyContent: "center" }}>

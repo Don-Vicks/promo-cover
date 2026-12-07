@@ -4,6 +4,8 @@ import facts from "../public/shots/facts.json";
 import { C, FPS, mono, sans } from "./theme";
 
 export const sec = (s: number) => Math.round(s * FPS);
+/** The music runs at 120 bpm with the film's clock on its grid: snap a time to the nearest beat (0.5 s). */
+export const onBeat = (s: number) => Math.round(s * 2) / 2;
 export const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 export const ease = Easing.bezier(0.45, 0, 0.2, 1);
 
@@ -23,15 +25,15 @@ export const D = {
 };
 
 /** Spring 0→1 from `at` seconds (scene clock). */
-export const useIn = (at: number, dur = 0.6) => {
+export const useIn = (at: number, dur = 0.45) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
-  return spring({ frame: f - sec(at), fps, config: { damping: 200 }, durationInFrames: sec(dur) });
+  return spring({ frame: f - sec(onBeat(at)), fps, config: { damping: 18, stiffness: 190, mass: 0.7 }, durationInFrames: sec(Math.min(dur, 0.5)) });
 };
 /** 1 until `at` seconds, then fades to 0 over `dur`. */
 export const useOut = (at: number, dur = 0.3) => {
   const f = useCurrentFrame();
-  return interpolate(f, [sec(at), sec(at + dur)], [1, 0], clamp);
+  return interpolate(f, [sec(onBeat(at)), sec(onBeat(at) + dur)], [1, 0], clamp);
 };
 /** Rises in at `at`, fades out at `out` (seconds, scene clock). */
 export const Rise: React.FC<{ at: number; out?: number; dy?: number; style?: React.CSSProperties; children: React.ReactNode }> = ({ at, out = 1e6, dy = 28, style, children }) => {
