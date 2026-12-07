@@ -4,6 +4,12 @@
 
 Track wedge: new, non-speculative demand for prediction markets. Real businesses hedging a real, capped cost, from the wallet the owner already uses.
 
+[![CI](https://github.com/Don-Vicks/promo-cover/actions/workflows/ci.yml/badge.svg)](https://github.com/Don-Vicks/promo-cover/actions/workflows/ci.yml) · **Film (1:26):** [docs/media/keeper-demo-720p.mp4](docs/media/keeper-demo-720p.mp4) · **Check every claim:** `pnpm verify`
+
+| The exact price from Jupiter | What a customer sees | What the promo cost | Why a small shop can do this now |
+|---|---|---|---|
+| ![The exact cover price](docs/media/price.jpg) | ![The customer check](docs/media/check.jpg) | ![The result](docs/media/result.jpg) | ![Insurance against cover](docs/media/why-now.jpg) |
+
 On match night, a suya spot in Yaba puts up a board: "If Arsenal win, your food is free." Pubs in London do the same with "free pint if England win". It's how they fill the room. Big businesses cover promos like this: Jordan's Furniture insured its Red Sox refund promo, and Mattress Mack hedged his Astros refund promo with a $516,000 prediction-market trade. The spot in Yaba can't: prize insurance starts at hundreds of dollars a policy, so if Arsenal win, 100 orders at ₦5,000 is ₦500,000 owed in one night. Keeper gives that bar the same safety net: before kickoff, the owner buys cover on that same result, from their own wallet, on a prediction market on Solana. If Arsenal win, the cover pays for the free meals. If they lose, the room was full anyway. Either way, the cost was fixed before kickoff. The terms go on Solana as a receipt, and the poster's QR code lets any customer check the promo is really covered.
 
 **Customers never need a wallet, crypto or SOL.** Only the shop owner uses a wallet.
@@ -17,9 +23,9 @@ Built for the Solana **Perps & Prediction Markets** hackathon. Every line of cod
 | The judges ask | Keeper's answer |
 |---|---|
 | **Real user and problem?** | A neighbourhood bar or viewing centre that already runs informal "if Arsenal win" promos with no insurance, and can't afford to pay out if Arsenal do win. |
-| **Working end-to-end demo?** | Live on mainnet: set up a promo, see the worst case, buy cover from your own wallet, log orders, publish a receipt customers can check, print the poster, claim the payout and get the refund list. |
-| **Why Solana?** | The shop keeps its own money: the order, the position, the USDC payout and the public receipt are all on Solana, signed by the shop's wallet, and any phone can check the receipt. What isn't on Solana: the liquidity is Polymarket's, routed by Jupiter, and Polymarket decides the result. A Solana-native venue (World) can plug in behind the same interface. |
-| **Quality of execution?** | Hedge-only guard on the server, spending cap, kickoff cutoff, region block, a fallback when the market API is down, an honest "Should you cover?" verdict, "Open in Phantom / Solflare" for owners on phones, and 58 tests on the money maths. |
+| **Working end-to-end demo?** | The whole flow runs in the browser with no wallet, on live mainnet prices: set up a promo, see the worst case, get Jupiter's exact price, cover, receipt, poster, tickets, full time, payout and refund list. With a wallet, the app builds the real Jupiter order on mainnet. **No real USDC has been spent yet**: see [What's proven](#whats-proven-and-what-isnt-yet). |
+| **Why Solana?** | The shop keeps its own money: the order, the position, the USDC payout and the public receipt are all on Solana, signed by the shop's wallet, and any phone can check the receipt. What isn't on Solana: the liquidity is Polymarket's, routed by Jupiter, and Polymarket decides the result. World, the Solana-native market inside Phantom, is the venue we'd add next. |
+| **Quality of execution?** | A server guard that ties every order to the match's result market, the kickoff cutoff and a $100 cap; a receipt check that fails closed and is tested against 18 tampered receipts; an honest "Should you cover?" verdict; "Open in Phantom / Solflare" on phones; 99 tests, CI, and `pnpm verify` to check every claim. |
 
 ## Test it in five minutes
 
@@ -33,7 +39,7 @@ Demo mode uses live mainnet prices and simulates the wallet, the cover, the rece
 | Tap **Draw** (or any result), then **Next** | **The most you can lose**, the worst case without cover, a verdict on whether cover is worth it, and **Make it cheaper** |
 | Type a shop name, then **Start the demo** | The promo page, with five steps: Cover, Receipt, Poster, Orders, Result |
 | **Buy cover** → **Get the exact price** → **Approve** | The exact price in dollars and naira, then **Your promo is covered (demo)** |
-| **Next: give customers a receipt** → **Create the receipt** | A QR code. **See what customers see** opens the public check page: **This promo is covered** |
+| **Next: give customers a receipt** → **Create the receipt** | A QR code. **See what customers see** opens the customer's check page, marked **Demo receipt** (a real receipt is read from Solana) |
 | **Print the poster** | The A4 counter poster with the QR code |
 | In **Demo controls**: **Add 5 orders** | Five orders, each with a send arrow that shares the customer's ticket link on WhatsApp |
 | **Jump to kickoff**, then **Full time: …** for your result | The payout, **What the promo cost** (cover, payout, refunds, net cost) and the refund list with a CSV |
@@ -49,17 +55,23 @@ Open https://keepercover.vercel.app in a browser with Phantom or Solflare, or ta
 ```bash
 git clone https://github.com/Don-Vicks/promo-cover && cd promo-cover
 pnpm install
-pnpm test      # 58 tests: cover maths, hedge guard, results, tickets, vouchers, region, match ranking
+pnpm verify    # typecheck, 99 tests, 18 tampered receipts, then the live claim checks below
 pnpm dev       # http://localhost:3000, no keys needed
 ```
 
 ### 4. Claims you can check from a terminal
 
-| Claim | Command | Expected |
+`pnpm verify` runs every row below and prints ✔ or ✘ for each (`pnpm verify --offline` skips the live ones). No wallet, keys or money needed.
+
+| Claim | Check | Expected |
 |---|---|---|
-| The server builds no order without a wallet | `curl -s -X POST https://keepercover.vercel.app/api/cover/build -H 'content-type: application/json' -d '{}'` | `{"error":"Connect a wallet first."}` |
-| Inputs are validated before Jupiter is called | `curl -s https://keepercover.vercel.app/api/cover/position/bad` | `{"error":"Bad position."}` |
-| Cover never buys more than the promo can cost | `pnpm test` (see `withinCap` in `src/lib/cover.test.ts`) | `ℹ fail 0` |
+| A forged or tampered receipt never shows "covered" | `pnpm verify:receipts` (18 cases in `fixtures/receipts/`: wrong or missing owner, market or side, too small, inflated rate, shared cover, edited memo, demo link…) | `18/18 fixtures match.` |
+| The server builds no order without a wallet | `curl -s -X POST https://keepercover.vercel.app/api/cover/build -H 'content-type: application/json' -d '{}'` | `"Connect a wallet first."` |
+| One promo's cover is capped at $100 | the same, with `{"ownerPubkey":"11111111111111111111111111111111","eventId":"x","marketId":"x","depositUsd":101,"neededContracts":100}` | `"Cover is limited to $100 per purchase during the beta."` |
+| Only the match's own result market can be bought | `pnpm test` (`src/lib/guard.test.ts`: decoy market, another match's eventId, cutoff, client-sent contracts) | `ℹ fail 0` |
+| Cover never pays more than the promo can cost | `pnpm test` (`withinCap` in `src/lib/cover.test.ts`, `guardPreview` in `guard.test.ts`) | `ℹ fail 0` |
+| Inputs are validated before Jupiter is called | `curl -s https://keepercover.vercel.app/api/cover/position/bad` | `"Bad position."` |
+| The demo receipt can't pass as a real one | `curl -s "https://keepercover.vercel.app/p/demo?t=e30" \| grep -c "Demo receipt"` | `1` or more, and no "This promo is covered" |
 
 ## How cover works, in plain words
 
@@ -131,7 +143,7 @@ All of it, from the first commit on 4 Dec:
 - Printable A4 poster with the QR code.
 - Result screen: claim, refund list with CSV, net-cost summary.
 - Safety: spending cap, region block, snapshot fallback, low-SOL warning.
-- 58 tests.
+- 99 tests, 18 tampered-receipt fixtures, CI, and `pnpm verify`.
 
 ### Open-source and services used
 
@@ -154,17 +166,19 @@ All of it, from the first commit on 4 Dec:
 | On-chain receipt (SPL Memo) with QR code, and the public `/p/[signature]` page | ✅ built · covered view checked once a real receipt exists |
 | Printable A4 poster | ✅ |
 | Result screen: claim, refund list with CSV, net cost | ✅ built · claim checked once a real cover settles |
-| Safety: hedge-only guard, $100 cap per purchase, server-side cutoff, server in Frankfurt, no buying from US/KR/AU, low-SOL warning | ✅ |
+| Safety: hedge-only guard tied to the match's market, $100 cap, server-side cutoff, server in Frankfurt, no buying from US/KR/AU/UK, low-SOL warning | ✅ |
 | Snapshot fallback when live prices are unavailable | ✅ |
-| Tests: market matching on a real fixture, quote and fee maths, top-ups, guard, phase, receipt format, result states, refund CSV, fallback, region, cover verdict, wallet links | ✅ 58/58 |
+| Receipt check: fail-closed verdict, shop name and hash on the page, today's rate, shared covers; 18 tampered receipts | ✅ `pnpm verify:receipts` |
+| Tests: market matching on a real fixture, quote and fee maths, top-ups, server guard, phase, receipt format and verdicts, result states, refund CSV, fallback, region, cover verdict, tickets, wallet links | ✅ 99/99, in CI |
 
 Product requirements: [docs/PRD.md](docs/PRD.md). Research on real promos: [docs/RESEARCH-promos.md](docs/RESEARCH-promos.md).
 
 ## Safety rules
 
-- **Hedge only.** Cover is sized to the promo's cap. The server refuses any purchase that would leave the position paying more than the promo can cost (beyond what the $5 minimum forces), and never buys without a promo.
+- **Hedge only.** Cover is sized to the promo's cap. The server ([`src/lib/guard.ts`](src/lib/guard.ts)) refuses an order unless the market is one of that match's full-time result markets and is open; refuses below $5 or above $100; refuses when the promo's contracts at the live price exceed the cap; and after Jupiter's preview, refuses if the position would pay more than the promo can cost (beyond what the $5 minimum forces). What it can't check: the server keeps no promo record, so the contract count comes from the shop's browser and is bounded, not verified.
 - **Non-custodial.** The shop signs every transaction. Keeper never holds keys or funds.
-- **Cutoff on the server.** No cover within 30 minutes of kickoff, using the kickoff time from Jupiter, not the browser.
+- **Cutoff on the server.** No cover within 30 minutes of kickoff, using the kickoff of the market's own match from Jupiter, not the browser.
+- **Why the server runs in Frankfurt (`fra1`).** Vercel's default region is in the US, where Jupiter refuses every order whatever the shop's location. So the routes run in Frankfurt, and Keeper applies the region rule to the shop's own country instead (Vercel's `x-vercel-ip-country`): buying is blocked from the US, South Korea, Australia and the UK.
 - **Private by default.** Customer names and phone numbers stay in the shop's browser. They are never written on-chain or sent to a server.
 
 ## Run it
@@ -178,7 +192,7 @@ pnpm test       # node --test on src/lib
 | Variable | Use |
 |---|---|
 | `JUP_API_KEY` | Optional, from https://developers.jup.ag/portal. Raises Jupiter's rate limit; without it the app makes 0.5 requests a second and caches match lists for 2 minutes. |
-| `MAX_DEPOSIT_USD` | Most USDC one cover purchase may spend. Default 100. |
+| `MAX_DEPOSIT_USD` | Can only lower the $100 cap per purchase (`0` pauses buying). |
 | `RPC_URL` | Server RPC for reading receipts. Defaults to the public mainnet endpoint. |
 | `NEXT_PUBLIC_RPC_URL` | Browser RPC for wallet transactions. Defaults to the public mainnet endpoint. |
 
@@ -190,11 +204,17 @@ Refresh the bundled fallback snapshot with `node --experimental-strip-types scri
 |---|---|
 | `src/lib/jupiter.ts` | Jupiter client: matches, markets, orders, positions, claims |
 | `src/lib/cover.ts` | Quote, fee estimate, cheaper variants, break-even, top-ups, hedge guard |
-| `src/lib/promo.ts` | Promo record, phase, receipt memo format, coverage |
+| `src/lib/guard.ts` | Every server rule for building an order, as a pure function |
+| `src/lib/promo.ts` | Promo record, phase, receipt memo format (`pc2`), terms hash |
+| `src/lib/verdict.ts`, `src/lib/receipt.ts` | The receipt verdict (pure, fail-closed) and the reader that gathers its facts from Solana and Jupiter |
+| `src/lib/ticket.ts`, `src/lib/voucher.ts` | Customer tickets and vouchers |
+| `fixtures/receipts/` | Tampered receipts with their expected verdicts |
+| `scripts/verify.mjs`, `scripts/verify-receipts.ts` | `pnpm verify` and `pnpm verify:receipts` |
 | `src/lib/result.ts` | Result states, refund list and CSV, net-cost summary |
 | `src/app/api/cover/*` | Server routes: build, execute, status, position, market, claim |
 | `src/app/shop/[id]` | The shop's promo page, and `/poster` for the printable poster |
 | `src/app/p/[id]` | The public receipt page |
+| `src/app/t/[token]`, `src/app/shop/[id]/redeem` | A customer's ticket, and the shop's redeem screen |
 
 ## Limits, stated up front
 
@@ -205,7 +225,8 @@ Refresh the bundled fallback snapshot with `node --experimental-strip-types scri
 - **Orders live in one browser** for the hackathon. The cover and the receipt are on-chain; a server-side order log is future work.
 - **Permits.** A promotion that depends on chance may need a permit where the shop trades (in Lagos, the Lagos State Lotteries and Gaming Authority; since the Supreme Court's November 2024 judgment, lotteries and gaming are regulated by each state). Keeper doesn't handle that.
 - **Where cover can be bought.** Cover comes from Polymarket liquidity through Jupiter. Whether those terms allow buyers in Nigeria hasn't been confirmed yet.
-- **Jupiter's API is in beta** and doesn't take buy orders from the US, South Korea or Australia.
+- **Jupiter's API is in beta** and doesn't take buy orders from the US, South Korea or Australia; Keeper also blocks the UK.
+- **What the receipt check can't see.** It reads the signer's last 100 transactions for other receipts on the same cover, so a shop that pads its history could hide a shared cover; and the shop name on a receipt is whatever the shop typed (the page shows it so a customer can match it to the poster).
 - Not financial advice.
 
 ## License
