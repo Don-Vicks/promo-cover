@@ -144,7 +144,7 @@ export async function memoText(p: PromoRecord): Promise<string> {
 
 const B58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
-/** Parse a Promo Cover memo; null for anything else. */
+/** Parse a Keeper memo; null for anything else. */
 export function parseMemo(text: string): MemoTerms | null {
   const parts = text.trim().split("|");
   if (parts[0] !== "pc1") return null;

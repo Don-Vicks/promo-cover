@@ -266,8 +266,8 @@ export default function ResultPanel({
             ))}
           </ul>
           <p className="mt-3 text-xs text-muted">{vd > 0
-              ? `Give each winner their voucher for their next visit. They expire ${vd} days after the match. Promo Cover doesn’t pay them.`
-              : "Pay refunds the way you usually pay customers. Promo Cover doesn’t pay them."}</p>
+              ? `Give each winner their voucher for their next visit. They expire ${vd} days after the match. Keeper doesn’t pay them.`
+              : "Pay refunds the way you usually pay customers. Keeper doesn’t pay them."}</p>
         </Card>
       )}
     </div>

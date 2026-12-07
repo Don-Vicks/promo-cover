@@ -1,6 +1,6 @@
 import PromoDashboard from "@/components/PromoDashboard";
 
-export const metadata = { title: "Your promo · Promo Cover" };
+export const metadata = { title: "Your promo · Keeper" };
 
 export default async function ShopPromo({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

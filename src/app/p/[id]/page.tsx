@@ -10,7 +10,7 @@ import { Badge, Card, Crest, ExternalLink, Kicker, Logo, Meter, Rows } from "@/c
 // Public promo receipt: no wallet, phone-first. The id is the memo signature.
 export const preferredRegion = "fra1";
 export const revalidate = 60;
-export const metadata = { title: "Promo receipt · Promo Cover" };
+export const metadata = { title: "Promo receipt · Keeper" };
 
 function Shell({ children, band }: { children: React.ReactNode; band: React.ReactNode }) {
   return (
@@ -165,7 +165,7 @@ export default async function ReceiptPage({
       </Card>
 
       <p className="px-1 text-xs leading-relaxed text-muted">
-        {RULES_TEXT} Promo Cover doesn&rsquo;t pay refunds. The shop does, the way it usually pays. Not financial advice.
+        {RULES_TEXT} Keeper doesn&rsquo;t pay refunds. The shop does, the way it usually pays. Not financial advice.
       </p>
     </Shell>
   );
@@ -242,7 +242,7 @@ async function DemoReceiptPage({ d }: { d: DemoReceipt }) {
       </Card>
 
       <p className="px-1 text-xs leading-relaxed text-muted">
-        {RULES_TEXT} Promo Cover doesn&rsquo;t pay refunds. The shop does, the way it usually pays. Not financial advice.
+        {RULES_TEXT} Keeper doesn&rsquo;t pay refunds. The shop does, the way it usually pays. Not financial advice.
       </p>
     </Shell>
   );

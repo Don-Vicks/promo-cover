@@ -12,7 +12,7 @@ import { Badge, ButtonLink, Card, Kicker, Logo } from "@/components/ui";
 // A customer's ticket: phone-first, no wallet, no sign-in.
 export const preferredRegion = "fra1";
 export const revalidate = 30;
-export const metadata = { title: "Your ticket · Promo Cover" };
+export const metadata = { title: "Your ticket · Keeper" };
 
 export default async function TicketPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;

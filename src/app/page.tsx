@@ -77,7 +77,7 @@ export default async function Landing() {
             </h1>
             <p className="mx-auto mt-5 max-w-lg text-[15px] leading-relaxed text-on-hero-muted sm:text-base">
               &ldquo;Free if {favTeam} win&rdquo; fills the room on match night. But nobody insures it, so if they win, you owe every
-              customer. Promo Cover fixes your cost before kickoff.
+              customer. Keeper fixes your cost before kickoff.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <ButtonLink href="/new" variant="sand" size="lg">
@@ -164,7 +164,7 @@ export default async function Landing() {
                 </p>
               </div>
               <div className="hero-band p-5 sm:p-6">
-                <Kicker className="text-on-hero-muted">With Promo Cover</Kicker>
+                <Kicker className="text-on-hero-muted">With Keeper</Kicker>
                 <p className="mt-1 text-[38px] font-bold leading-tight tracking-[-0.03em] tabular-nums">{favCost ? naira(favCost) : "—"}</p>
                 <p className="mt-1 text-sm text-on-hero-muted">Your most, whatever the score. Paid once, before kickoff.</p>
                 <Meter onHero value={1} className="mt-4" />
@@ -395,7 +395,7 @@ export default async function Landing() {
             {[
               {
                 q: "Why is this cover, not a gamble?",
-                a: "Your promo already carries the risk. Promo Cover only buys what your promo can cost you, never more, and only for a promo you've set up. It works like insurance: you pay a fixed amount so a bad result can't hurt you.",
+                a: "Your promo already carries the risk. Keeper only buys what your promo can cost you, never more, and only for a promo you've set up. It works like insurance: you pay a fixed amount so a bad result can't hurt you.",
               },
               {
                 q: "Do my customers need crypto?",
@@ -415,7 +415,7 @@ export default async function Landing() {
               },
               {
                 q: "Who pays the refunds?",
-                a: "You do, the way you usually pay customers. If the result goes against you, the cover pays out to your wallet to fund them. Promo Cover never holds your money.",
+                a: "You do, the way you usually pay customers. If the result goes against you, the cover pays out to your wallet to fund them. Keeper never holds your money.",
               },
             ].map((f) => (
               <details key={f.q} className="group px-5 py-4 sm:px-6">
@@ -447,7 +447,7 @@ export default async function Landing() {
       </div>
 
       <footer className="border-t border-line px-5 py-8 text-center text-xs leading-relaxed text-muted">
-        Promo Cover is non-custodial: your wallet signs everything. Match details from ESPN; prices from Jupiter. Not financial
+        Keeper is non-custodial: your wallet signs everything. Match details from ESPN; prices from Jupiter. Not financial
         advice. Promotions involving chance may need a permit where you trade.
       </footer>
     </main>

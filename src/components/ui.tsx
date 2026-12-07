@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Promo Cover design system: the only place raw styling decisions live.
+ * Keeper design system: the only place raw styling decisions live.
  * Screens compose these; they shouldn't invent new card, button or field styles.
  */
 import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from "react";
@@ -20,7 +20,7 @@ export function Logo({ className, href = "/" }: { className?: string; href?: str
       <span aria-hidden className="grid size-5 place-items-center rounded-md bg-sand">
         <span className="size-2 rounded-full bg-brand" />
       </span>
-      Promo Cover
+      Keeper
     </Link>
   );
 }

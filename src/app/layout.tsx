@@ -7,7 +7,7 @@ const sans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans", display: 
 const mono = DM_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-dm-mono", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Promo Cover",
+  title: "Keeper",
   description: "Run a match-day promo and know the most it can cost you before kickoff.",
 };
 

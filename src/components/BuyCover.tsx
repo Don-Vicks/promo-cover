@@ -215,7 +215,7 @@ export default function BuyCover({
       {!connected && (
         <div className="space-y-4">
           <p className="text-[15px] leading-relaxed">
-            Cover is bought from <strong>your own wallet</strong> with USDC. You approve it there; Promo Cover never holds your
+            Cover is bought from <strong>your own wallet</strong> with USDC. You approve it there; Keeper never holds your
             money.
           </p>
           <Summary target={target} deposit={deposit} />

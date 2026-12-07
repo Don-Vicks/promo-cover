@@ -60,7 +60,7 @@ export async function POST(req: Request) {
     // Hedge-only: never buy more than the promo can cost.
     if (positionPayoutUsd > 0 && !withinCap({ payoutUsd: positionPayoutUsd, neededContracts, priceUsd })) {
       return NextResponse.json(
-        { error: "This would cover more than the promo can cost. Promo Cover only buys cover, never extra." },
+        { error: "This would cover more than the promo can cost. Keeper only buys cover, never extra." },
         { status: 422 },
       );
     }

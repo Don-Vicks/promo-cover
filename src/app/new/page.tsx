@@ -8,7 +8,7 @@ import { HeroBand, Logo, Notice } from "@/components/ui";
 export const dynamic = "force-dynamic";
 // Jupiter refuses US IPs, and Vercel's default region is in the US.
 export const preferredRegion = "fra1";
-export const metadata = { title: "Price my promo · Promo Cover" };
+export const metadata = { title: "Price my promo · Keeper" };
 
 export default async function NewPromo({ searchParams }: { searchParams: Promise<{ event?: string; o?: string; demo?: string }> }) {
   const [{ matches, snapshotAt, rate }, sp] = await Promise.all([loadMatches(), searchParams]);
