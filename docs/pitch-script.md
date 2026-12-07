@@ -53,10 +53,10 @@
 - 1:00 Amaka's ticket is a ₦5,000 voucher, good once.
 - 1:03 The market paid for every voucher.
 
-**[1:06–1:12] WHY SOLANA**
-*Three lines, on screen: tiny fees, Jupiter's markets, the shop keeps its own money.*
-- 1:06 Why Solana? Tiny fees, Jupiter's markets, *(on screen)*
-- 1:08 and the shop keeps its own money. *(on screen)*
+**[1:06–1:12] WHY NOW, ON SOLANA**
+*Two cards. "Prize insurance: $500, an insurer's minimum premium; through a broker; only a handful of insurers" (source: [Business Insurance](https://www.businessinsurance.com/contests-popularity-increases-demand-for-prize-indemnity-cover/), AIG Programs' minimum). Then beside it, "Cover on Solana: $5, Jupiter's minimum, in $1 shares; any match on the market; from her own wallet, in minutes".*
+- 1:06 Prize insurance for a promo costs hundreds of dollars.
+- 1:09 Cover on Solana starts at five dollars.
 
 **[1:12–1:26] CLOSE**
 *"Big businesses already do this" over Jordan's, Mattress Mack and US bars, each with a green shield (sources: the README's "The behaviour is real"), and "Why only the big players?". Then Mama Tee's (Lagos) and the bar (Madrid) side by side, each "Covered by Keeper", over "Big promos, a known worst case." Then the end card: the Keeper mark, "Prediction-market cover for match-day promos", "Try it: keepercover.vercel.app", and in small type "Built on Solana with Jupiter's prediction markets. App shown in demo mode, on live mainnet prices."*
