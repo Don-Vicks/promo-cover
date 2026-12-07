@@ -1,91 +1,87 @@
-# Keeper · demo video script (2:50)
+# Keeper · demo video script (1:55)
 
-The hackathon allows up to 3:00; this runs about 2:50, leaving 10 seconds spare. Read at about 2.5 words a second and start each line at its time. Use the same words for the on-screen captions, because many judges watch muted. Every picture is the real site, https://promo-cover.vercel.app, in light mode.
+The hackathon allows up to 3:00; this runs 1:55. One idea per beat: designed scenes say what Keeper is and why it matters, then the real app (demo mode) shows it one element at a time. Read at about 2.5 words a second and start each line at its time. The captions are the same words, because many judges watch muted. The film is code: `video/` (Remotion), timing in `video/src/script.ts`.
 
 **The one sentence to land:** big brands insure their match-day promos; now a neighbourhood bar can too.
 
-**Words:** say promo, cover, worst case, before kickoff, safety net. Never say bet, trade or odds.
+**Words:** say promo, cover, before kickoff. Never say bet, gamble, trade or odds.
 
-**The order of the video is the order of the site:** landing → price it → cover it → show customers → take orders → settle up. The promo page's five-step strip (Cover · Receipt · Poster · Orders · Result) is on screen in every app scene, so the viewer always sees where they are.
+**The match:** Man City v Chelsea, Saturday 12 December, 18:30 WAT, with the promo on **Chelsea win** (18% on Jupiter's market). Chelsea is the underdog, so the cover is clearly cheaper than the worst case: **₦95,386 ($69.88)** against **₦500,000** (100 orders × ₦5,000), about 19%. If Chelsea win the cover pays about ₦500,955. All numbers come from the demo capture (`video/public/shots/facts.json`); re-capture and they update everywhere.
+
+**Demo mode:** no real USDC has been spent. Every app shot is demo mode, and "Demo · no money moves" stays on screen throughout the app scenes.
 
 ## Script
 
-**[0:00–0:10] HOOK**
-*Picture: split screen. Left, a London pub board "Free pint if England win" (stock or photo). Right, a real Lagos board "If Arsenal win, your food is free" (photo or clip). If none, the landing hero.*
-- 0:00 A pub in London: free pint if England win.
-- 0:04 A spot in Lagos: free food if Arsenal win.
-- 0:07 Same promo. It fills the room.
+**[0:00–0:08] HOOK**
+*Two chalkboards. London: "Free pint if England win". Lagos: "If Chelsea win, your food is free".*
+- 0:00 London: free pint if England win.
+- 0:03 Lagos: free food if Chelsea win.
+- 0:06 Same promo. It fills the room.
 
-**[0:10–0:26] PROBLEM**
-*Picture: the worked example card. Hold on "Without cover ₦500,000".*
-- 0:10 The big chains insure it. Heineken did, for England games.
-- 0:14 The bar in Lagos can't.
-- 0:16 If Arsenal win and a hundred people ate,
-- 0:19 that's half a million naira, owed in one night.
-- 0:23 Nobody insures the bar down the street.
+**[0:08–0:15] THE BIG CHAINS ARE INSURED**
+*Three tiles with a green shield: Heineken, Stonegate, Jordan's (sources: docs/RESEARCH-promos.md).*
+- 0:08 The big chains insure it.
+- 0:11 If the team wins, someone else pays.
 
-**[0:26–0:48] THE IDEA**
-*Picture: the "What cover means" section, two cards side by side. Highlight each row as it's read.*
-- 0:26 Keeper gives it a safety net.
-- 0:28 Before kickoff, the owner pays a fixed amount
-- 0:31 for one promise: if Arsenal win, you get half a million.
-- 0:36 If they win, that pays for the free meals.
-- 0:39 If they lose, the market keeps the payment, and nobody's owed.
-- 0:43 Either way, you're out the cover price. Never half a million.
+**[0:15–0:25] THE SMALL BAR ISN'T**
+*Mama Tee's, Yaba, with a red shield. A counter runs to ₦500,000: 100 orders × ₦5,000.*
+- 0:15 The bar in Lagos can't.
+- 0:18 A hundred orders at ₦5,000 each.
+- 0:21 If Chelsea win, it owes ₦500,000. Tonight.
 
-**[0:48–1:08] PRICE IT**
-*Picture: tap "Try the demo". Pick the match and "Man City win". On step 2: tap the "Free meal" preset, tap "₦3,000" under "Orders from ₦… qualify", tap "Voucher for the next visit". Hold on "The most you can lose".*
-- 0:48 Pick the match and the promo.
-- 0:51 Free meal, or a free drink, or money off.
-- 0:55 Only orders from three thousand naira count,
-- 0:58 and winners get a voucher for their next visit,
-- 1:01 so they come back.
-- 1:03 Up top: the most you can lose, whatever the score.
+**[0:25–0:42] THE IDEA**
+*Diagram: Mama Tee's → pays ₦95,386 before kickoff → Jupiter market (Chelsea win). Then two branches: "Chelsea win → market pays ₦500,955 → free meals paid" and "They don't → cover expires → bar owes ₦0". Ends on one big line.*
+- 0:25 Keeper: cover for the promo, before kickoff.
+- 0:28 The bar pays a fixed price on Jupiter's market.
+- 0:32 If Chelsea win, the market pays for the free meals.
+- 0:35 If they don't, the cover expires. Nobody's owed.
+- 0:38 Your cost: ₦95,386. Never ₦500,000. *(on screen, big)*
 
-**[1:08–1:24] COVER IT**
-*Picture: tap Start. Step strip on 1, Cover. "Buy cover" → exact price → approve → "You're covered".*
-- 1:08 Then buy the cover, from the shop's own wallet.
-- 1:12 The exact price comes from Jupiter before anything is signed.
-- 1:17 Keeper never holds the money.
+**[0:42–0:55] PRICE IT**
+*Tight crops of the builder: the match row with "Chelsea win · cover ₦95k", the voucher choice, the ₦3,000 minimum, then "The most you can lose ₦95,386".*
+- 0:42 Pick the match: Chelsea win.
+- 0:44 Winners get a voucher for their next visit.
+- 0:47 Only orders from ₦3,000 count.
+- 0:50 The most you can lose: ₦95,386, whatever the score.
 
-**[1:24–1:42] SHOW CUSTOMERS**
-*Picture: step 2, Receipt, the QR appears. Step 3, the poster with "One per customer" and "Orders from ₦3,000". A phone scans it: "This promo is covered".*
-- 1:24 The terms are saved on Solana.
-- 1:27 The poster goes on the counter.
-- 1:30 One scan, and any customer sees the promo is covered.
-- 1:35 No app, no wallet, no crypto.
+**[0:55–1:03] COVER IT**
+*The exact-price dialog ($69.88, "If Chelsea win $367.00", "If not ₦0 owed"), then "You're covered".*
+- 0:55 Jupiter quotes the exact price.
+- 0:58 Paid from the shop's own wallet. Covered.
 
-**[1:42–2:02] TAKE ORDERS**
-*Picture: step 4, Orders. Add "Amaka · ₦5,000", then "Tunde · ₦1,500" (marked "doesn't qualify"). Tap the send icon on Amaka's order: WhatsApp opens with her ticket. Cut to her phone: "You're in · Ticket #1 of 100".*
-- 1:42 Every order goes in the log.
-- 1:45 Small orders don't qualify.
-- 1:48 Each customer gets a ticket on WhatsApp:
-- 1:52 ticket number one of a hundred.
-- 1:55 Names stay on the shop's phone, never on-chain.
+**[1:03–1:13] CUSTOMERS CAN CHECK**
+*The poster, then a phone slides in: "This promo is covered". Chips: No app · No wallet · No crypto.*
+- 1:03 The poster goes on the counter.
+- 1:06 One scan, and customers see it's covered.
+- 1:09 No app, no wallet, no crypto.
 
-**[2:02–2:24] SETTLE UP**
-*Picture: demo "Full time: Man City win". Amaka's ticket turns purple: "You won a voucher · ₦5,000 · valid until 7 Jan". The shop scans her QR: "Mark voucher as used" → scan again: "Already redeemed". Then the result screen: cover paid out, vouchers due, net cost with and without cover.*
-- 2:02 Full time. Man City win.
-- 2:05 Amaka's ticket turns into a five thousand naira voucher.
-- 2:10 Next visit, the shop scans it. It works once.
-- 2:15 The cover paid out, so the vouchers are paid for.
-- 2:19 If they'd lost, the room was still full.
+**[1:13–1:28] TICKETS**
+*The order log: Tunde ₦1,500 "doesn't qualify", Amaka ₦5,000. Her WhatsApp ticket. Her phone: "You're in · Ticket #1 of 100". Beside it: names on the shop's phone, terms on Solana.*
+- 1:13 Every order goes in. Small ones don't qualify.
+- 1:16 Each customer gets a ticket on WhatsApp.
+- 1:20 Ticket one of a hundred.
+- 1:23 Names stay on the shop's phone, never on-chain.
 
-**[2:24–2:40] WHY SOLANA**
-*Picture: four short captions, one per line, over the forest background.*
-- 2:24 Why Solana?
-- 2:26 Covers cost tens of dollars, so fees must be fractions of a cent.
-- 2:31 Jupiter brings football markets here.
-- 2:34 The shop keeps its own money.
-- 2:36 And the promise is public: any phone can check it.
+**[1:28–1:40] FULL TIME**
+*"Chelsea win", big. Amaka's phone turns purple: "You won a voucher". The shop's redeem screen: "Mark voucher as used", then "Already redeemed". Then: cover paid out ₦500,955 → vouchers due ₦500,000 ✓.*
+- 1:28 Full time. Chelsea win.
+- 1:30 Amaka's ticket is now a ₦5,000 voucher.
+- 1:33 Next visit, the shop scans it. It works once.
+- 1:37 The cover paid out, so the vouchers are paid for.
 
-**[2:40–2:50] CLOSE**
-*Picture: one line per beat, large, then the logo and promo-cover.vercel.app.*
-- 2:40 Big brands insure their promos.
-- 2:43 Now the bar down the street can too.
-- 2:46 Keeper. Live on Solana mainnet.
+**[1:40–1:48] WHY SOLANA**
+*Three lines, on screen.*
+- 1:40 Why Solana? Fees fit a ₦10,000 cover.
+- 1:42 Jupiter brings the markets.
+- 1:45 The shop keeps its own money.
 
-About 330 words, so roughly 2:15 of speech plus pauses. Captions use the same words.
+**[1:48–1:55] CLOSE**
+*Two lines, then the Keeper mark, promo-cover.vercel.app and "Demo · no money moves".*
+- 1:48 Big brands insure their promos.
+- 1:50 Now the bar down the street can too.
+- 1:52 Keeper. Running on live Solana mainnet prices.
+
+About 190 words. Captions use the same words.
 
 ## What needs a real purchase
 
@@ -98,7 +94,7 @@ About 330 words, so roughly 2:15 of speech plus pauses. Captions use the same wo
 | Cover it | The strip, the panel and wallet connect | The exact price (an empty wallet fails the market's simulation), the signing, "You're covered" |
 | Show customers | The poster layout (no QR code yet) | The receipt, the QR code, and the check page saying "This promo is covered" |
 | Take orders | ✅ The order log and the strip on step 4 | No |
-| Settle up | ❌ | A settled position: the claim if Arsenal win; otherwise "nobody owed" and the net cost |
+| Settle up | ❌ | A settled position: the claim if the team wins; otherwise "nobody owed" and the net cost |
 | Live score | ✅ During any match, on the promo page | The check page also needs a receipt |
 | Why Solana, close | ✅ | No |
 
