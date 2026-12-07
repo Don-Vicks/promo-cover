@@ -11,28 +11,27 @@ The hackathon allows up to 3:00; this runs about 2:50, leaving 10 seconds spare.
 ## Script
 
 **[0:00–0:10] HOOK**
-*Picture: a real "If Arsenal win, food is free" board at a Lagos spot (photo or clip). If none, the landing hero.*
-- 0:00 Every match night, a spot in Lagos puts up a board:
-- 0:04 "If Arsenal win, your food is free."
-- 0:07 Every spot on the street does it.
+*Picture: split screen. Left, a London pub board "Free pint if England win" (stock or photo). Right, a real Lagos board "If Arsenal win, your food is free" (photo or clip). If none, the landing hero.*
+- 0:00 A pub in London: free pint if England win.
+- 0:04 A spot in Lagos: free food if Arsenal win.
+- 0:07 Same promo. It fills the room.
 
 **[0:10–0:26] PROBLEM**
 *Picture: the worked example card. Hold on "Without cover ₦500,000".*
-- 0:10 None of them are insured.
-- 0:12 If Arsenal win and a hundred people ate,
-- 0:15 that's half a million naira, owed in one night.
-- 0:19 Heineken and Jordan's insure promos like this.
-- 0:22 The bar down the street can't buy that cover.
+- 0:10 The big chains insure it. Heineken did, for England games.
+- 0:14 The bar in Lagos can't.
+- 0:16 If Arsenal win and a hundred people ate,
+- 0:19 that's half a million naira, owed in one night.
+- 0:23 Nobody insures the bar down the street.
 
 **[0:26–0:48] THE IDEA**
 *Picture: the "What cover means" section, two cards side by side. Highlight each row as it's read.*
 - 0:26 Promo Cover gives it a safety net.
-- 0:28 Before kickoff, the owner buys cover on that same result,
-- 0:32 on a prediction market on Solana, from their own wallet.
-- 0:36 If Arsenal win, the cover pays for the free meals.
-- 0:40 If they lose, the room was full anyway.
-- 0:43 Either way, the cost was fixed before kickoff,
-- 0:46 and cover can never be bigger than the promo.
+- 0:28 Before kickoff, the owner pays a fixed amount
+- 0:31 for one promise: if Arsenal win, you get half a million.
+- 0:36 If they win, that pays for the free meals.
+- 0:39 If they lose, the market keeps the payment, and nobody's owed.
+- 0:43 Either way, you're out the cover price. Never half a million.
 
 **[0:48–1:08] PRICE IT**
 *Picture: tap "Try the demo". Pick the match and "Man City win". On step 2: tap the "Free meal" preset, tap "₦3,000" under "Orders from ₦… qualify", tap "Voucher for the next visit". Hold on "The most you can lose".*
