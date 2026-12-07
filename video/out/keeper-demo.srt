@@ -3,145 +3,145 @@
 ...
 
 2
-00:00:00,300 --> 00:00:03,400
+00:00:00,500 --> 00:00:03,500
 Lagos: free food if Chelsea win.
 
 3
-00:00:03,400 --> 00:00:06,000
+00:00:03,500 --> 00:00:06,000
 London: free pint if England win.
 
 4
-00:00:06,000 --> 00:00:07,800
+00:00:06,000 --> 00:00:08,000
 Same promo. It fills the room.
 
 5
-00:00:08,200 --> 00:00:11,400
+00:00:08,000 --> 00:00:11,000
 Big businesses cover it: insurance, or a prediction market.
 
 6
-00:00:11,400 --> 00:00:14,800
+00:00:11,000 --> 00:00:14,000
 If the team wins, someone else pays.
 
 7
-00:00:15,200 --> 00:00:17,800
+00:00:14,000 --> 00:00:17,000
 The bar in Lagos can't.
 
 8
-00:00:17,800 --> 00:00:21,200
+00:00:17,000 --> 00:00:20,000
 A hundred orders at ₦5,000 each.
 
 9
-00:00:21,200 --> 00:00:24,800
+00:00:20,000 --> 00:00:24,000
 If Chelsea win, it owes ₦500,000. Tonight.
 
 10
-00:00:25,200 --> 00:00:28,400
+00:00:24,000 --> 00:00:27,500
 Keeper: prediction-market cover for the promo.
 
 11
-00:00:28,400 --> 00:00:31,800
+00:00:27,500 --> 00:00:31,000
 The bar pays a fixed price on Jupiter's market.
 
 12
-00:00:31,800 --> 00:00:35,200
+00:00:31,000 --> 00:00:35,000
 If Chelsea win, the market pays for the free meals.
 
 13
-00:00:35,200 --> 00:00:38,400
+00:00:35,000 --> 00:00:38,000
 If they don't, the cover expires. Nobody's owed.
 
 14
-00:00:38,400 --> 00:00:41,800
+00:00:38,000 --> 00:00:42,000
 Your cost: ₦95,386. Never ₦500,000.
 
 15
-00:00:42,200 --> 00:00:44,600
+00:00:42,000 --> 00:00:44,500
 Pick the match: Chelsea win.
 
 16
-00:00:44,600 --> 00:00:47,400
+00:00:44,500 --> 00:00:47,000
 Winners get a voucher for their next visit.
 
 17
-00:00:47,400 --> 00:00:50,000
+00:00:47,000 --> 00:00:49,500
 Only orders from ₦3,000 count.
 
 18
-00:00:50,000 --> 00:00:54,800
+00:00:49,500 --> 00:00:54,000
 The most you can lose: ₦95,386, whatever the score.
 
 19
-00:00:55,200 --> 00:00:58,600
+00:00:54,000 --> 00:00:57,500
 Jupiter quotes the exact price.
 
 20
-00:00:58,600 --> 00:01:02,800
+00:00:57,500 --> 00:01:02,000
 Paid from the shop's own wallet. Covered.
 
 21
-00:01:03,200 --> 00:01:06,400
+00:01:02,000 --> 00:01:06,000
 The poster goes on the counter.
 
 22
-00:01:06,400 --> 00:01:09,600
+00:01:06,000 --> 00:01:08,500
 One scan, and customers see it's covered.
 
 23
-00:01:09,600 --> 00:01:12,800
+00:01:08,500 --> 00:01:12,000
 No app, no wallet, no crypto.
 
 24
-00:01:13,200 --> 00:01:16,600
+00:01:12,000 --> 00:01:16,000
 Every order goes in. Small ones don't qualify.
 
 25
-00:01:16,600 --> 00:01:20,000
+00:01:16,000 --> 00:01:19,500
 Each customer gets a ticket on WhatsApp.
 
 26
-00:01:20,000 --> 00:01:23,600
+00:01:19,500 --> 00:01:23,500
 Ticket one of a hundred.
 
 27
-00:01:23,600 --> 00:01:27,800
+00:01:23,500 --> 00:01:28,000
 Names stay on the shop's phone, never on-chain.
 
 28
-00:01:28,200 --> 00:01:30,600
+00:01:28,000 --> 00:01:30,500
 Full time. Chelsea win.
 
 29
-00:01:30,600 --> 00:01:33,600
+00:01:30,500 --> 00:01:33,500
 Amaka's ticket is now a ₦5,000 voucher.
 
 30
-00:01:33,600 --> 00:01:37,000
+00:01:33,500 --> 00:01:37,000
 Next visit, the shop scans it. It works once.
 
 31
-00:01:37,000 --> 00:01:39,800
+00:01:37,000 --> 00:01:40,000
 The cover paid out, so the vouchers are paid for.
 
 32
-00:01:40,200 --> 00:01:42,600
+00:01:40,000 --> 00:01:42,500
 Why Solana? Fees fit a ₦10,000 cover.
 
 33
-00:01:42,600 --> 00:01:45,000
+00:01:42,500 --> 00:01:45,000
 Jupiter brings the markets.
 
 34
-00:01:45,000 --> 00:01:47,800
+00:01:45,000 --> 00:01:48,000
 The shop keeps its own money.
 
 35
-00:01:48,200 --> 00:01:50,600
+00:01:48,000 --> 00:01:51,000
 Big businesses cover their promos.
 
 36
-00:01:50,600 --> 00:01:52,800
+00:01:51,000 --> 00:01:53,500
 Now the bar down the street can too.
 
 37
-00:01:52,800 --> 00:01:54,800
+00:01:53,500 --> 00:01:56,000
 Keeper. Running on live Solana mainnet prices.

@@ -1,69 +1,69 @@
-KEEPER · demo voice-over (1:55)
+KEEPER · demo voice-over (1:56)
 
 Read to picture. Each line starts at the time shown; the captions on screen are these words, so keep the
 wording. About 244 words. Pace: calm and sure, about 2.5 words a second, a little slower on the numbers
 (₦500,000, the cover price). Leave the pauses between lines.
 Words to say: promo, cover, before kickoff. Never say bet, gamble, trade or odds.
-Record one take of the whole film as public/vo.wav (44.1 or 48 kHz, mono or stereo, 115 s from 0:00): the next
+Record one take of the whole film as public/vo.wav (44.1 or 48 kHz, mono or stereo, 116 s from 0:00): the next
 render mixes it in and lowers the music. Say "Running on live Solana mainnet prices" at the end: it is a demo.
 
 [0:00.0–0:01.0] X · 1 words in 1.0 s
   0:00.0  ...
 
-[0:00.3–0:07.8] HOOK · 18 words in 7.5 s
-  0:00.3  Lagos: free food if Chelsea win.
-  0:03.4  London: free pint if England win.
+[0:00.5–0:08.0] HOOK · 18 words in 7.5 s
+  0:00.5  Lagos: free food if Chelsea win.
+  0:03.5  London: free pint if England win.
   0:06.0  Same promo. It fills the room.
 
-[0:08.2–0:14.8] BRANDS · 16 words in 6.6 s
-  0:08.2  Big businesses cover it: insurance, or a prediction market.
-  0:11.4  If the team wins, someone else pays.
+[0:08.0–0:14.0] BRANDS · 16 words in 6.0 s
+  0:08.0  Big businesses cover it: insurance, or a prediction market.
+  0:11.0  If the team wins, someone else pays.
 
-[0:15.2–0:24.8] BAR · 18 words in 9.6 s
-  0:15.2  The bar in Lagos can't.
-  0:17.8  A hundred orders at ₦5,000 each.
-  0:21.2  If Chelsea win, it owes ₦500,000. Tonight.
+[0:14.0–0:24.0] BAR · 18 words in 10.0 s
+  0:14.0  The bar in Lagos can't.
+  0:17.0  A hundred orders at ₦5,000 each.
+  0:20.0  If Chelsea win, it owes ₦500,000. Tonight.
 
-[0:25.2–0:41.8] IDEA · 38 words in 16.6 s
-  0:25.2  Keeper: prediction-market cover for the promo.
-  0:28.4  The bar pays a fixed price on Jupiter's market.
-  0:31.8  If Chelsea win, the market pays for the free meals.
-  0:35.2  If they don't, the cover expires. Nobody's owed.
-  0:38.4  Your cost: ₦95,386. Never ₦500,000.
+[0:24.0–0:42.0] IDEA · 38 words in 18.0 s
+  0:24.0  Keeper: prediction-market cover for the promo.
+  0:27.5  The bar pays a fixed price on Jupiter's market.
+  0:31.0  If Chelsea win, the market pays for the free meals.
+  0:35.0  If they don't, the cover expires. Nobody's owed.
+  0:38.0  Your cost: ₦95,386. Never ₦500,000.
 
-[0:42.2–0:54.8] PRICE · 27 words in 12.6 s
-  0:42.2  Pick the match: Chelsea win.
-  0:44.6  Winners get a voucher for their next visit.
-  0:47.4  Only orders from ₦3,000 count.
-  0:50.0  The most you can lose: ₦95,386, whatever the score.
+[0:42.0–0:54.0] PRICE · 27 words in 12.0 s
+  0:42.0  Pick the match: Chelsea win.
+  0:44.5  Winners get a voucher for their next visit.
+  0:47.0  Only orders from ₦3,000 count.
+  0:49.5  The most you can lose: ₦95,386, whatever the score.
 
-[0:55.2–1:02.8] COVER · 12 words in 7.6 s
-  0:55.2  Jupiter quotes the exact price.
-  0:58.6  Paid from the shop's own wallet. Covered.
+[0:54.0–1:02.0] COVER · 12 words in 8.0 s
+  0:54.0  Jupiter quotes the exact price.
+  0:57.5  Paid from the shop's own wallet. Covered.
 
-[1:03.2–1:12.8] CHECK · 19 words in 9.6 s
-  1:03.2  The poster goes on the counter.
-  1:06.4  One scan, and customers see it's covered.
-  1:09.6  No app, no wallet, no crypto.
+[1:02.0–1:12.0] CHECK · 19 words in 10.0 s
+  1:02.0  The poster goes on the counter.
+  1:06.0  One scan, and customers see it's covered.
+  1:08.5  No app, no wallet, no crypto.
 
-[1:13.2–1:27.8] TICKETS · 28 words in 14.6 s
-  1:13.2  Every order goes in. Small ones don't qualify.
-  1:16.6  Each customer gets a ticket on WhatsApp.
-  1:20.0  Ticket one of a hundred.
-  1:23.6  Names stay on the shop's phone, never on-chain.
+[1:12.0–1:28.0] TICKETS · 28 words in 16.0 s
+  1:12.0  Every order goes in. Small ones don't qualify.
+  1:16.0  Each customer gets a ticket on WhatsApp.
+  1:19.5  Ticket one of a hundred.
+  1:23.5  Names stay on the shop's phone, never on-chain.
 
-[1:28.2–1:39.8] FULLTIME · 30 words in 11.6 s
-  1:28.2  Full time. Chelsea win.
-  1:30.6  Amaka's ticket is now a ₦5,000 voucher.
-  1:33.6  Next visit, the shop scans it. It works once.
+[1:28.0–1:40.0] FULLTIME · 30 words in 12.0 s
+  1:28.0  Full time. Chelsea win.
+  1:30.5  Amaka's ticket is now a ₦5,000 voucher.
+  1:33.5  Next visit, the shop scans it. It works once.
   1:37.0  The cover paid out, so the vouchers are paid for.
 
-[1:40.2–1:47.8] SOLANA · 17 words in 7.6 s
-  1:40.2  Why Solana? Fees fit a ₦10,000 cover.
-  1:42.6  Jupiter brings the markets.
+[1:40.0–1:48.0] SOLANA · 17 words in 8.0 s
+  1:40.0  Why Solana? Fees fit a ₦10,000 cover.
+  1:42.5  Jupiter brings the markets.
   1:45.0  The shop keeps its own money.
 
-[1:48.2–1:54.8] CLOSE · 20 words in 6.6 s · reads quick: keep it brisk
-  1:48.2  Big businesses cover their promos.
-  1:50.6  Now the bar down the street can too.
-  1:52.8  Keeper. Running on live Solana mainnet prices.
+[1:48.0–1:56.0] CLOSE · 20 words in 8.0 s
+  1:48.0  Big businesses cover their promos.
+  1:51.0  Now the bar down the street can too.
+  1:53.5  Keeper. Running on live Solana mainnet prices.

@@ -19,7 +19,7 @@ pnpm install --offline     # Remotion 4.0.538 comes from the local pnpm store; @
 
 ```sh
 pnpm studio                 # preview in Remotion Studio
-pnpm render                 # synthesizes the music bed, renders out/keeper-demo.mp4 (h264, crf 18), then the .srt and vo-script.txt
+pnpm render                 # builds the music, renders out/keeper-demo.mp4 (h264, crf 18), then the .srt and vo-script.txt
 pnpm srt                    # only out/keeper-demo.srt and out/vo-script.txt (after editing src/script.ts)
 pnpm stills out/stills 12:problem 70:cover   # PNGs at given seconds: node scripts/stills.mjs <dir> <seconds:name>...
 ```
@@ -36,7 +36,7 @@ Outputs in `out/`: `keeper-demo.mp4` (gitignored), `keeper-demo.srt`, `vo-script
 node scripts/scan-assets.mjs && pnpm render
 ```
 
-The render mixes `vo.wav` in at full volume and lowers the music to about half. The captions stay. The music bed (`public/music.wav`) is synthesized by `scripts/track.mjs`: a quiet pad and a soft pulse, with small cue sounds on the key beats (ticks, a thud on the ₦500,000, a bell on "covered" and the win), no samples, nothing downloaded. Cue times are in the script and follow `src/Demo.tsx`. Delete `public/music.wav` and rerun `scan-assets.mjs` for a silent film.
+The render mixes `vo.wav` in at full volume and lowers the music to about half. The captions stay. The music (`public/music.wav`) is built by `scripts/track.mjs` from "Minimal" by PaulYudin ([Pixabay Content License](https://pixabay.com/music/corporate-minimal-164833/), no credit needed), about 120 bpm, started 0.12 s in so its beat sits on the film's half seconds. Every cut and entrance snaps to that beat (`onBeat` in `src/kit.tsx`), every scene starts on a 2 s bar, and the track's drop lands at 1:06 on "This promo is covered". Put the mp3 at `downloads/pixabay-164833/minimal-paulyudin.mp3` (gitignored). A few synthesized cues sit on top.
 
 ## Re-capture the screenshots
 
