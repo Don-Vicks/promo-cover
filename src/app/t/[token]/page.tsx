@@ -44,6 +44,7 @@ export default async function TicketPage({ params }: { params: Promise<{ token: 
     won: wonBand,
     lost: { icon: XCircle, title: "Not this time", line: `${score ?? "Full time"}. Thanks for coming to ${t.s}.` },
     void: { icon: Ban, title: "Promo void", line: "The match was postponed or cancelled, so no refunds are due." },
+    pending: { icon: Clock, title: "Waiting for the result", line: "The match went past 90 minutes. The promo follows the 90-minute score; check back once the shop confirms." },
   }[state];
 
   return (

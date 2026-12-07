@@ -46,3 +46,10 @@ test("demo tickets carry a simulated result; junk is refused", () => {
   assert.deepEqual(decodeTicket(encodeTicket({ ...T, dm: "w" })), { ...T, dm: "w" });
   assert.equal(decodeTicket(encodeTicket({ ...T, dm: "x" as "w" })), null);
 });
+
+test("after extra time or penalties a ticket waits for the 90-minute result", () => {
+  assert.equal(ticketState(T.o, g("post", 2, 1, "AET")), "pending");
+  assert.equal(ticketState(T.o, g("post", 1, 1, "FT-Pens")), "pending");
+  assert.equal(ticketState(T.o, g("post", 1, 1, "Final - Penalties")), "pending");
+  assert.notEqual(ticketState(T.o, g("post", 1, 0, "Suspended")), "pending");
+});

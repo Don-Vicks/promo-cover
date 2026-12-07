@@ -58,7 +58,7 @@ export function decodeTicket(raw: string | undefined | null): Ticket | null {
   }
 }
 
-export type TicketState = "before" | "live" | "won" | "lost" | "void";
+export type TicketState = "before" | "live" | "won" | "lost" | "void" | "pending";
 
 /** What the ticket shows, from the match state and score. */
 export function ticketState(
@@ -69,6 +69,9 @@ export function ticketState(
   if (/postpon|cancel|abandon/i.test(game.detail)) return "void";
   if (game.state === "pre") return "before";
   if (game.state === "in") return "live";
+  // The promo follows the 90-minute result, but ESPN's final score includes extra time,
+  // so after extra time or penalties the ticket waits for the official result.
+  if (/\bAET\b|extra time|\bFT-Pens\b|\bpens?\b|penalt/i.test(game.detail)) return "pending";
   const hs = game.home.score ?? 0;
   const as = game.away.score ?? 0;
   if (outcome === "Draw") return hs === as ? "won" : "lost";
