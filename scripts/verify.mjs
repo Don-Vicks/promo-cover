@@ -52,6 +52,23 @@ const live = [
     const r = await build({ ownerPubkey: WALLET, eventId: "x-event", marketId: "x-market", depositUsd: 10, neededContracts: 20 });
     return [r.status >= 400 && r.status < 500, `${r.status} ${r.json.error ?? ""}`];
   }],
+  ["The no-wallet demo gets Jupiter's real quote, with nothing to sign", async () => {
+    // A live full-time "X wins" market, at least an hour before kickoff.
+    const r = await fetch("https://api.jup.ag/prediction/v1/events?category=sports&subcategory=epl&includeMarkets=true&start=0&end=8");
+    const { data = [] } = await r.json();
+    const WIN = /\bIf (.+?) wins, this market will resolve to "Yes"/;
+    let pick = null;
+    for (const ev of data) {
+      if (Number(ev.beginAt) * 1000 - Date.now() < 3_600_000) continue;
+      const m = ev.markets?.find((m) => m.status === "open" && WIN.test(m.rulesPrimary ?? "") && m.pricing?.buyYesPriceUsd > 0);
+      if (m) { pick = { eventId: ev.eventId, marketId: m.marketId, price: m.pricing.buyYesPriceUsd / 1e6 }; break; }
+    }
+    if (!pick) return [false, "no open match market found"];
+    // What the demo sends: the System Program address as owner.
+    const b = await build({ ownerPubkey: WALLET, eventId: pick.eventId, marketId: pick.marketId, depositUsd: 5, neededContracts: Math.max(1, Math.floor(4.5 / pick.price)) });
+    const ok = b.status === 200 && b.json.contracts > 0 && b.json.feeUsd > 0 && b.json.transaction == null;
+    return [ok, ok ? `${pick.marketId}: ${b.json.contracts} contracts, fee $${b.json.feeUsd.toFixed(2)}, no transaction` : `${b.status} ${b.json.error ?? ""}`];
+  }],
   ["Position lookups validate input before calling Jupiter", async () => {
     const r = await fetch(`${BASE}/api/cover/position/bad`);
     const j = await r.json().catch(() => ({}));
