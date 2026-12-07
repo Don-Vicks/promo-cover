@@ -17,7 +17,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { launch, sleep } from "./cdp.mjs";
 
-const SITE = process.env.SITE ?? "https://promo-cover.vercel.app";
+const SITE = process.env.SITE ?? "https://keepercover.vercel.app";
 const HOME = process.env.HOME_TEAM ?? "Man City";
 const AWAY = process.env.AWAY_TEAM ?? "Chelsea";
 const TEAM = process.env.TEAM ?? AWAY;

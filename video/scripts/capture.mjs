@@ -5,7 +5,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { launch, sleep } from "./cdp.mjs";
 
-const SITE = process.env.SITE ?? "https://promo-cover.vercel.app";
+const SITE = process.env.SITE ?? "https://keepercover.vercel.app";
 // The film's match: an underdog result, so the cover is clearly cheaper than the worst case (cover chips on /new show "cover ₦…k").
 const HOME = process.env.HOME_TEAM ?? "Man City";
 const AWAY = process.env.AWAY_TEAM ?? "Chelsea";

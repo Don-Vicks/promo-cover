@@ -418,7 +418,7 @@ const Close: React.FC = () => {
           <div style={{ fontSize: 150, fontWeight: 700, letterSpacing: "-0.04em" }}>Keeper</div>
         </div>
         <div style={{ fontSize: 46, fontWeight: 600, color: D.accent }}>Prediction-market cover for match-day promos</div>
-        <div style={{ fontFamily: mono, fontSize: 40, color: D.ink2 }}>promo-cover.vercel.app</div>
+        <div style={{ fontFamily: mono, fontSize: 40, color: D.ink2 }}>keepercover.vercel.app</div>
         <div style={{ fontSize: 32, color: D.muted }}>Running on live Solana mainnet prices.</div>
       </Center>
     </AbsoluteFill>
