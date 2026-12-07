@@ -1,9 +1,8 @@
 // Builds public/music.wav: "Unlock Me | Amapiano Music" by kontraa (Pixabay Content License, no credit needed, not
 // Content ID registered; https://pixabay.com/music/upbeat-unlock-me-amapiano-music-149058/). The track runs at
 // 109.85 bpm; it is time-stretched (pitch kept) to exactly 120 bpm so its 4-beat bars are the film's 2 s bars
-// (src/kit.tsx onBeat). It starts at its bar 28 (61.20 s), in its build, which puts:
-//   - its big drop (track 104.90 s) on 0:40, as the cover sheet says "Your promo is covered",
-//   - its second breakdown under "Why Solana" (film 70-78 s) and the last chorus under the close.
+// (src/kit.tsx onBeat). It starts on a bar picked so that its big drop (track 104.90 s) lands on the film's DROP
+// (src/script.ts: "covered"), and its second breakdown falls around "Why Solana".
 // A few synthesized cues sit on top, on the beat. The mp3 lives in downloads/ (gitignored: the licence covers use
 // in the film, not redistributing the file).
 //   node scripts/track.mjs   (END and the scene times are read from src/script.ts)
@@ -13,11 +12,13 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 const root = new URL("..", import.meta.url).pathname;
 const SRC = root + "downloads/pixabay-149058/unlock-me-kontraa.mp3";
 const BPM = 109.85; // measured
-const START = 61.2; // track seconds: the downbeat of its bar 28 (32.80 + 13 bars of 2.1849 s)
 const TEMPO = 120 / BPM;
+const BAR = (4 * 60) / BPM; // one bar of the track, in track seconds
 const script = readFileSync(root + "src/script.ts", "utf8");
 const END = Number(script.match(/export const END = (\d+)/)[1]);
-const beat = (name) => Number(script.match(new RegExp(`  ${name}: \\[(\\d+), \\d+\\]`))[1]);
+const DROP = Number(script.match(/export const DROP = (\d+)/)[1]);
+const START = +(104.9 - (DROP / 2) * BAR).toFixed(3); // track seconds: a bar's downbeat, DROP/2 bars before the drop
+const CUES = Object.fromEntries([...script.match(/export const CUES = \{([^}]*)\}/)[1].matchAll(/(\w+): ([\d.]+)/g)].map((m) => [m[1], Number(m[2])]));
 
 // ---- cues (seconds on the film, all on the beat)
 const SR = 44100;
@@ -39,11 +40,11 @@ const thud = (t) => {
   }
 };
 const bell = (t) => { tone(t, 84, 0.12, 0.5, 2); tone(t + 0.125, 91, 0.1, 0.6, 2); };
-thud(beat("problem") + 10); // the ₦500,000 lands
-bell(beat("keeper") + 9.6); // "Her cost"
-bell(beat("setup") + 12); // "Your promo is covered", on the drop
-bell(beat("fulltime")); // "Chelsea win"
-tone(beat("fulltime") + 2.5, 86, 0.1, 0.35, 1.5); // the voucher
+thud(CUES.owed); // the ₦500,000 lands
+bell(CUES.cost); // "her worst case"
+bell(CUES.covered); // "covered", on the drop
+bell(CUES.fulltime); // "Chelsea win"
+tone(CUES.voucher, 86, 0.1, 0.35, 1.5); // the voucher
 let peak = 0;
 for (const v of out) peak = Math.max(peak, Math.abs(v));
 const pcm = Buffer.alloc(N * 2);
