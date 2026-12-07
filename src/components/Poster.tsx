@@ -106,6 +106,17 @@ export default function Poster({ id }: { id: string }) {
             <p className="mt-2 text-lg">
               For the first {count(promo.maxOrders)} orders{promo.minSpendNgn ? ` from ${naira(promo.minSpendNgn)}` : ""} placed before kickoff.
             </p>
+            <ul className="mt-4 flex flex-wrap gap-2 text-base font-semibold">
+              {[
+                "One per customer",
+                promo.minSpendNgn ? `Orders from ${naira(promo.minSpendNgn)}` : "Any order size",
+                voucherDays(promo) > 0 ? `Voucher for your next visit · ${voucherDays(promo)} days` : "Cash back",
+              ].map((t) => (
+                <li key={t} className="rounded-full border-2 border-[#1F3D2B] px-3.5 py-1">
+                  {t}
+                </li>
+              ))}
+            </ul>
           </div>
 
           <div className="mt-8 flex flex-col items-center gap-6 sm:flex-row">

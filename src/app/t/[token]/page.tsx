@@ -96,7 +96,7 @@ export default async function TicketPage({ params }: { params: Promise<{ token: 
           </ButtonLink>
         )}
         <p className="px-1 text-xs leading-relaxed text-muted">
-          {RULES_TEXT} {voucher ? `The shop takes ${naira(t.g)} off your next order.` : "The shop pays you, the way it usually does."} Keep this link: it&rsquo;s your ticket.
+          One per customer. {RULES_TEXT} {voucher ? `The shop takes ${naira(t.g)} off your next order.` : "The shop pays you, the way it usually does."} Keep this link: it&rsquo;s your ticket.
         </p>
       </main>
     </>
