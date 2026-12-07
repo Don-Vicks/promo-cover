@@ -37,6 +37,27 @@ export function outcomeName(m: Pick<MatchOption, "title" | "game">, label: strin
 
 const BIG = /arsenal|chelsea|liverpool|manchester|tottenham|real madrid|barcelona|bayern|paris|juventus|inter|milan|atletico|dortmund/i;
 
+/** Short league name for a match: "Premier League" or "Champions League". */
+export const leagueName = (m: Pick<MatchOption, "league">) => (/champions|ucl/i.test(m.league) ? "Champions League" : "Premier League");
+
+/**
+ * Matches in the order a bar would care about them: two big clubs first, then one, then the
+ * Premier League before the Champions League, and the soonest first within each.
+ */
+export function byInterest(matches: MatchOption[]): MatchOption[] {
+  const bigs = (m: MatchOption) => titleTeams(m.title).filter((t) => BIG.test(t)).length;
+  const epl = (m: MatchOption) => (leagueName(m) === "Premier League" ? 1 : 0);
+  return [...matches].sort((a, b) => bigs(b) - bigs(a) || epl(b) - epl(a) || Date.parse(a.kickoff) - Date.parse(b.kickoff));
+}
+
+/** Each side's chance and the draw's, in whole percent, from the market prices. */
+export function sideChances(m: Pick<MatchOption, "outcomes">): { home: number; draw: number | null; away: number } {
+  const pct = (o: { buyYes: number }) => Math.round((o.buyYes / 1_000_000) * 100);
+  const draw = m.outcomes.find((o) => o.label === "Draw");
+  const sides = m.outcomes.filter((o) => o !== draw);
+  return { home: pct(sides[0]), draw: draw ? pct(draw) : null, away: pct(sides[sides.length - 1]) };
+}
+
 /**
  * The match to feature: the soonest with two big clubs, else the soonest with
  * one, else the soonest. Only looks a week ahead.
