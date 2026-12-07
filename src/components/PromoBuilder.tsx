@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ChevronDown } from "lucide-react";
-import { alternatives, breakEvenOrders, quote } from "@/lib/cover";
+import { MAX_COVER_USD, alternatives, breakEvenOrders, coverAdvice, quote } from "@/lib/cover";
 import { listPromos, newId, savePromo } from "@/lib/store";
 import { newDemo } from "@/lib/demo";
 import { MICRO } from "@/lib/jupiter";
@@ -105,6 +105,9 @@ export default function PromoBuilder({
     [match, refund, maxOrders, rate, valid],
   );
   const breakEven = q ? breakEvenOrders(q.costNgn, profit) : null;
+  const advice = q ? coverAdvice(q.impliedChance, q.costNgn, profit, maxOrders) : null;
+  // One purchase can't exceed the beta cap; upfront cover buys it all at once.
+  const overCap = !!q && mode === "upfront" && q.costUsd > MAX_COVER_USD;
 
   const leagues = useMemo(() => new Set(matches.map(leagueOf)), [matches]);
   const restAll = matches.filter((m) => m !== featured && (league === "all" || leagueOf(m) === league));
@@ -356,6 +359,19 @@ export default function PromoBuilder({
                 </Card>
               </div>
 
+              {advice && (
+                <Notice tone={advice.verdict === "good" ? "covered" : advice.verdict === "skip" ? "warn" : "info"} title={advice.title}>
+                  {advice.line}
+                </Notice>
+              )}
+
+              {overCap && (
+                <Notice tone="danger" title={`Over the $${MAX_COVER_USD} limit per purchase`}>
+                  This cover costs about ${q.costUsd.toFixed(2)}. During the beta one purchase is capped at ${MAX_COVER_USD}: take fewer
+                  orders, pick a less likely result, or buy as orders come in.
+                </Notice>
+              )}
+
               {voucher && (
                 <Notice tone="info">Vouchers often go unused, so your real cost is usually lower. Cover still pays the full amount.</Notice>
               )}
@@ -461,7 +477,7 @@ export default function PromoBuilder({
           </p>
 
           <StickyBar>
-            <Button size="lg" block disabled={!shop.trim() || !q || (!!buyDisabledReason && !demo)} onClick={start}>
+            <Button size="lg" block disabled={!shop.trim() || !q || (!demo && (!!buyDisabledReason || overCap))} onClick={start}>
               {demo ? "Start the demo" : mode === "upfront" ? "Start and buy cover" : "Start the promo"}
               <ArrowRight className="size-4" />
             </Button>
