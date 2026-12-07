@@ -6,7 +6,7 @@ A fresh AI agent reviewed this repository the way a first-round AI judge would. 
 - ran the typecheck, lint and tests;
 - probed the live API with curl, using an unfunded wallet. Nothing was signed.
 
-Its findings are listed below with what we changed in response. The prompt is in [judge-prompt.md](judge-prompt.md), so anyone can re-run it.
+Its findings are listed below with what we changed in response.
 
 ## Scores it gave (before the fixes)
 

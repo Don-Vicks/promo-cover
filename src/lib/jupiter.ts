@@ -248,10 +248,3 @@ export function positionContractsMicro(p: Position): number {
   if (p.contractsDecimal) return Math.round(Number(p.contractsDecimal) * MICRO);
   return Number(p.contracts ?? 0) * MICRO;
 }
-
-/** Kickoff of an event, re-read from Jupiter so the server never trusts the client's. */
-export async function eventKickoff(eventId: string, apiKey?: string): Promise<Date | null> {
-  const r = await get<{ beginAt?: string } | { data: { beginAt?: string } }>(`/events/${eventId}`, apiKey);
-  const ev = "data" in r ? r.data : r;
-  return ev.beginAt ? new Date(Number(ev.beginAt) * 1000) : null;
-}
