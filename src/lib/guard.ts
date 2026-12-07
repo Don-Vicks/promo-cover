@@ -76,7 +76,7 @@ const fail = (status: GuardFail["status"], code: GuardCode, error: string): Guar
 export const capMessage = (capUsd: number): string =>
   capUsd < MIN_ORDER_USD
     ? "Buying cover is paused right now."
-    : `Cover is limited to $${capUsd} per purchase during the beta.`;
+    : `Cover is limited to $${capUsd} per promo during the beta.`;
 
 /**
  * Checks that need no Jupiter data. The route runs this first so malformed
