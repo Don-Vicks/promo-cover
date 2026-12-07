@@ -259,7 +259,7 @@ export default function BuyCover({
             <div className="rounded-2xl border-2 border-brand bg-brand-wash p-4">
               <p className="text-[13px] font-semibold text-brand-ink">If {outcomePhrase(target.outcome)}</p>
               <p className="mt-1 text-xl font-bold tabular-nums">{usd(step.p.payoutUsd)}</p>
-              <p className="text-[12.5px] text-brand-ink">to your wallet, for the refunds</p>
+              <p className="text-[12.5px] text-brand-ink">about {ngn(step.p.payoutUsd)}, to your wallet for the refunds</p>
             </div>
             <div className="rounded-2xl border border-line bg-card p-4">
               <p className="text-[13px] font-semibold text-muted">If not</p>
@@ -317,7 +317,7 @@ export default function BuyCover({
                 <CircleCheck aria-hidden className="size-12 text-brand-ink" strokeWidth={1.75} />
                 <p className="mt-3 text-lg font-bold">Your promo is covered{demo && " (demo)"}</p>
                 <p className="mt-1 text-sm text-brand-ink">
-                  If {outcomePhrase(target.outcome)}, about {count(Math.floor(step.p.payoutUsd))} USDC comes to your wallet for the refunds.
+                  If {outcomePhrase(target.outcome)}, about {count(Math.floor(step.p.payoutUsd))} USDC ({ngn(step.p.payoutUsd)}) comes to your wallet for the refunds.
                 </p>
               </div>
               <Button size="lg" block onClick={() => { setStep({ kind: "idle" }); onClose(); onCovered?.(); }}>
