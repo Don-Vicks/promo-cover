@@ -52,7 +52,7 @@ If they don't, the cover expires. Nobody's owed.
 
 14
 00:00:38,000 --> 00:00:42,000
-Your cost: ₦95,386. Never ₦500,000.
+Your cost: ₦95,460. Never ₦500,000.
 
 15
 00:00:42,000 --> 00:00:44,500
@@ -68,7 +68,7 @@ Only orders from ₦3,000 count.
 
 18
 00:00:49,500 --> 00:00:54,000
-The most you can lose: ₦95,386, whatever the score.
+The most you can lose: ₦95,460, whatever the score.
 
 19
 00:00:54,000 --> 00:00:57,500
