@@ -118,7 +118,7 @@ All of it, from the first commit on 4 Dec:
 | Snapshot fallback when live prices are unavailable | ✅ |
 | Tests: market matching on a real fixture, quote and fee maths, top-ups, guard, phase, receipt format, result states, refund CSV, fallback, region | ✅ 23/23 |
 
-Product requirements: [docs/PRD.md](docs/PRD.md). Build plan: [docs/PLAN.md](docs/PLAN.md).
+Product requirements: [docs/PRD.md](docs/PRD.md). Research on real promos: [docs/RESEARCH-promos.md](docs/RESEARCH-promos.md).
 
 ## Safety rules
 

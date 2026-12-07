@@ -1,6 +1,6 @@
 # Keeper: product requirements
 
-Status: draft, 4 Dec 2026 (late evening) · Owner: Victor Shallangwa · Build plan: [PLAN.md](PLAN.md)
+Status: draft, 4 Dec 2026 (late evening) · Owner: Victor Shallangwa
 
 ## 1. Summary
 Keeper lets a small business run a "free if <team> win" promo without risking a loss it can't afford. It works out the most the promo can cost and offers to cap that by buying the outcome on a live prediction market (Jupiter, with Polymarket liquidity, settled in USDC on Solana). If the outcome happens, the payout funds the refunds. If not, nobody is owed anything. Either way, the shop knows its cost before kickoff.
@@ -57,7 +57,7 @@ Customers never touch crypto. Only the shop's wallet does.
 ## 6. Requirements
 Priority: **P0** must be in the hackathon demo · **P1** should be · **P2** later.
 
-"Done when" is the acceptance criterion. A requirement is done only when its criterion passes: by a unit test where one is named, otherwise by the manual check in [PLAN.md § Test plan](PLAN.md#test-plan).
+"Done when" is the acceptance criterion. A requirement is done only when its criterion passes: by a unit test where one is named, otherwise by a manual check on the live app.
 
 ### Quote and promo setup
 | ID | Requirement | P | State | Done when |
@@ -342,7 +342,7 @@ No program of our own: the money moves through code already live on mainnet. Our
 ## 13. Open questions and decisions
 | # | Question | Owner | Status |
 |---|---|---|---|
-| D1 | When do we spend real USDC on the first mainnet cover? The core proof (quote → buy → claim) needs one real purchase. Victor has said **not yet**. The plan shows everything up to signing without spending. What the first purchase would prove is listed in [PLAN.md § First real purchase](PLAN.md#first-real-purchase-what-it-would-prove). To show a result before Tuesday, the purchase must be on a match that ends by Sunday night. | Victor | **Open. Not approved. No spend is scheduled.** |
+| D1 | When do we spend real USDC on the first mainnet cover? One real purchase would prove buy → claim end to end on mainnet; everything up to signing is built and runs today, and demo mode shows the rest without spending. | Victor | **Open. Not approved. No spend is scheduled.** |
 | D2 | Who runs Sunday's live promo (Spurs v Arsenal, 6 Dec, 17:30 WAT): Victor himself, or a vendor he knows? With Victor, he is the shop and his wallet is the shop's wallet, which is the simplest honest story. With a vendor, the user is more real; but if Victor pays for the cover from his own wallet, the cover isn't in the shop's wallet, and the video must say so. Either way the promo can run without cover if D1 stays "not yet"; the app then shows the worst case the shop chose to carry. | Victor | **Open.** Needed by Sat 5 Dec 18:00 WAT so the promo can be posted on Sunday morning. |
 | D3 | Store promos and orders server-side (database) or keep them in the browser plus on-chain memo for the hackathon? | Us | Proposal: memo + browser for the hackathon, database later |
 | D4 | Service fee for the product (not the hackathon)? | Victor | Later |

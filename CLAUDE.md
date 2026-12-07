@@ -2,7 +2,7 @@
 
 A shop runs a match-day promo ("free if Arsenal win") and caps its worst case by buying the same outcome on Jupiter's prediction market from its own wallet. Built for the Solana Perps & Prediction Markets hackathon (closes **Tue 8 Dec 2026, 22:00 WAT**).
 
-**Start here:** [docs/HANDOFF.md](docs/HANDOFF.md) (current state and next steps), [docs/HACKATHON.md](docs/HACKATHON.md) (requirements and checklist), [docs/PRD.md](docs/PRD.md) (product spec), [docs/PLAN.md](docs/PLAN.md) (plan and open decisions), [docs/pitch-script.md](docs/pitch-script.md) (video).
+**Start here:** [README.md](README.md) (what it is and how to run it), [docs/PRD.md](docs/PRD.md) (product spec), [docs/RESEARCH-promos.md](docs/RESEARCH-promos.md) (sources), [docs/pitch-script.md](docs/pitch-script.md) (video).
 
 **Status (5 Dec):** everything is built and live at https://promo-cover.vercel.app (mainnet):
 - quote, worst case and make it cheaper;
@@ -13,7 +13,7 @@ A shop runs a match-day promo ("free if Arsenal win") and caps its worst case by
 - claim, refund list and CSV, net cost;
 - safety guards and 56 tests.
 
-**Nothing has run with real money yet** (decision D1 is open). Next: Sunday's live promo (D2), the video, making the repo public, and submitting on Tue 8 Dec. Details are in HANDOFF.md.
+**Nothing has run with real money yet.** Demo mode (`/new?demo=1`) runs the whole flow on live mainnet prices with no wallet.
 
 ## Hard rules
 
@@ -66,7 +66,7 @@ Next 15.5 App Router, React 19, `@solana/web3.js` 1.x, wallet-adapter (Wallet St
 - Buy: `POST /orders` with `depositAmount` in USDC. Sign, `POST /execute {signedTransaction, context}`, then poll `GET /orders/status/{pubkey}`.
 - Claim: `POST /positions/{pubkey}/claim {ownerPubkey}`, then sign and `sendRawTransaction` directly (not `/execute`). Unclaimed winnings auto-pay after 24 hours.
 - Buys from US, KR and AU are refused. An unfunded wallet gets `simulation_failed_unknown` or `INSUFFICIENT_FUNDS`.
-- Unverified until a real order: see HANDOFF.md "Things still unknown about Jupiter".
+- Unverified until a real order: whether `payoutUsd` or `newPayoutUsd` describes this order alone (the guard uses `newPayoutUsd ?? payoutUsd`); whether the unfilled part of a deposit returns; the SOL needed for fees and rent (the low-SOL warning assumes 0.01); whether a cancelled market refunds fees; what the claim endpoint returns when no claim is needed; whether `totalCostUsd` includes fees.
 
 ## ESPN match data
 
