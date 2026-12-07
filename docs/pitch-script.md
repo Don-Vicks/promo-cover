@@ -6,7 +6,7 @@
 
 **The match:** Man City v Chelsea, Saturday 12 December, 18:30 WAT, with the promo on **Chelsea win**. Cover **₦95,343 ($70.26)** against a worst case of **₦500,000** (100 orders × ₦5,000). If Chelsea win the cover pays about ₦500,733. All numbers come from the demo recording (`video/public/shots/facts.json`); re-record and they update everywhere. The Madrid bar is illustrative (100 orders × €15). Spain isn't on Keeper's blocklist or Polymarket's restricted list; the UK, US, Korea and Australia are.
 
-**Demo mode:** no real USDC has been spent. Every app shot is demo mode, and the film says so once, on its end card: "App shown in demo mode, on live Solana mainnet prices." The recordings leave out the app's own scattered demo markers ("(demo)" suffixes, demo chips and notices) so the screens read as a real promo would; every number, price and step on them is the app's own. No line claims a real purchase.
+**Demo mode:** no real USDC has been spent. Every app shot is demo mode, and the film says so once, on its end card: "App shown in demo mode, on live mainnet prices." The recordings leave out the app's own scattered demo markers ("(demo)" suffixes, demo chips and notices) so the screens read as a real promo would; every number, price and step on them is the app's own. No line claims a real purchase.
 
 ## Script
 
@@ -41,14 +41,14 @@
 
 **[0:48–0:58] THE CUSTOMER**
 *The poster, and Amaka's phone sliding in: "This promo is covered", with No app · No wallet · No crypto. Her ticket page: "You're in · Ticket #1 of 100", beside "names and orders on the shop's phone, only the promo's terms on Solana".*
-*Headlines: "Customers can check it's real." · "One ticket per order." · "Names stay off-chain."*
+*Headlines: "Customers can check it's real." · "One ticket per order." · "Private by default."*
 - 0:48 Amaka scans the poster: covered. No app, no wallet.
 - 0:51 Her order gets a ticket, one of a hundred.
 - 0:55 Her name never goes on-chain.
 
 **[0:58–1:06] FULL TIME**
 *"Your cover pays $369.00" on the shop's dashboard. Amaka's phone: "You won a voucher". The redeem screen: "Already redeemed". Then what the promo cost.*
-*Headlines: "Chelsea win. The market pays." · "A voucher, good once." · "Her cost: the cover, ₦95,343."*
+*Headlines: "The cover pays $369." · "The win shows on her phone." · "The shop scans it. No double claims." · "Her cost: the cover, ₦95,343."*
 - 0:58 Full time. Chelsea win.
 - 1:00 Amaka's ticket is a ₦5,000 voucher, good once.
 - 1:03 The market paid for every voucher.
@@ -59,7 +59,7 @@
 - 1:08 and the shop keeps its own money. *(on screen)*
 
 **[1:12–1:26] CLOSE**
-*"Big businesses already do this" over Jordan's, Mattress Mack and US bars, each with a green shield (sources: the README's "The behaviour is real"), and "Why only the big players?". Then Mama Tee's (Lagos) and the bar (Madrid) side by side, each "Covered by Keeper". Then the Keeper mark, "Prediction-market cover for match-day promos", keepercover.vercel.app and "Running on live Solana mainnet prices".*
+*"Big businesses already do this" over Jordan's, Mattress Mack and US bars, each with a green shield (sources: the README's "The behaviour is real"), and "Why only the big players?". Then Mama Tee's (Lagos) and the bar (Madrid) side by side, each "Covered by Keeper", over "Big promos, a known worst case." Then the end card: the Keeper mark, "Prediction-market cover for match-day promos", "Try it: keepercover.vercel.app", and in small type "Built on Solana with Jupiter's prediction markets. App shown in demo mode, on live mainnet prices."*
 - 1:12 Big businesses like Jordan's and Mattress Mack do this.
 - 1:15 Why only the big players?
 - 1:17 Now a restaurant in Lagos or a bar in Madrid can too.
