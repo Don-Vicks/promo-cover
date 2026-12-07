@@ -38,7 +38,7 @@ Demo mode uses live mainnet prices and simulates the wallet, the cover, the rece
 | Open https://keepercover.vercel.app/new?demo=1 | The featured match with each result's chance and its cover price |
 | Tap **Draw** (or any result), then **Next** | **The most you can lose**, the worst case without cover, a verdict on whether cover is worth it, and **Make it cheaper** |
 | Type a shop name, then **Start the demo** | The promo page, with five steps: Cover, Receipt, Poster, Orders, Result |
-| **Buy cover** → **Get the exact price** → **Approve** | The exact price in dollars and naira, then **Your promo is covered (demo)** |
+| **Buy cover** → **Get the exact price** → **Approve** | Jupiter's real quote in dollars and naira (Details → **Quoted by: Jupiter**), then **Your promo is covered (demo)** |
 | **Next: give customers a receipt** → **Create the receipt** | A QR code. **See what customers see** opens the customer's check page, marked **Demo receipt** (a real receipt is read from Solana) |
 | **Print the poster** | The A4 counter poster with the QR code |
 | In **Demo controls**: **Add 5 orders** | Five orders, each with a send arrow that shares the customer's ticket link on WhatsApp |
@@ -70,6 +70,7 @@ pnpm dev       # http://localhost:3000, no keys needed
 | One promo's cover is capped at $100 | the same, with `{"ownerPubkey":"11111111111111111111111111111111","eventId":"x-event","marketId":"x-market","depositUsd":101,"neededContracts":100}` | `"Cover is limited to $100 per promo during the beta."` |
 | Only the match's own result market can be bought | `pnpm test` (`src/lib/guard.test.ts`: decoy market, another match's eventId, cutoff, client-sent contracts) | `ℹ fail 0` |
 | Cover never pays more than the promo can cost | `pnpm test` (`withinCap` in `src/lib/cover.test.ts`, `guardPreview` in `guard.test.ts`) | `ℹ fail 0` |
+| The no-wallet demo shows Jupiter's real quote, not an estimate | `pnpm verify` (picks a live Premier League result market and asks the build route to quote it for the System Program address, as the demo does) | contracts and fee from Jupiter, `"transaction":null` |
 | Inputs are validated before Jupiter is called | `curl -s https://keepercover.vercel.app/api/cover/position/bad` | `"Bad position."` |
 | The demo receipt can't pass as a real one | `pnpm verify` opens a complete demo receipt link (the film's promo) | `200`, "Demo receipt", and no "This promo is covered" |
 
