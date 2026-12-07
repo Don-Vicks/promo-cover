@@ -33,6 +33,30 @@ const ONLY = process.env.CLIPS?.split(",");
 const DESKTOP = { device: "browser", w: 1200, h: 720, dsf: 2, mobile: false };
 const PHONE = { device: "phone", w: 390, h: 844, dsf: 3, mobile: true };
 
+// The film tells viewers once, on its end card, that the app is shown in demo mode. So the recordings drop the app's
+// own scattered demo markers ("(demo)" suffixes, "Demo · no money moves" chips, the demo notices) and show the wording a
+// real promo shows. Only labels change: every number, price and step is the app's own.
+const SCRUB = `(() => {
+  const SWAP = [[/\\s*\\(demo\\)/g, ""], [/ · Demo poster: no real cover/g, ""], [/Demo receipt: nothing was written to Solana\\./g, ""]];
+  const HIDE = new Set(["Demo", "Demo · no money moves", "Demo: no money moves.", "Demo: the price is live, nothing is bought.", "Demo controls",
+    "No money moves. Live prices; the wallet and the result are simulated."]);
+  const run = () => {
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n; (n = w.nextNode()); ) {
+      let t = n.nodeValue;
+      for (const [re, to] of SWAP) t = t.replace(re, to);
+      if (t !== n.nodeValue) n.nodeValue = t;
+    }
+    for (const e of document.body.querySelectorAll("p,span,div,h2,h3")) {
+      const t = (e.textContent || "").trim(); // textContent: CSS uppercase would change innerText
+      if (HIDE.has(t) && e.style.display !== "none") e.style.display = "none";
+      if (t === "This is a demo" && e.parentElement && e.parentElement.style.display !== "none") e.parentElement.style.display = "none";
+    }
+  };
+  const go = () => { run(); new MutationObserver(run).observe(document.body, { subtree: true, childList: true, characterData: true }); };
+  if (document.body) go(); else document.addEventListener("DOMContentLoaded", go);
+})()`;
+
 // The page's manual clock, installed on every document; inert until __clock.freeze().
 const CLOCK = `(() => {
   if (window.__clock) return;
@@ -285,6 +309,7 @@ const p = await launch();
 try {
   await p.send("Page.enable");
   await p.send("Page.addScriptToEvaluateOnNewDocument", { source: CLOCK });
+  await p.send("Page.addScriptToEvaluateOnNewDocument", { source: SCRUB });
   await at(p, DESKTOP);
 
   // ---------------------------------------------------------------- Price (scene 0–2.5 s): pick the match; (2.5–12) voucher, ₦3,000, worst case
@@ -292,7 +317,12 @@ try {
   await p.clickText("more", "button");
   // A fixture row reads "18:30 Man City 62% Chelsea 18% Draw 21%": find it by both team names.
   const findRow = `[...document.querySelectorAll('button')].find(e=>{const t=e.innerText.replace(/\\s+/g,' ');return t.includes(${JSON.stringify(HOME)})&&t.includes(${JSON.stringify(AWAY)})&&/\\d%/.test(t)})`;
-  for (let i = 0; i < 40 && !(await p.eval(`!!${findRow}`)); i++) await sleep(300);
+  // The first click can land before the page hydrates and do nothing: keep opening the full list until the row shows.
+  const more = `[...document.querySelectorAll('button')].find(e=>/more matches/.test(e.innerText))?.click()`;
+  for (let i = 0; i < 40 && !(await p.eval(`!!${findRow}`)); i++) {
+    await p.eval(more);
+    await sleep(400);
+  }
   if (!(await p.eval(`!!${findRow}`))) throw new Error(`no ${HOME} v ${AWAY} row in: ${await p.eval("[...document.querySelectorAll('button')].map(b=>b.innerText.replace(/\\s+/g,' ')).join(' | ')")}`);
   await p.eval(`(()=>{const b=${findRow};window.scrollTo(0,scrollY+b.getBoundingClientRect().top-210)})()`);
   await sleep(800);
@@ -452,7 +482,11 @@ try {
   await c.move(1010, 560, 0.4);
   c.mark("result", await c.rect("Your cover pays", "*", "card"));
   await c.end(2.5);
-  set("resultText", (await text(p)).split("Demo controls")[1]?.slice(0, 900));
+  set("resultText", (await text(p)).split("Start over")[1]?.slice(0, 900)); // the "Demo controls" heading is scrubbed
+  // The film quotes what the dashboard shows: the cover actually bought, fees included, not the builder's estimate.
+  const ngn = (label) => Number((facts.resultText.match(new RegExp(`${label}\\s*₦([\\d,]+)`)) ?? [])[1]?.replace(/,/g, ""));
+  set("coverNgn", ngn("Cover cost"));
+  set("payoutNgn", ngn("Payout"));
   const msgAfter = decodeURIComponent((await hrefs()).find((l) => l.label.includes("Amaka")).href.split("text=")[1]);
   set("ticketMessageAfter", msgAfter);
   const tokenAfter = msgAfter.match(/\/t\/([\w-]+)/)[1];
