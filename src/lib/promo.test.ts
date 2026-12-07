@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  canonicalTerms, coverage, memoText, parseMemo, promoPhase, refundsOwedNgn, termsHash, type PromoRecord,
+  canonicalTerms, coverage, memoText, parseMemo, promoPhase, receiptShop, recomputeHash, refundsOwedNgn, termsHash, type PromoRecord,
 } from "./promo.ts";
 
 const promo: PromoRecord = {
@@ -37,19 +37,40 @@ test("refunds owed never exceed the promo's cap", () => {
 
 test("canonical terms are sorted and carry no customer data", () => {
   const c = canonicalTerms({ ...promo, orders: [{ id: "a", at: "", customer: "Ada 0803", amountNgn: 1 }] });
-  assert.equal(c, '{"eventId":"POLY-1473808","k":1796574600,"m":"POLY-7400001","n":100,"outcome":"Arsenal FC win","r":5000,"rules":"ft90","shop":"Chinedu Suya","v":1,"x":1450}');
+  assert.equal(c, '{"k":1796574600,"m":"POLY-7400001","n":100,"r":5000,"rules":"ft90","s":"Chinedu Suya","v":3,"x":1450}');
   assert.ok(!c.includes("Ada"));
 });
 
-test("terms v1 stay byte-identical: pinned hash and memo for a promo with no minimum spend", async () => {
-  assert.equal(await termsHash(promo), "f8bc241129576b96");
-  assert.equal(await termsHash({ ...promo, minSpendNgn: 0 }), "f8bc241129576b96");
-  assert.equal(await memoText(promo), "pc1|m=POLY-7400001|p=7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU|r=5000|n=100|x=1450|k=1796574600|h=f8bc241129576b96");
+test("pc2: pinned hash and memo; the shop name is in both", async () => {
+  assert.equal(await termsHash(promo), "56c97df9d4f225bc");
+  assert.equal(await termsHash({ ...promo, minSpendNgn: 0 }), "56c97df9d4f225bc");
+  assert.equal(
+    await memoText(promo),
+    "pc2|m=POLY-7400001|p=7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU|r=5000|n=100|x=1450|k=1796574600|s=Chinedu Suya|h=56c97df9d4f225bc",
+  );
+  assert.notEqual(await termsHash({ ...promo, shop: "Mama Put Lekki" }), await termsHash(promo));
 });
 
-test("terms v2: minimum spend adds q and bumps v, and changes the hash", async () => {
+test("the hash is recomputed from the memo alone", async () => {
+  for (const p of [promo, { ...promo, minSpendNgn: 3_000 }, { ...promo, payout: { kind: "voucher" as const, days: 30 } }]) {
+    const t = parseMemo(await memoText(p));
+    assert.ok(t);
+    assert.equal(await recomputeHash(t), await termsHash(p));
+    assert.notEqual(await recomputeHash({ ...t, r: t.r + 1 }), t.h);
+  }
+});
+
+test("the shop name is one line with no separator, and at most 48 bytes", async () => {
+  assert.equal(receiptShop("  Amaka’s \n Suya | Bar = 1 "), "Amaka’s Suya Bar = 1");
+  assert.ok(new TextEncoder().encode(receiptShop("😀".repeat(40))).length <= 48);
+  const t = parseMemo(await memoText({ ...promo, shop: "Amaka’s | Suya = Bar" }));
+  assert.equal(t?.s, "Amaka’s Suya = Bar");
+  await assert.rejects(memoText({ ...promo, shop: " | " }));
+});
+
+test("minimum spend adds q and changes the hash", async () => {
   const c = canonicalTerms({ ...promo, minSpendNgn: 3_000 });
-  assert.equal(c, '{"eventId":"POLY-1473808","k":1796574600,"m":"POLY-7400001","n":100,"outcome":"Arsenal FC win","q":3000,"r":5000,"rules":"ft90","shop":"Chinedu Suya","v":2,"x":1450}');
+  assert.equal(c, '{"k":1796574600,"m":"POLY-7400001","n":100,"q":3000,"r":5000,"rules":"ft90","s":"Chinedu Suya","v":3,"x":1450}');
   assert.notEqual(await termsHash({ ...promo, minSpendNgn: 3_000 }), await termsHash(promo));
   assert.notEqual(await termsHash({ ...promo, minSpendNgn: 2_000 }), await termsHash({ ...promo, minSpendNgn: 3_000 }));
 });
@@ -59,7 +80,7 @@ test("memo with a minimum spend round-trips; without one it has no q", async () 
   assert.ok(!plain.includes("|q="));
   assert.equal(parseMemo(plain)?.q, undefined);
   const text = await memoText({ ...promo, minSpendNgn: 3_000 });
-  assert.ok(text.includes("|q=3000|h="));
+  assert.ok(text.includes("|q=3000|s=Chinedu Suya|h="));
   assert.ok(new TextEncoder().encode(text).length < 200);
   const t = parseMemo(text);
   assert.equal(t?.q, 3_000);
@@ -80,16 +101,26 @@ test("memo round-trips, stays small, and changes hash when terms change", async 
   assert.ok(new TextEncoder().encode(text).length < 160, `memo is ${text.length} bytes`);
   const t = parseMemo(text);
   assert.ok(t);
-  assert.deepEqual([t.m, t.p, t.r, t.n, t.x, t.k], [promo.marketId, promo.positionPubkey, 5_000, 100, 1_450, 1796574600]);
+  assert.deepEqual([t.m, t.p, t.r, t.n, t.x, t.k, t.s], [promo.marketId, promo.positionPubkey, 5_000, 100, 1_450, 1796574600, "Chinedu Suya"]);
   const other = parseMemo(await memoText({ ...promo, refundPerOrderNgn: 4_000 }));
   assert.notEqual(other?.h, t.h);
 });
 
-test("parseMemo rejects anything that isn't a well-formed pc1 memo", () => {
+test("parseMemo rejects anything that isn't a well-formed pc2 memo", async () => {
+  const ok = `pc2|m=POLY-1|p=${promo.positionPubkey}|r=5|n=1|x=1|k=1|s=Bar|h=0123456789abcdef`;
+  assert.ok(parseMemo(ok));
   assert.equal(parseMemo("hello"), null);
-  assert.equal(parseMemo("pc1|m=POLY-1|p=notakey|r=1|n=1|x=1|k=1|h=0123456789abcdef"), null);
-  assert.equal(parseMemo(`pc1|m=POLY-1|p=${promo.positionPubkey}|r=-5|n=1|x=1|k=1|h=0123456789abcdef`), null);
-  assert.equal(parseMemo(`pc1|m=POLY-1|p=${promo.positionPubkey}|r=5|n=1|x=1|k=1|h=XYZ`), null);
+  assert.equal(parseMemo(ok.replace("pc2", "pc1")), null);
+  assert.equal(parseMemo(`pc1|m=POLY-1|p=${promo.positionPubkey}|r=5|n=1|x=1|k=1|h=0123456789abcdef`), null);
+  assert.equal(parseMemo(ok.replace(`p=${promo.positionPubkey}`, "p=notakey")), null);
+  assert.equal(parseMemo(ok.replace("r=5", "r=-5")), null);
+  assert.equal(parseMemo(ok.replace("h=0123456789abcdef", "h=XYZ")), null);
+  assert.equal(parseMemo(ok.replace("|s=Bar", "")), null);
+  assert.equal(parseMemo(ok.replace("s=Bar", "s= Bar")), null);
+  // Repeated or unknown keys, or fields out of order, don't parse.
+  assert.equal(parseMemo(ok.replace("|s=Bar", "|s=Bar|s=Other")), null);
+  assert.equal(parseMemo(ok.replace("|s=Bar", "|z=1|s=Bar")), null);
+  assert.equal(parseMemo(ok.replace("|r=5|n=1", "|n=1|r=5")), null);
 });
 
 test("coverage in naira against the cap", () => {
@@ -102,20 +133,20 @@ test("coverage in naira against the cap", () => {
   assert.equal(part.full, false);
 });
 
-test("terms v2: a voucher payout adds y, bumps v, and round-trips in the memo", async () => {
+test("a voucher payout adds y, changes the hash, and round-trips in the memo", async () => {
   const v = { ...promo, payout: { kind: "voucher" as const, days: 30 } };
   assert.equal(
     canonicalTerms(v),
-    '{"eventId":"POLY-1473808","k":1796574600,"m":"POLY-7400001","n":100,"outcome":"Arsenal FC win","r":5000,"rules":"ft90","shop":"Chinedu Suya","v":2,"x":1450,"y":"v30"}',
+    '{"k":1796574600,"m":"POLY-7400001","n":100,"r":5000,"rules":"ft90","s":"Chinedu Suya","v":3,"x":1450,"y":"v30"}',
   );
   assert.notEqual(await termsHash(v), await termsHash(promo));
   assert.notEqual(await termsHash(v), await termsHash({ ...v, payout: { kind: "voucher", days: 14 } }));
-  // An explicit cash payout is still terms v1.
-  assert.equal(await termsHash({ ...promo, payout: { kind: "cash" } }), "f8bc241129576b96");
+  // An explicit cash payout hashes like no payout.
+  assert.equal(await termsHash({ ...promo, payout: { kind: "cash" } }), "56c97df9d4f225bc");
   const both = { ...v, minSpendNgn: 3_000 };
   assert.ok(canonicalTerms(both).includes('"q":3000') && canonicalTerms(both).includes('"y":"v30"'));
   const text = await memoText(both);
-  assert.ok(text.includes("|q=3000|y=v30|h="));
+  assert.ok(text.includes("|q=3000|y=v30|s=Chinedu Suya|h="));
   assert.ok(new TextEncoder().encode(text).length < 200);
   const t = parseMemo(text);
   assert.deepEqual([t?.q, t?.y], [3_000, "v30"]);

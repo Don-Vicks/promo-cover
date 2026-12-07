@@ -1,0 +1,21 @@
+{
+  "name": "09-inflated-shop-rate",
+  "about": "Shop writes ₦3,000/$ into the memo and buys 167 contracts: 'full' at its own rate, ₦242,150 at today's ₦1,450.",
+  "input": {
+    "memo": "pc2|m=POLY-7400001|p=GyGKxMyg1p9SsHfm15MkNUu1u9TN2JtTspcdmrtGUdse|r=5000|n=100|x=3000|k=1797179400|s=Chinedu Suya|h=2cc8daf59ebd541c",
+    "signer": "AKnL4NNf3DGWZJS6cPknBuEGnVsV4A4m5tgebLHaRSZ9",
+    "position": {
+      "pubkey": "GyGKxMyg1p9SsHfm15MkNUu1u9TN2JtTspcdmrtGUdse",
+      "ownerPubkey": "AKnL4NNf3DGWZJS6cPknBuEGnVsV4A4m5tgebLHaRSZ9",
+      "marketId": "POLY-7400001",
+      "isYes": true,
+      "contractsMicro": "167000000"
+    },
+    "otherMemos": [],
+    "liveRate": 1450
+  },
+  "expect": {
+    "verdict": "partial",
+    "reason": "inflated-rate"
+  }
+}

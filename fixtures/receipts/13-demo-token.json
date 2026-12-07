@@ -1,0 +1,11 @@
+{
+  "name": "13-demo-token",
+  "about": "A /p/demo?t=… link claiming a fully covered promo for any shop name. Demo links are never 'covered'.",
+  "input": {
+    "demoToken": "eyJzIjoiQ2hpbmVkdSBTdXlhIiwibyI6IkFyc2VuYWwgd2luIiwiaCI6IlRvdHRlbmhhbSBIb3RzcHVyIiwiYSI6IkFyc2VuYWwiLCJrIjoxNzk3MTc5NDAwLCJyIjo1MDAwLCJuIjoxMDAsIngiOjE0NTAsImMiOjEwMDAwMCwiaGFzaCI6IjU2Yzk3ZGY5ZDRmMjI1YmMifQ"
+  },
+  "expect": {
+    "verdict": "demo",
+    "reason": "demo"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "08-position-too-small",
+  "about": "Only 200 contracts ($200 ≈ ₦290,000) behind a ₦500,000 promo.",
+  "input": {
+    "memo": "pc2|m=POLY-7400001|p=GyGKxMyg1p9SsHfm15MkNUu1u9TN2JtTspcdmrtGUdse|r=5000|n=100|x=1450|k=1797179400|s=Chinedu Suya|h=f9300504955eeaae",
+    "signer": "AKnL4NNf3DGWZJS6cPknBuEGnVsV4A4m5tgebLHaRSZ9",
+    "position": {
+      "pubkey": "GyGKxMyg1p9SsHfm15MkNUu1u9TN2JtTspcdmrtGUdse",
+      "ownerPubkey": "AKnL4NNf3DGWZJS6cPknBuEGnVsV4A4m5tgebLHaRSZ9",
+      "marketId": "POLY-7400001",
+      "isYes": true,
+      "contractsMicro": "200000000"
+    },
+    "otherMemos": [],
+    "liveRate": 1450
+  },
+  "expect": {
+    "verdict": "partial",
+    "reason": "short"
+  }
+}

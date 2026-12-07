@@ -1,9 +1,13 @@
-// Server-side reading of a promo receipt from Solana: find the pc1 memo in a
-// transaction and check it against the cover position on Jupiter.
+// Server-side reading of a promo receipt: find the pc2 memo in a transaction,
+// gather what Solana, Jupiter and the FX feed say about its cover, and hand
+// the facts to judgeReceipt (verdict.ts), which decides. Every call here is
+// bounded and time-limited; a failed read becomes "unavailable", never "covered".
 
-import { Connection } from "@solana/web3.js";
-import { getMarket, getPosition, positionContractsMicro, positionOwner, type Market } from "./jupiter";
-import { coverage, MEMO_PROGRAM_ID, parseMemo, type Coverage, type MemoTerms } from "./promo";
+import { Connection, PublicKey, type ParsedTransactionWithMeta } from "@solana/web3.js";
+import { getMarket, getPosition, type Market } from "./jupiter";
+import { ngnPerUsd } from "./fx";
+import { MEMO_PROGRAM_ID, MEMO_TAG, parseMemo, type MemoTerms } from "./promo";
+import { judgeReceipt, type Judgement } from "./verdict";
 
 export type ReceiptView =
   | { kind: "not-found" }
@@ -13,56 +17,96 @@ export type ReceiptView =
       terms: MemoTerms;
       signer: string;
       blockTime: number | null;
-      cover:
-        | { state: "covered"; coverage: Coverage }
-        | { state: "not-covered-yet" }
-        | { state: "mismatch"; reason: string }
-        | { state: "unavailable" };
+      judgement: Judgement;
       market: Pick<Market, "title" | "status" | "result" | "rulesPrimary"> | null;
     };
 
 const SIG = /^[1-9A-HJ-NP-Za-km-z]{80,90}$/;
+/** How many of the signer's latest transactions are searched for other receipts on the same cover. */
+export const HISTORY_WINDOW = 100;
+/** Most candidate receipts fetched in full; more than this and the cover can't be confirmed. */
+const MAX_CANDIDATES = 20;
+const TIMEOUT_MS = 8_000;
 
 export function isSignature(id: string): boolean {
   return SIG.test(id);
 }
 
+function within<T>(p: Promise<T>, ms = TIMEOUT_MS): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error("timeout")), ms);
+  });
+  return Promise.race([p, timeout]).finally(() => clearTimeout(timer));
+}
+
+const feePayer = (tx: ParsedTransactionWithMeta) => tx.transaction.message.accountKeys[0]?.pubkey.toBase58();
+
+/** Keeper memos in a transaction, in order. The parsed form of a memo instruction is its text. */
+function memosOf(tx: ParsedTransactionWithMeta): MemoTerms[] {
+  const out: MemoTerms[] = [];
+  for (const ix of tx.transaction.message.instructions) {
+    if (ix.programId.toBase58() !== MEMO_PROGRAM_ID) continue;
+    const text = "parsed" in ix && typeof ix.parsed === "string" ? ix.parsed : null;
+    const t = text ? parseMemo(text) : null;
+    if (t) out.push(t);
+  }
+  return out;
+}
+
+/**
+ * Other receipts the signer wrote for the same position, from its latest
+ * HISTORY_WINDOW transactions. Null when that can't be read in full: the RPC
+ * failed, this receipt is older than the window, or there are too many to check.
+ */
+async function otherReceipts(rpc: Connection, signer: string, sig: string, position: string): Promise<MemoTerms[] | null> {
+  try {
+    const infos = await within(rpc.getSignaturesForAddress(new PublicKey(signer), { limit: HISTORY_WINDOW }, "confirmed"));
+    if (!infos.some((i) => i.signature === sig)) return null;
+    // The RPC returns each transaction's memo text, so only likely receipts are fetched in full.
+    const candidates = infos
+      .filter((i) => i.signature !== sig && !i.err && i.memo?.includes(`${MEMO_TAG}|`) && i.memo.includes(`|p=${position}|`))
+      .map((i) => i.signature);
+    if (candidates.length === 0) return [];
+    if (candidates.length > MAX_CANDIDATES) return null;
+    const txs = await within(rpc.getParsedTransactions(candidates, { maxSupportedTransactionVersion: 0, commitment: "confirmed" }));
+    const out: MemoTerms[] = [];
+    for (const tx of txs) {
+      if (!tx) return null;
+      // Only receipts this wallet paid for and signed count; anyone can mention a wallet in their own transaction.
+      if (tx.meta?.err || feePayer(tx) !== signer) continue;
+      for (const t of memosOf(tx)) if (t.p === position) out.push(t);
+    }
+    return out;
+  } catch {
+    return null;
+  }
+}
+
 export async function readReceipt(sig: string, apiKey?: string): Promise<ReceiptView> {
   if (!isSignature(sig)) return { kind: "not-found" };
   const rpc = new Connection(process.env.RPC_URL || "https://api.mainnet-beta.solana.com", "confirmed");
-  const tx = await rpc.getParsedTransaction(sig, { maxSupportedTransactionVersion: 0, commitment: "confirmed" });
+  const tx = await within(rpc.getParsedTransaction(sig, { maxSupportedTransactionVersion: 0, commitment: "confirmed" }));
   if (!tx) return { kind: "confirming" };
 
-  const signer = tx.transaction.message.accountKeys[0]?.pubkey.toBase58();
-  let terms: MemoTerms | null = null;
-  for (const ix of tx.transaction.message.instructions) {
-    if (ix.programId.toBase58() !== MEMO_PROGRAM_ID) continue;
-    // The parsed form of a memo instruction is its text.
-    const text = "parsed" in ix && typeof ix.parsed === "string" ? ix.parsed : null;
-    if (text) terms = parseMemo(text);
-    if (terms) break;
-  }
+  const signer = feePayer(tx);
+  const terms = memosOf(tx)[0] ?? null;
   if (!terms || !signer || tx.meta?.err) return { kind: "not-found" };
 
-  const [pos, market] = await Promise.all([
-    getPosition(terms.p, apiKey).then((p) => ({ ok: true as const, p })).catch(() => ({ ok: false as const, p: null })),
-    getMarket(terms.m, apiKey).catch(() => null),
+  const [position, market, others, liveRate] = await Promise.all([
+    within(getPosition(terms.p, apiKey)).catch(() => "unavailable" as const),
+    within(getMarket(terms.m, apiKey)).catch(() => null),
+    otherReceipts(rpc, signer, sig, terms.p),
+    within(ngnPerUsd(), 5_000).catch(() => null),
   ]);
-
-  let cover: Extract<ReceiptView, { kind: "ok" }>["cover"];
-  if (!pos.ok) cover = { state: "unavailable" };
-  else if (!pos.p) cover = { state: "not-covered-yet" };
-  else if (positionOwner(pos.p) && positionOwner(pos.p) !== signer) cover = { state: "mismatch", reason: "The cover belongs to a different wallet than the receipt." };
-  else if (pos.p.marketId && pos.p.marketId !== terms.m) cover = { state: "mismatch", reason: "The cover is on a different market than the receipt." };
-  else if (pos.p.isYes === false) cover = { state: "mismatch", reason: "The cover is on the wrong side of the market." };
-  else cover = { state: "covered", coverage: coverage(terms, positionContractsMicro(pos.p)) };
+  const judgement = await judgeReceipt({ terms, signer, position, others, liveRate });
 
   return {
     kind: "ok",
     terms,
     signer,
     blockTime: tx.blockTime ?? null,
-    cover,
+    judgement,
     market: market ? { title: market.title, status: market.status, result: market.result, rulesPrimary: market.rulesPrimary ?? "" } : null,
   };
 }

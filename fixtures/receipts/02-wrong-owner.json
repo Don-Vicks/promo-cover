@@ -1,0 +1,21 @@
+{
+  "name": "02-wrong-owner",
+  "about": "The receipt points at a position another wallet owns (someone else's cover).",
+  "input": {
+    "memo": "pc2|m=POLY-7400001|p=GyGKxMyg1p9SsHfm15MkNUu1u9TN2JtTspcdmrtGUdse|r=5000|n=100|x=1450|k=1797179400|s=Chinedu Suya|h=f9300504955eeaae",
+    "signer": "AKnL4NNf3DGWZJS6cPknBuEGnVsV4A4m5tgebLHaRSZ9",
+    "position": {
+      "pubkey": "GyGKxMyg1p9SsHfm15MkNUu1u9TN2JtTspcdmrtGUdse",
+      "ownerPubkey": "9hSR6S7WPtxmTojgo6GG3k4yDPecgJY292j7xrsUGWBu",
+      "marketId": "POLY-7400001",
+      "isYes": true,
+      "contractsMicro": "345000000"
+    },
+    "otherMemos": [],
+    "liveRate": 1450
+  },
+  "expect": {
+    "verdict": "mismatch",
+    "reason": "wrong-owner"
+  }
+}

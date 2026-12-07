@@ -1,0 +1,21 @@
+{
+  "name": "04-wrong-market",
+  "about": "The position is on a different market (e.g. a cheaper long shot) than the receipt names.",
+  "input": {
+    "memo": "pc2|m=POLY-7400001|p=GyGKxMyg1p9SsHfm15MkNUu1u9TN2JtTspcdmrtGUdse|r=5000|n=100|x=1450|k=1797179400|s=Chinedu Suya|h=f9300504955eeaae",
+    "signer": "AKnL4NNf3DGWZJS6cPknBuEGnVsV4A4m5tgebLHaRSZ9",
+    "position": {
+      "pubkey": "GyGKxMyg1p9SsHfm15MkNUu1u9TN2JtTspcdmrtGUdse",
+      "ownerPubkey": "AKnL4NNf3DGWZJS6cPknBuEGnVsV4A4m5tgebLHaRSZ9",
+      "marketId": "POLY-7400002",
+      "isYes": true,
+      "contractsMicro": "345000000"
+    },
+    "otherMemos": [],
+    "liveRate": 1450
+  },
+  "expect": {
+    "verdict": "mismatch",
+    "reason": "wrong-market"
+  }
+}

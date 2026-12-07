@@ -1,0 +1,21 @@
+{
+  "name": "15-history-unavailable",
+  "about": "The signer's other receipts couldn't be read (RPC failure, or the receipt is older than the window), so sharing can't be ruled out.",
+  "input": {
+    "memo": "pc2|m=POLY-7400001|p=GyGKxMyg1p9SsHfm15MkNUu1u9TN2JtTspcdmrtGUdse|r=5000|n=100|x=1450|k=1797179400|s=Chinedu Suya|h=f9300504955eeaae",
+    "signer": "AKnL4NNf3DGWZJS6cPknBuEGnVsV4A4m5tgebLHaRSZ9",
+    "position": {
+      "pubkey": "GyGKxMyg1p9SsHfm15MkNUu1u9TN2JtTspcdmrtGUdse",
+      "ownerPubkey": "AKnL4NNf3DGWZJS6cPknBuEGnVsV4A4m5tgebLHaRSZ9",
+      "marketId": "POLY-7400001",
+      "isYes": true,
+      "contractsMicro": "345000000"
+    },
+    "otherMemos": null,
+    "liveRate": 1450
+  },
+  "expect": {
+    "verdict": "unconfirmed",
+    "reason": "history-unavailable"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "11-shared-position-enough",
+  "about": "Same two receipts, but the position holds 690 contracts: enough for both.",
+  "input": {
+    "memo": "pc2|m=POLY-7400001|p=GyGKxMyg1p9SsHfm15MkNUu1u9TN2JtTspcdmrtGUdse|r=5000|n=100|x=1450|k=1797179400|s=Chinedu Suya|h=f9300504955eeaae",
+    "signer": "AKnL4NNf3DGWZJS6cPknBuEGnVsV4A4m5tgebLHaRSZ9",
+    "position": {
+      "pubkey": "GyGKxMyg1p9SsHfm15MkNUu1u9TN2JtTspcdmrtGUdse",
+      "ownerPubkey": "AKnL4NNf3DGWZJS6cPknBuEGnVsV4A4m5tgebLHaRSZ9",
+      "marketId": "POLY-7400001",
+      "isYes": true,
+      "contractsMicro": "690000000"
+    },
+    "otherMemos": [
+      "pc2|m=POLY-7400001|p=GyGKxMyg1p9SsHfm15MkNUu1u9TN2JtTspcdmrtGUdse|r=5000|n=100|x=1450|k=1797179400|s=Mama Put Lekki|h=6dbc47381b2ade97"
+    ],
+    "liveRate": 1450
+  },
+  "expect": {
+    "verdict": "covered",
+    "reason": "ok-shared"
+  }
+}
