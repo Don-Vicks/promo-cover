@@ -68,7 +68,7 @@ export default async function Landing() {
           </nav>
 
           <div className="mx-auto mt-12 max-w-3xl text-center sm:mt-16">
-            <p className="text-[13px] text-on-hero-muted">From London pubs to Lagos viewing centres</p>
+            <p className="text-[13px] text-on-hero-muted">Every bar runs “free if they win”. Only the big ones can insure it.</p>
             <h1 className="mt-4 text-[40px] font-semibold leading-[1.02] tracking-[-0.03em] sm:text-[64px]">
               Big brands insure their promos.
               <br />
