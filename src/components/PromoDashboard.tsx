@@ -3,13 +3,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Check, FastForward, Printer, RotateCcw, Send, Trash2, UserPlus } from "lucide-react";
-import { depositUsd, estimateFeeUsd, nextTopUp } from "@/lib/cover";
+import { depositUsd, estimateFeeUsd, nextTopUp, quote } from "@/lib/cover";
 import { demoPosition, newDemo } from "@/lib/demo";
 import { coverage, pastCutoff, promoPhase, refundsOwedNgn, type BuyEntry, type PromoRecord } from "@/lib/promo";
 import { loadPromo, newId, savePromo } from "@/lib/store";
 import { resultState } from "@/lib/result";
 import { clean, clock, count, kickoffLabel, naira, outcomePhrase, short, until, usd } from "@/lib/format";
 import { titleTeams } from "@/lib/matches";
+import { MICRO } from "@/lib/jupiter";
 import { encodeTicket } from "@/lib/ticket";
 import type { Game } from "@/lib/espn";
 import BuyCover, { LowSolWarning, WalletMultiButton, type CoverTarget } from "./BuyCover";
@@ -139,6 +140,17 @@ export default function PromoDashboard({ id }: { id: string }) {
   const price = pos?.market?.priceUsd ?? null;
   const marketOpen = pos?.market?.status === "open";
   const owed = refundsOwedNgn(promo);
+  // The most the promo can cost: what the cover costs, whatever the score.
+  const spentNgn = pos?.totalCostUsd ? Math.round(((pos.totalCostUsd ?? 0) + (pos.feesPaidUsd ?? 0)) * promo.ngnPerUsd) : 0;
+  let worstNgn: number | null = null;
+  if (cov.full && spentNgn > 0) worstNgn = spentNgn;
+  else if (price && price < 1) {
+    try {
+      worstNgn = quote({ refundPerOrderNgn: promo.refundPerOrderNgn, maxOrders: promo.maxOrders }, Math.round(price * MICRO), promo.ngnPerUsd).costNgn;
+    } catch {
+      worstNgn = null;
+    }
+  }
 
   // What to buy next: the whole shortfall up front, or as orders come in.
   let buyContracts: number | null = null;
@@ -317,6 +329,13 @@ export default function PromoDashboard({ id }: { id: string }) {
               <span className="tabular-nums text-on-hero-muted">of {naira(cov.capNgn)}</span>
             </div>
             <Meter onHero value={cov.capNgn ? cov.coveredNgn / cov.capNgn : 0} className="mt-2" />
+            {worstNgn !== null && (
+              <p className="mt-3 text-sm">
+                <span className="text-on-hero-muted">Your promo budget </span>
+                <span className="font-semibold tabular-nums">{naira(worstNgn)}</span>
+                <span className="text-on-hero-muted">. That is the most you can lose, whatever the score.</span>
+              </p>
+            )}
           </div>
 
           {action && (
