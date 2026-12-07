@@ -133,6 +133,9 @@ export default function Receipt({ promo, onWritten }: { promo: PromoRecord; onWr
             )}
             <p className="mt-4 max-w-xs text-sm">Customers scan this to check your promo is covered. No app or wallet needed.</p>
             <p className="mt-3 font-mono text-[13px] text-muted">Receipt code {hash}</p>
+            <a href={url} target="_blank" rel="noopener" className="mt-2 text-sm font-semibold text-brand-ink underline underline-offset-4">
+              See what customers see
+            </a>
           </div>
           <div className="mt-5 grid grid-cols-2 gap-2.5">
             <Button variant="secondary" onClick={share}>
