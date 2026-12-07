@@ -57,7 +57,12 @@ type Preview = {
   costUsd: number;
   feeUsd: number;
   payoutUsd: number;
+  /** Where the figures came from. Real orders are always Jupiter's; the demo falls back to an estimate. */
+  source?: "jupiter" | "estimate";
 };
+
+/** The System Program address: Jupiter quotes an order for it but returns no transaction to sign. */
+const DEMO_OWNER = "11111111111111111111111111111111";
 
 type Step =
   | { kind: "idle" }
@@ -99,7 +104,8 @@ export default function BuyCover({
   target: CoverTarget;
   title: string;
   /** Called once the order is submitted, and again when its fill status is known. */
-  onBought?: (positionPubkey: string, buy: BuyEntry) => void;
+  /** `fill` is the quoted order a demo pretends was filled, so its position matches the quote. */
+  onBought?: (positionPubkey: string, buy: BuyEntry, fill?: { contracts: number; feeUsd: number }) => void;
   /** "Next: write the receipt" after a fill. */
   onCovered?: () => void;
   /** Demo mode: no wallet, nothing signed or sent; the steps are simulated. */
@@ -123,18 +129,29 @@ export default function BuyCover({
   async function preview() {
     if (demo) {
       setStep({ kind: "building" });
-      await sleep(900);
-      const feeUsd = estimateFeeUsd(target.buyContracts, target.priceUsd);
-      const p: Preview = {
-        transaction: "",
-        context: null,
-        orderPubkey: null,
-        positionPubkey: `demo-position-${target.marketId}`,
-        contracts: target.buyContracts,
-        costUsd: deposit - feeUsd,
-        feeUsd,
-        payoutUsd: target.buyContracts,
-      };
+      // The same server route a wallet uses, with the system address as owner: Jupiter quotes the order
+      // (contracts, fee, payout) but builds no transaction, so nothing can be signed or spent.
+      const res = await fetch("/api/cover/build", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          ownerPubkey: DEMO_OWNER,
+          eventId: target.eventId,
+          marketId: target.marketId,
+          depositUsd: deposit,
+          neededContracts: target.neededContracts,
+        }),
+      }).catch(() => null);
+      const data = res?.ok ? await res.json().catch(() => null) : null;
+      const positionPubkey = `demo-position-${target.marketId}`;
+      let p: Preview;
+      if (data && Number(data.contracts) > 0) {
+        p = { ...(data as Preview), transaction: "", context: null, orderPubkey: null, positionPubkey, source: "jupiter" };
+      } else {
+        // Jupiter unreachable (or a blocked region): our own estimate, labelled as one.
+        const feeUsd = estimateFeeUsd(target.buyContracts, target.priceUsd);
+        p = { transaction: "", context: null, orderPubkey: null, positionPubkey, contracts: target.buyContracts, costUsd: deposit - feeUsd, feeUsd, payoutUsd: target.buyContracts, source: "estimate" };
+      }
       setNow(Date.now());
       return setStep({ kind: "preview", p, at: Date.now() });
     }
@@ -165,7 +182,7 @@ export default function BuyCover({
       onBought?.(p.positionPubkey, entry);
       setStep({ kind: "filling", p, signature: null });
       await sleep(2200);
-      onBought?.(p.positionPubkey, { ...entry, status: "filled" });
+      onBought?.(p.positionPubkey, { ...entry, status: "filled" }, { contracts: p.contracts, feeUsd: p.feeUsd });
       return setStep({ kind: "done", p, signature: null, status: "filled" });
     }
     if (!signTransaction) return setStep({ kind: "error", message: "This wallet can't sign transactions." });
@@ -242,7 +259,7 @@ export default function BuyCover({
             {step.kind === "building" ? "Asking the market for an exact price…" : "Get the exact price"}
           </Button>
           <p className="text-center text-xs text-muted">
-            {demo ? "Demo: the price is live, nothing is bought." : "Nothing is spent until you approve it in your wallet."}
+            {demo ? "Demo: Jupiter quotes the real order, nothing is bought." : "Nothing is spent until you approve it in your wallet."}
           </p>
         </div>
       )}
@@ -272,6 +289,7 @@ export default function BuyCover({
               rows={[
                 ["Contracts", step.p.contracts.toFixed(2)],
                 ["Fee (included)", usd(step.p.feeUsd)],
+                ["Quoted by", step.p.source === "estimate" ? "Keeper’s estimate (Jupiter didn’t answer)" : "Jupiter"],
                 ["Pays out if it happens", usd(step.p.payoutUsd)],
                 ["Position", short(step.p.positionPubkey)],
               ]}
@@ -289,7 +307,7 @@ export default function BuyCover({
           )}
           <p className="text-center text-xs text-muted">
             {expired ? "Prices move, so this one has expired." : step.kind === "preview" ? `Price held for ${secondsLeft}s. ` : ""}
-            {demo ? "Demo: no money moves." : "Real USDC on Solana. Not financial advice."}
+            {demo ? (step.p.source === "estimate" ? "Demo: an estimate, Jupiter didn’t answer. No money moves." : "Demo: Jupiter’s real quote. No money moves.") : "Real USDC on Solana. Not financial advice."}
           </p>
         </div>
       )}

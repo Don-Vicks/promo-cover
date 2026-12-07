@@ -192,11 +192,12 @@ export default function PromoDashboard({ id }: { id: string }) {
         ? "Buy cover"
         : "Top up cover";
 
-  const onBought = (positionPubkey: string, buy: BuyEntry) => {
+  const onBought = (positionPubkey: string, buy: BuyEntry, fill?: { contracts: number; feeUsd: number }) => {
     if (demo && buy.status === "filled" && buyContracts !== null && price) {
-      const fee = estimateFeeUsd(buyContracts, price);
+      // The demo position holds what Jupiter quoted (or the labelled estimate when Jupiter was unreachable).
+      const fee = fill?.feeUsd ?? estimateFeeUsd(buyContracts, price);
       const paid = depositUsd(buyContracts, price);
-      const n = buyContracts;
+      const n = fill?.contracts ?? buyContracts;
       update((p) => ({
         ...p,
         positionPubkey,
