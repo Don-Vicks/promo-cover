@@ -5,6 +5,7 @@
   "scripts": {
     "studio": "node scripts/scan-assets.mjs && remotion studio src/index.tsx",
     "shots": "node scripts/capture.mjs",
+    "record": "node scripts/record.mjs",
     "srt": "node scripts/srt.mjs && node scripts/vo-script.mjs",
     "track": "node scripts/track.mjs",
     "render": "node scripts/track.mjs && node scripts/scan-assets.mjs && remotion render src/index.tsx Demo out/keeper-demo.mp4 --codec h264 --crf 18 --color-space bt709 --browser-executable \"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\" && node scripts/srt.mjs && node scripts/vo-script.mjs",

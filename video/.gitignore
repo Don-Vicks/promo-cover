@@ -2,6 +2,7 @@ node_modules
 out/*.mp4
 out/*.wav
 public/shots/*.png
+public/clips/*.mp4
 public/music.wav
 public/vo.wav
 .remotion

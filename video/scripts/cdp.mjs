@@ -7,9 +7,9 @@ import { join } from "node:path";
 export const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export async function launch(port = 9300 + Math.floor(Math.random() * 600)) {
+export async function launch(port = 9300 + Math.floor(Math.random() * 600), extraArgs = []) {
   const dir = mkdtempSync(join(tmpdir(), "pc-chrome-"));
-  const proc = spawn(CHROME, [`--headless=new`, `--remote-debugging-port=${port}`, `--user-data-dir=${dir}`, "--no-first-run", "--no-default-browser-check", "--hide-scrollbars", "--force-color-profile=srgb", "about:blank"], { stdio: "ignore", detached: true });
+  const proc = spawn(CHROME, [`--headless=new`, `--remote-debugging-port=${port}`, `--user-data-dir=${dir}`, "--no-first-run", "--no-default-browser-check", "--hide-scrollbars", "--force-color-profile=srgb", ...extraArgs, "about:blank"], { stdio: "ignore", detached: true });
   for (let i = 0; i < 60; i++) {
     try {
       const t = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
@@ -27,6 +27,7 @@ class Page {
     this.proc = proc;
     this.id = 0;
     this.waiting = new Map();
+    this.listeners = new Map();
     this.ws = new WebSocket(ws);
     this.ready = new Promise((r) => (this.ws.onopen = r));
     this.ws.onmessage = (e) => {
@@ -35,8 +36,14 @@ class Page {
         const { res, rej } = this.waiting.get(m.id);
         this.waiting.delete(m.id);
         m.error ? rej(new Error(m.error.message)) : res(m.result);
-      }
+      } else if (m.method) for (const fn of this.listeners.get(m.method) ?? []) fn(m.params);
     };
+  }
+  // Subscribe to a CDP event (e.g. "Page.screencastFrame"); returns an unsubscribe function.
+  on(method, fn) {
+    if (!this.listeners.has(method)) this.listeners.set(method, new Set());
+    this.listeners.get(method).add(fn);
+    return () => this.listeners.get(method).delete(fn);
   }
   async send(method, params = {}) {
     await this.ready;
@@ -68,7 +75,7 @@ class Page {
     throw new Error("clickText: not found: " + text);
   }
   async has(text) {
-    return this.eval(`document.body.innerText.includes(${JSON.stringify(text)})`);
+    return this.eval(`(document.body?.innerText ?? "").includes(${JSON.stringify(text)})`);
   }
   async waitFor(text, ms = 15000) {
     const t0 = Date.now();
