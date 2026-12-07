@@ -7,7 +7,9 @@
     "build": "next build --turbopack",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test --experimental-strip-types src/lib/*.test.ts"
+    "test": "node --test --experimental-strip-types src/lib/*.test.ts",
+    "verify": "node scripts/verify.mjs",
+    "verify:receipts": "node --experimental-strip-types scripts/verify-receipts.ts"
   },
   "dependencies": {
     "@solana/wallet-adapter-base": "^0.9.28",

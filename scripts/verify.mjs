@@ -1,0 +1,85 @@
+#!/usr/bin/env node
+// One command for judges: `pnpm verify`.
+// Runs the typecheck, the unit tests, the tampered-receipt fixtures, then checks the
+// README's claims against the live app. `pnpm verify --offline` skips the live checks.
+// Needs Node 22.6+ and the repo's node_modules; no wallet, no keys, no money.
+
+import { spawnSync } from "node:child_process";
+
+const BASE = process.env.KEEPER_URL || "https://keepercover.vercel.app";
+const offline = process.argv.includes("--offline");
+const rows = [];
+const add = (name, ok, detail = "") => rows.push({ name, ok, detail });
+
+function run(name, cmd, args) {
+  const r = spawnSync(cmd, args, { encoding: "utf8", shell: process.platform === "win32" });
+  const out = `${r.stdout ?? ""}${r.stderr ?? ""}`;
+  const pass = out.match(/ℹ pass (\d+)/)?.[1];
+  const fail = out.match(/ℹ fail (\d+)/)?.[1];
+  add(name, r.status === 0, pass ? `${pass} passed, ${fail ?? 0} failed` : r.status === 0 ? "" : out.trim().split("\n").slice(-3).join(" | "));
+}
+
+run("Typecheck (tsc --noEmit)", "npx", ["tsc", "--noEmit", "-p", "."]);
+run("Unit tests (pnpm test)", "pnpm", ["test"]);
+run("Tampered receipts are all rejected", "node", ["--experimental-strip-types", "scripts/verify-receipts.ts"]);
+
+/** POST JSON to the build route and return the parsed reply. */
+async function build(body) {
+  const r = await fetch(`${BASE}/api/cover/build`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  return { status: r.status, json: await r.json().catch(() => ({})) };
+}
+const WALLET = "11111111111111111111111111111111";
+
+const live = [
+  ["The landing page and the no-wallet demo load", async () => {
+    const [a, b] = await Promise.all([fetch(BASE), fetch(`${BASE}/new?demo=1`)]);
+    return [a.ok && b.ok, `${a.status} / ${b.status}`];
+  }],
+  ["The server builds no order without a wallet", async () => {
+    const r = await build({});
+    return [r.status === 400 && /wallet/i.test(r.json.error ?? ""), r.json.error];
+  }],
+  ["A cover over $100 is refused", async () => {
+    const r = await build({ ownerPubkey: WALLET, eventId: "x-event", marketId: "x-market", depositUsd: 101, neededContracts: 100 });
+    return [r.status === 400 && /\$100\b/.test(r.json.error ?? ""), r.json.error];
+  }],
+  ["A cover under Jupiter's $5 minimum is refused", async () => {
+    const r = await build({ ownerPubkey: WALLET, eventId: "x-event", marketId: "x-market", depositUsd: 4, neededContracts: 10 });
+    return [r.status === 400 && /\$5/.test(r.json.error ?? ""), r.json.error];
+  }],
+  ["A market that isn't the match's result market is refused", async () => {
+    const r = await build({ ownerPubkey: WALLET, eventId: "x-event", marketId: "x-market", depositUsd: 10, neededContracts: 20 });
+    return [r.status >= 400 && r.status < 500, `${r.status} ${r.json.error ?? ""}`];
+  }],
+  ["Position lookups validate input before calling Jupiter", async () => {
+    const r = await fetch(`${BASE}/api/cover/position/bad`);
+    const j = await r.json().catch(() => ({}));
+    return [r.status === 400 && /bad position/i.test(j.error ?? ""), j.error];
+  }],
+  ["A made-up receipt link shows no promo", async () => {
+    const r = await fetch(`${BASE}/p/not-a-signature`);
+    return [r.status === 404, String(r.status)];
+  }],
+  ["The demo receipt is labelled as a demo", async () => {
+    const t = Buffer.from(JSON.stringify({ s: "Any Bar", o: "Chelsea win" })).toString("base64url");
+    const html = await (await fetch(`${BASE}/p/demo?t=${t}`)).text();
+    return [/demo/i.test(html) && !/This promo is covered/.test(html), /demo/i.test(html) ? "labelled" : "no label"];
+  }],
+];
+
+if (!offline) {
+  for (const [name, check] of live) {
+    try {
+      const [ok, detail] = await check();
+      add(`Live: ${name}`, ok, detail ?? "");
+    } catch (e) {
+      add(`Live: ${name}`, false, e instanceof Error ? e.message : String(e));
+    }
+  }
+}
+
+const w = Math.max(...rows.map((r) => r.name.length));
+for (const r of rows) console.log(`${r.ok ? "✔" : "✘"}  ${r.name.padEnd(w)}  ${r.detail ?? ""}`);
+const failed = rows.filter((r) => !r.ok).length;
+console.log(`\n${rows.length - failed}/${rows.length} checks passed${offline ? " (live checks skipped)" : ` against ${BASE}`}.`);
+process.exit(failed ? 1 : 0);
