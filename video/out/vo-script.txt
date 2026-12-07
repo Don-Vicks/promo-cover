@@ -1,0 +1,76 @@
+KEEPER · demo voice-over (2:52)
+
+Read to picture. Each line starts at the time shown; the captions on screen are these words, so keep the
+wording. About 345 words. Pace: calm and sure, about 2.5 words a second, a little slower on the numbers
+(half a million naira, three thousand naira, five thousand naira). Leave the pauses between lines.
+Words to say: promo, cover, worst case, before kickoff, safety net. Never say bet, trade or odds.
+Record one take of the whole film as public/vo.wav (44.1 or 48 kHz, mono or stereo, 172 s from 0:00): the next
+render mixes it in and lowers the music. Say "Running on live Solana mainnet prices" at the end: it is a demo.
+
+[0:00.0–0:01.0] X · 1 words in 1.0 s
+  0:00.0  ...
+
+[0:00.2–0:09.8] HOOK · 24 words in 9.6 s
+  0:00.2  A pub in London: free pint if England win.
+  0:04.0  A spot in Lagos: free food if Arsenal win.
+  0:07.0  Same promo. It fills the room.
+
+[0:10.0–0:25.8] PROBLEM · 39 words in 15.8 s
+  0:10.0  The big chains insure it. Heineken did, for England games.
+  0:14.0  The bar in Lagos can't.
+  0:16.0  If Arsenal win and a hundred people ate,
+  0:19.0  that's half a million naira, owed in one night.
+  0:23.0  Nobody insures the bar down the street.
+
+[0:26.0–0:47.8] IDEA · 56 words in 21.8 s
+  0:26.0  Keeper gives it a safety net.
+  0:28.0  Before kickoff, the owner pays a fixed amount
+  0:31.0  for one promise: if Arsenal win, you get half a million.
+  0:36.0  If they win, that pays for the free meals.
+  0:39.0  If they lose, the market keeps the payment, and nobody's owed.
+  0:43.0  Either way, you're out the cover price. Never half a million.
+
+[0:48.0–1:07.8] PRICE · 45 words in 19.8 s
+  0:48.0  Pick the match and the promo.
+  0:51.0  Free meal, or a free drink, or money off.
+  0:55.0  Only orders from three thousand naira count,
+  0:58.0  and winners get a voucher for their next visit,
+  1:01.0  so they come back.
+  1:03.0  Up top: the most you can lose, whatever the score.
+
+[1:08.0–1:23.8] COVER · 25 words in 15.8 s
+  1:08.0  Then buy the cover, from the shop's own wallet.
+  1:12.0  The exact price comes from Jupiter before anything is signed.
+  1:17.0  Promo Cover never holds the money.
+
+[1:24.0–1:41.8] CUSTOMERS · 28 words in 17.8 s
+  1:24.0  The terms are saved on Solana.
+  1:27.0  The poster goes on the counter.
+  1:30.0  One scan, and any customer sees the promo is covered.
+  1:35.0  No app, no wallet, no crypto.
+
+[1:42.0–2:01.8] ORDERS · 31 words in 19.8 s
+  1:42.0  Every order goes in the log.
+  1:45.0  Small orders don't qualify.
+  1:48.0  Each customer gets a ticket on WhatsApp:
+  1:52.0  ticket number one of a hundred.
+  1:55.0  Names stay on the shop's phone, never on-chain.
+
+[2:02.0–2:23.8] SETTLE · 40 words in 21.8 s
+  2:02.0  Full time. Arsenal win.
+  2:05.0  Amaka's ticket turns into a five thousand naira voucher.
+  2:10.0  Next visit, the shop scans it. It works once.
+  2:15.0  The cover paid out, so the vouchers are paid for.
+  2:19.0  If they'd lost, the room was still full.
+
+[2:24.0–2:39.8] SOLANA · 36 words in 15.8 s
+  2:24.0  Why Solana?
+  2:26.0  Covers cost tens of dollars, so fees must be fractions of a cent.
+  2:31.0  Jupiter brings football markets here.
+  2:34.0  The shop keeps its own money.
+  2:36.0  And the promise is public: any phone can check it.
+
+[2:40.0–2:51.8] CLOSE · 20 words in 11.8 s
+  2:40.0  Big brands insure their promos.
+  2:43.0  Now the bar down the street can too.
+  2:46.0  Keeper. Running on live Solana mainnet prices.
