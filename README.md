@@ -67,7 +67,7 @@ pnpm dev       # http://localhost:3000, no keys needed
 |---|---|---|
 | A forged or tampered receipt never shows "covered" | `pnpm verify:receipts` (18 cases in `fixtures/receipts/`: wrong or missing owner, market or side, too small, inflated rate, shared cover, edited memo, demo link…) | `18/18 fixtures match.` |
 | The server builds no order without a wallet | `curl -s -X POST https://keepercover.vercel.app/api/cover/build -H 'content-type: application/json' -d '{}'` | `"Connect a wallet first."` |
-| One promo's cover is capped at $100 | the same, with `{"ownerPubkey":"11111111111111111111111111111111","eventId":"x","marketId":"x","depositUsd":101,"neededContracts":100}` | `"Cover is limited to $100 per purchase during the beta."` |
+| One promo's cover is capped at $100 | the same, with `{"ownerPubkey":"11111111111111111111111111111111","eventId":"x-event","marketId":"x-market","depositUsd":101,"neededContracts":100}` | `"Cover is limited to $100 per purchase during the beta."` |
 | Only the match's own result market can be bought | `pnpm test` (`src/lib/guard.test.ts`: decoy market, another match's eventId, cutoff, client-sent contracts) | `ℹ fail 0` |
 | Cover never pays more than the promo can cost | `pnpm test` (`withinCap` in `src/lib/cover.test.ts`, `guardPreview` in `guard.test.ts`) | `ℹ fail 0` |
 | Inputs are validated before Jupiter is called | `curl -s https://keepercover.vercel.app/api/cover/position/bad` | `"Bad position."` |
