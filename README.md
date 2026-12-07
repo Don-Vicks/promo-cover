@@ -19,7 +19,7 @@ Built for the Solana **Perps & Prediction Markets** hackathon. Every line of cod
 | **Real user and problem?** | A neighbourhood bar or viewing centre that already runs informal "if Arsenal win" promos with no insurance, and can't afford to pay out if Arsenal do win. |
 | **Working end-to-end demo?** | Live on mainnet: set up a promo, see the worst case, buy cover from your own wallet, log orders, publish a receipt customers can check, print the poster, claim the payout and get the refund list. |
 | **Why Solana?** | The shop keeps its own money: the order, the position, the USDC payout and the public receipt are all on Solana, signed by the shop's wallet, and any phone can check the receipt. What isn't on Solana: the liquidity is Polymarket's, routed by Jupiter, and Polymarket decides the result. A Solana-native venue (World) can plug in behind the same interface. |
-| **Quality of execution?** | Hedge-only guard on the server, spending cap, kickoff cutoff, region block, a fallback when the market API is down, and 52 tests on the money maths. |
+| **Quality of execution?** | Hedge-only guard on the server, spending cap, kickoff cutoff, region block, a fallback when the market API is down, and 54 tests on the money maths. |
 
 ## How cover works, in plain words
 
@@ -91,7 +91,7 @@ All of it, from the first commit on 4 Dec:
 - Printable A4 poster with the QR code.
 - Result screen: claim, refund list with CSV, net-cost summary.
 - Safety: spending cap, region block, snapshot fallback, low-SOL warning.
-- 52 tests.
+- 54 tests.
 
 ### Open-source and services used
 

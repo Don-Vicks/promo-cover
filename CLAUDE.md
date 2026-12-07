@@ -11,7 +11,7 @@ A shop runs a match-day promo ("free if Arsenal win") and caps its worst case by
 - SPL Memo receipt and the public `/p/` check page;
 - A4 poster with a QR code;
 - claim, refund list and CSV, net cost;
-- safety guards and 52 tests.
+- safety guards and 54 tests.
 
 **Nothing has run with real money yet** (decision D1 is open). Next: Sunday's live promo (D2), the video, making the repo public, and submitting on Tue 8 Dec. Details are in HANDOFF.md.
 
@@ -30,7 +30,7 @@ A shop runs a match-day promo ("free if Arsenal win") and caps its worst case by
 
 ```bash
 pnpm dev                  # local dev (Turbopack)
-pnpm test                 # node --test on src/lib/*.test.ts (52 tests)
+pnpm test                 # node --test on src/lib/*.test.ts (54 tests)
 npx tsc --noEmit          # typecheck
 vercel deploy --prod --yes   # production deploy (functions pinned to fra1)
 node --experimental-strip-types scripts/snapshot.ts   # refresh fallback match snapshot
