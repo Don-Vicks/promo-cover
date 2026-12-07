@@ -6,7 +6,7 @@
 
 **The match:** Man City v Chelsea, Saturday 12 December, 18:30 WAT, with the promo on **Chelsea win**. Cover **₦95,343 ($70.26)** against a worst case of **₦500,000** (100 orders × ₦5,000). If Chelsea win the cover pays about ₦500,733. All numbers come from the demo recording (`video/public/shots/facts.json`); re-record and they update everywhere. The Madrid bar is illustrative (100 orders × €15). Spain isn't on Keeper's blocklist or Polymarket's restricted list; the UK, US, Korea and Australia are.
 
-**Demo mode:** no real USDC has been spent. Every app shot is demo mode, and the film says so once, on its end card: "App shown in demo mode, on live mainnet prices." The recordings leave out the app's own scattered demo markers ("(demo)" suffixes, demo chips and notices) so the screens read as a real promo would; every number, price and step on them is the app's own. No line claims a real purchase.
+**Demo mode:** no real USDC has been spent. Every app shot is demo mode, and the film says so once, on its end card: "App shown in demo mode, on live mainnet prices." To keep the shots readable, the recordings hide the app's repeated demo labels ("(demo)" suffixes, chips and notices) and disclose demo mode once instead. Nothing else is changed: every number, price and step is what the app showed. No line in the film claims a real purchase.
 
 ## Script
 
