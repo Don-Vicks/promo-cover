@@ -261,19 +261,21 @@ export default function PromoDashboard({ id }: { id: string }) {
 
   // The journey: where this promo is, and the one thing to do now.
   const settled = state === "paid" || state === "didnt" || state === "cancelled";
+  // Taking orders means the poster is up, printed from here or not.
+  const posterDone = !!promo.posterAt || promo.orders.length > 0;
   const now_: StepId = afterKickoff
     ? "result"
     : buyContracts !== null
       ? "cover"
       : promo.positionPubkey && !promo.memoSig
         ? "receipt"
-        : promo.memoSig && !promo.posterAt
+        : promo.memoSig && !posterDone
           ? "poster"
           : "orders";
   const done: Record<StepId, boolean> = {
     cover: !!promo.positionPubkey && buyContracts === null,
     receipt: !!promo.memoSig,
-    poster: !!promo.posterAt,
+    poster: posterDone,
     orders: phase !== "open" || afterKickoff,
     result: settled,
   };
