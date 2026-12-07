@@ -1,6 +1,7 @@
-// Jupiter Prediction refuses buy orders from these countries. Quotes are public
-// market data and stay visible everywhere; buying follows Jupiter's terms.
-export const BLOCKED_COUNTRIES = new Set(["US", "KR", "AU"]);
+// Jupiter Prediction refuses buy orders from US, KR and AU. Polymarket, whose
+// liquidity Jupiter routes to, lists the UK as close-only (no new positions).
+// Quotes are public market data and stay visible everywhere.
+export const BLOCKED_COUNTRIES = new Set(["US", "KR", "AU", "GB"]);
 
 /** Country from Vercel's edge header, or null when unknown (local dev). */
 export function visitorCountry(headers: Headers): string | null {

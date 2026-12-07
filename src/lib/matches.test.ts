@@ -29,6 +29,7 @@ test("falls back to the snapshot, without matches that already kicked off", () =
 test("buying is refused for Jupiter's blocked countries only", () => {
   const h = (c?: string) => new Headers(c ? { "x-vercel-ip-country": c } : {});
   assert.equal(buyingBlocked(h("US")), true);
+  assert.equal(buyingBlocked(h("GB")), true);
   assert.equal(buyingBlocked(h("kr")), true);
   assert.equal(buyingBlocked(h("NG")), false);
   assert.equal(buyingBlocked(h()), false); // local dev: no header
