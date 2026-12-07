@@ -19,8 +19,9 @@ export default async function TicketPage({ params }: { params: Promise<{ token: 
   const t = decodeTicket(token);
   if (!t) notFound();
 
-  const game: Game | null = await gameFor(t.k * 1000, [t.h, t.a]).catch(() => null);
-  const state = ticketState(t.o, game);
+  const game: Game | null = t.dm ? null : await gameFor(t.k * 1000, [t.h, t.a]).catch(() => null);
+  // A demo ticket carries its simulated result instead of the real match.
+  const state = t.dm ? ({ p: "before", w: "won", l: "lost" } as const)[t.dm] : ticketState(t.o, game);
   const h = await headers();
   const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}`;
   const redeemUrl = `${origin}/shop/${t.p}/redeem/${t.c}`;
@@ -30,7 +31,7 @@ export default async function TicketPage({ params }: { params: Promise<{ token: 
 
   const voucher = t.y === "v" && t.d ? t.d : 0;
   const until = voucher ? expiryLabel(t.k, voucher) : "";
-  const expired = voucher > 0 && state === "won" && isVoucherExpired(Date.now(), t.k, voucher);
+  const expired = voucher > 0 && state === "won" && !t.dm && isVoucherExpired(Date.now(), t.k, voucher);
   const wonBand = voucher
     ? expired
       ? { icon: Ban, title: "Voucher expired", line: `This ${naira(t.g)} voucher ran out on ${until}.` }
@@ -54,6 +55,11 @@ export default async function TicketPage({ params }: { params: Promise<{ token: 
             <Badge tone="on-hero">
               Ticket #{count(t.n)} of {count(t.of)}
             </Badge>
+            {t.dm && (
+              <Badge tone="on-hero" className="ml-2">
+                Demo · no money moves
+              </Badge>
+            )}
             <band.icon aria-hidden className="mt-4 size-11" strokeWidth={1.75} />
             <h1 className="mt-3 text-[40px] font-semibold leading-[1.02] tracking-[-0.03em]">{band.title}</h1>
             <p className="mt-2 text-[15px] opacity-85">{band.line}</p>

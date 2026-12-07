@@ -20,6 +20,7 @@ export type Ticket = {
   y?: "c" | "v"; // payout: cash back (default) or a voucher for the next visit
   d?: number; // voucher days after the match
   rc?: string; // receipt (memo signature), when the shop has one
+  dm?: "p" | "w" | "l"; // demo only: simulated result (pending, won, lost); the page says it is a demo
 };
 
 const b64url = (s: string) => {
@@ -50,6 +51,7 @@ export function decodeTicket(raw: string | undefined | null): Ticket | null {
     if (t.y !== undefined && t.y !== "c" && t.y !== "v") return null;
     if (t.y === "v" && !(Number.isInteger(t.d) && (t.d as number) >= 1 && (t.d as number) <= 365)) return null;
     if (t.y !== "v" && t.d !== undefined) return null;
+    if (t.dm !== undefined && t.dm !== "p" && t.dm !== "w" && t.dm !== "l") return null;
     return t;
   } catch {
     return null;

@@ -41,3 +41,8 @@ test("voucher tickets round-trip; bad voucher fields are refused", () => {
   assert.equal(decodeTicket(encodeTicket({ ...T, y: "x" as "c" })), null);
   assert.equal(decodeTicket(encodeTicket({ ...T, d: 30 })), null);
 });
+
+test("demo tickets carry a simulated result; junk is refused", () => {
+  assert.deepEqual(decodeTicket(encodeTicket({ ...T, dm: "w" })), { ...T, dm: "w" });
+  assert.equal(decodeTicket(encodeTicket({ ...T, dm: "x" as "w" })), null);
+});
