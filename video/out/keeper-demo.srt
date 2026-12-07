@@ -4,11 +4,11 @@
 
 2
 00:00:00,300 --> 00:00:03,400
-London: free pint if England win.
+Lagos: free food if Chelsea win.
 
 3
 00:00:03,400 --> 00:00:06,000
-Lagos: free food if Chelsea win.
+London: free pint if England win.
 
 4
 00:00:06,000 --> 00:00:07,800
@@ -16,7 +16,7 @@ Same promo. It fills the room.
 
 5
 00:00:08,200 --> 00:00:11,400
-The big chains insure it.
+Big businesses cover it: insurance, or a prediction market.
 
 6
 00:00:11,400 --> 00:00:14,800
@@ -36,7 +36,7 @@ If Chelsea win, it owes ₦500,000. Tonight.
 
 10
 00:00:25,200 --> 00:00:28,400
-Keeper: cover for the promo, before kickoff.
+Keeper: prediction-market cover for the promo.
 
 11
 00:00:28,400 --> 00:00:31,800
@@ -136,7 +136,7 @@ The shop keeps its own money.
 
 35
 00:01:48,200 --> 00:01:50,600
-Big brands insure their promos.
+Big businesses cover their promos.
 
 36
 00:01:50,600 --> 00:01:52,800

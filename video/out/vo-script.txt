@@ -1,7 +1,7 @@
 KEEPER · demo voice-over (1:55)
 
 Read to picture. Each line starts at the time shown; the captions on screen are these words, so keep the
-wording. About 241 words. Pace: calm and sure, about 2.5 words a second, a little slower on the numbers
+wording. About 244 words. Pace: calm and sure, about 2.5 words a second, a little slower on the numbers
 (₦500,000, the cover price). Leave the pauses between lines.
 Words to say: promo, cover, before kickoff. Never say bet, gamble, trade or odds.
 Record one take of the whole film as public/vo.wav (44.1 or 48 kHz, mono or stereo, 115 s from 0:00): the next
@@ -11,12 +11,12 @@ render mixes it in and lowers the music. Say "Running on live Solana mainnet pri
   0:00.0  ...
 
 [0:00.3–0:07.8] HOOK · 18 words in 7.5 s
-  0:00.3  London: free pint if England win.
-  0:03.4  Lagos: free food if Chelsea win.
+  0:00.3  Lagos: free food if Chelsea win.
+  0:03.4  London: free pint if England win.
   0:06.0  Same promo. It fills the room.
 
-[0:08.2–0:14.8] BRANDS · 12 words in 6.6 s
-  0:08.2  The big chains insure it.
+[0:08.2–0:14.8] BRANDS · 16 words in 6.6 s
+  0:08.2  Big businesses cover it: insurance, or a prediction market.
   0:11.4  If the team wins, someone else pays.
 
 [0:15.2–0:24.8] BAR · 18 words in 9.6 s
@@ -24,8 +24,8 @@ render mixes it in and lowers the music. Say "Running on live Solana mainnet pri
   0:17.8  A hundred orders at ₦5,000 each.
   0:21.2  If Chelsea win, it owes ₦500,000. Tonight.
 
-[0:25.2–0:41.8] IDEA · 39 words in 16.6 s
-  0:25.2  Keeper: cover for the promo, before kickoff.
+[0:25.2–0:41.8] IDEA · 38 words in 16.6 s
+  0:25.2  Keeper: prediction-market cover for the promo.
   0:28.4  The bar pays a fixed price on Jupiter's market.
   0:31.8  If Chelsea win, the market pays for the free meals.
   0:35.2  If they don't, the cover expires. Nobody's owed.
@@ -64,6 +64,6 @@ render mixes it in and lowers the music. Say "Running on live Solana mainnet pri
   1:45.0  The shop keeps its own money.
 
 [1:48.2–1:54.8] CLOSE · 20 words in 6.6 s · reads quick: keep it brisk
-  1:48.2  Big brands insure their promos.
+  1:48.2  Big businesses cover their promos.
   1:50.6  Now the bar down the street can too.
   1:52.8  Keeper. Running on live Solana mainnet prices.
