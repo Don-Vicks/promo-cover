@@ -44,18 +44,18 @@ export const FACTS = {
 export const fill = (s: string) => s.replace(/\{(\w+)\}/g, (_, k: string) => String((FACTS as Record<string, unknown>)[k] ?? k));
 
 const RAW: Caption[] = [
-  { beat: "hook", from: 0.3, to: 3.4, text: "London: *free pint* if England win." },
-  { beat: "hook", from: 3.4, to: 6.0, text: "Lagos: *free food* if {team} win." },
+  { beat: "hook", from: 0.3, to: 3.4, text: "Lagos: *free food* if {team} win." },
+  { beat: "hook", from: 3.4, to: 6.0, text: "London: *free pint* if England win." },
   { beat: "hook", from: 6.0, to: 7.8, text: "Same promo. It *fills the room.*" },
 
-  { beat: "brands", from: 8.2, to: 11.4, text: "The big chains *insure* it." },
+  { beat: "brands", from: 8.2, to: 11.4, text: "Big businesses cover it: *insurance,* or a *prediction market.*" },
   { beat: "brands", from: 11.4, to: 14.8, text: "If the team wins, *someone else pays.*" },
 
   { beat: "bar", from: 15.2, to: 17.8, text: "The bar in Lagos *can't.*" },
   { beat: "bar", from: 17.8, to: 21.2, text: "A hundred orders at *₦5,000* each." },
   { beat: "bar", from: 21.2, to: 24.8, text: "If {team} win, it owes *{worst}.* Tonight." },
 
-  { beat: "idea", from: 25.2, to: 28.4, text: "Keeper: cover for the promo, *before kickoff.*" },
+  { beat: "idea", from: 25.2, to: 28.4, text: "Keeper: *prediction-market cover* for the promo." },
   { beat: "idea", from: 28.4, to: 31.8, text: "The bar pays a *fixed price* on Jupiter's market." },
   { beat: "idea", from: 31.8, to: 35.2, text: "If {team} win, the market pays for *the free meals.*" },
   { beat: "idea", from: 35.2, to: 38.4, text: "If they don't, the cover expires. *Nobody's owed.*" },
@@ -87,7 +87,7 @@ const RAW: Caption[] = [
   { beat: "solana", from: 102.6, to: 105.0, text: "*Jupiter* brings the markets.", onScreen: true },
   { beat: "solana", from: 105.0, to: 107.8, text: "The shop keeps *its own money.*", onScreen: true },
 
-  { beat: "close", from: 108.2, to: 110.6, text: "Big brands *insure* their promos.", onScreen: true },
+  { beat: "close", from: 108.2, to: 110.6, text: "Big businesses *cover* their promos.", onScreen: true },
   { beat: "close", from: 110.6, to: 112.8, text: "Now the bar down the street *can too.*", onScreen: true },
   { beat: "close", from: 112.8, to: 114.8, text: "*Keeper.* Running on live Solana mainnet prices.", onScreen: true },
 ];

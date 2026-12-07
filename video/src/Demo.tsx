@@ -74,21 +74,22 @@ const Hook: React.FC = () => (
   <Center>
     <div style={{ display: "flex", gap: 90 }}>
       <Rise at={0.1}>
-        <Board city="London" lines={<span>Free pint<br />if <span style={{ color: "#f6c66a" }}>England</span> win</span>} />
+        <Board city="Lagos" lines={<span>If <span style={{ color: "#8fb7ff" }}>{FACTS.team}</span> win,<br />your food<br />is free</span>} />
       </Rise>
       <Rise at={3.3}>
-        <Board city="Lagos" lines={<span>If <span style={{ color: "#8fb7ff" }}>{FACTS.team}</span> win,<br />your food<br />is free</span>} />
+        <Board city="London" lines={<span>Free pint<br />if <span style={{ color: "#f6c66a" }}>England</span> win</span>} />
       </Rise>
     </div>
   </Center>
 );
 
-// ---------------------------------------------------------------- 2 · the big chains are insured
+// ---------------------------------------------------------------- 2 · big businesses cover it
 
+// Sources: README "The behaviour is real" (WBUR, Covers, Kalshi News, SF Standard).
 const BRANDS = [
-  { name: "Heineken", line: "Free pints if England won" },
-  { name: "Stonegate", line: "Free drinks if England won" },
-  { name: "Jordan's", line: "Refunds if the Red Sox won" },
+  { name: "Jordan's", line: "Red Sox refunds · insured" },
+  { name: "Mattress Mack", line: "Astros refunds · hedged on Kalshi" },
+  { name: "US bars", line: "Free if they win · hedged on Kalshi" },
 ];
 const Tile: React.FC<{ name: string; line?: string; ok: boolean; at: number; w?: number }> = ({ name, line, ok, at, w = 480 }) => {
   const pop = useIn(at + 0.5, 0.5);
@@ -107,7 +108,7 @@ const Tile: React.FC<{ name: string; line?: string; ok: boolean; at: number; w?:
 const Brands: React.FC = () => (
   <Center gap={70}>
     <Rise at={0}>
-      <Label>The big chains</Label>
+      <Label>Big businesses</Label>
     </Rise>
     <div style={{ display: "flex", gap: 60 }}>
       {BRANDS.map((b, i) => (
@@ -115,7 +116,7 @@ const Brands: React.FC = () => (
       ))}
     </div>
     <Rise at={3.4}>
-      <div style={{ fontSize: 40, color: D.good, fontWeight: 600 }}>Insured. If the team wins, someone else pays.</div>
+      <div style={{ fontSize: 40, color: D.good, fontWeight: 600 }}>Covered. If the team wins, someone else pays.</div>
     </Rise>
   </Center>
 );
@@ -373,7 +374,7 @@ const Close: React.FC = () => {
   return (
     <AbsoluteFill>
       <Center gap={30} style={{ opacity: out, paddingBottom: 60 }}>
-        <Big at={0.2} text="Big brands *insure* their promos." size={92} />
+        <Big at={0.2} text="Big businesses *cover* their promos." size={92} />
         <Big at={2.4} text="Now the bar down the street *can too.*" size={92} />
       </Center>
       <Center gap={28} style={{ opacity: logo, paddingBottom: 60 }}>
@@ -383,6 +384,7 @@ const Close: React.FC = () => {
           </div>
           <div style={{ fontSize: 150, fontWeight: 700, letterSpacing: "-0.04em" }}>Keeper</div>
         </div>
+        <div style={{ fontSize: 46, fontWeight: 600, color: D.accent }}>Prediction-market cover for match-day promos</div>
         <div style={{ fontFamily: mono, fontSize: 40, color: D.ink2 }}>promo-cover.vercel.app</div>
         <div style={{ fontSize: 32, color: D.muted }}>Running on live Solana mainnet prices.</div>
         <DemoTag style={{ marginTop: 10 }} />
