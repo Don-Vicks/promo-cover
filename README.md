@@ -1,8 +1,10 @@
 # Keeper
 
-**Big brands insure their match-day promos. Now a neighbourhood bar can too.**
+**Prediction markets as cover for match-day promos.** A bar hedges its "free if Chelsea win" promo on a Solana prediction market, so a win can't sink it.
 
-On match night, a pub in London puts up a board: "Free pint if England win." A suya spot in Yaba puts up the same kind of board: "If Arsenal win, your food is free." It's how both fill the room. The big London chains insure promos like this; Heineken did for England games. The spot in Yaba can't: no insurer covers a small bar, so if Arsenal win, 100 orders at ₦5,000 is ₦500,000 owed in one night. Keeper gives that bar the same safety net: before kickoff, the owner buys cover on that same result, from their own wallet, on a prediction market on Solana. If Arsenal win, the cover pays for the free meals. If they lose, the room was full anyway. Either way, the cost was fixed before kickoff. The terms go on Solana as a receipt, and the poster's QR code lets any customer check the promo is really covered.
+Track wedge: new, non-speculative demand for prediction markets. Real businesses hedging a real, capped cost, from the wallet the owner already uses.
+
+On match night, a suya spot in Yaba puts up a board: "If Arsenal win, your food is free." Pubs in London do the same with "free pint if England win". It's how they fill the room. Big businesses cover promos like this: Jordan's Furniture insured its Red Sox refund promo, and Mattress Mack hedged his Astros refund promo with a $516,000 prediction-market trade. The spot in Yaba can't: promo insurance starts at a few hundred pounds per policy, so if Arsenal win, 100 orders at ₦5,000 is ₦500,000 owed in one night. Keeper gives that bar the same safety net: before kickoff, the owner buys cover on that same result, from their own wallet, on a prediction market on Solana. If Arsenal win, the cover pays for the free meals. If they lose, the room was full anyway. Either way, the cost was fixed before kickoff. The terms go on Solana as a receipt, and the poster's QR code lets any customer check the promo is really covered.
 
 **Customers never need a wallet, crypto or SOL.** Only the shop owner uses a wallet.
 
@@ -16,7 +18,7 @@ Built for the Solana **Perps & Prediction Markets** hackathon. Every line of cod
 |---|---|
 | **Real user and problem?** | A neighbourhood bar or viewing centre that already runs informal "if Arsenal win" promos with no insurance, and can't afford to pay out if Arsenal do win. |
 | **Working end-to-end demo?** | Live on mainnet: set up a promo, see the worst case, buy cover from your own wallet, log orders, publish a receipt customers can check, print the poster, claim the payout and get the refund list. |
-| **Why Solana?** | Small covers ($5–$100) only make sense where fees are a fraction of a cent. The prediction market, the USDC payout and the public receipt are all on Solana, so the shop never hands its money to anyone. |
+| **Why Solana?** | The shop keeps its own money: the order, the position, the USDC payout and the public receipt are all on Solana, signed by the shop's wallet, and any phone can check the receipt. What isn't on Solana: the liquidity is Polymarket's, routed by Jupiter, and Polymarket decides the result. A Solana-native venue (World) can plug in behind the same interface. |
 | **Quality of execution?** | Hedge-only guard on the server, spending cap, kickoff cutoff, region block, a fallback when the market API is down, and 52 tests on the money maths. |
 
 ## How cover works, in plain words
@@ -30,15 +32,17 @@ Buying cover is paying the market a fixed amount now, for one promise: **"If Ars
 
 Under the hood: each "Arsenal win · Yes" share on Jupiter's prediction market pays $1 if Arsenal win. Keeper turns the shop's worst case into dollars (₦500,000 ≈ $367), buys that many shares at Jupiter's exact price from the shop's own wallet, and refuses to buy more than the promo can cost. The shares stay in the shop's wallet; the winnings land there too.
 
-**Where it works:** wherever Jupiter's prediction markets take buyers. Not the UK today (Polymarket, behind Jupiter, restricts it), so the live example is Lagos; London pubs show the habit is everywhere.
+**Where it works:** wherever Jupiter's prediction markets take buyers. Polymarket, whose liquidity Jupiter routes to, lists the UK as close-only and does not list Nigeria ([geoblock list](https://docs.polymarket.com/api-reference/geoblock), checked 7 Dec 2026). Keeper blocks buying from the US, South Korea, Australia and the UK, so the live example is Lagos.
+
+**When cover is worth it, and when it isn't.** Cover never lowers the expected cost; it removes the swing. It fits rare results with a big headline (the underdog, a draw). For the favourite, cover costs about as much as giving the promo away, and Keeper says so: "Cover isn't worth it here. Pick a less likely result, or run a plain discount."
 
 ## The user and the problem
 
 **The spot.** Mama Tee runs a small viewing centre in Yaba. On big match nights her board says "If Arsenal win, your food is free." Neighbourhood spots everywhere do some version of it: free food, a discount, a free drink, money back.
 
-**Heineken and Stonegate gave free pints if England won. Jordan's Furniture refunded customers if the Red Sox won, and insured it. The bar down the street can't buy that cover. Now it can.** Sources: [Stonegate](https://www.stonegategroup.co.uk/?p=8387), [Greene King](https://uk.news.yahoo.com/free-pint-nottinghamshires-greene-king-125631977.html) and [Heineken's HeineCare](https://lbbonline.com/news/heineken-unveils-the-worlds-first-beer-insurance-scheme-to-protect-football-fans-against-spillages); [Jordan's Furniture, Fortune](https://fortune.com/2026/04/04/connecticut-jordans-furniture-uconn-march-madness/); [how prize indemnity cover works, Hub International](https://www.hubinternational.com/blog/2023/01/prize-indemnity-insurance/).
+**The behaviour is real.** Jordan's Furniture refunded customers if the Red Sox won, and insured it. Mattress Mack hedged his Astros refund promo on Kalshi. In 2026, bars in DC, San Francisco and New York (TallBoy, The Blue Light, The Jeffrey) hedged their "free if they win" promos on Kalshi. Kalshi is US-only; Keeper brings the same cover to bars outside the US, and runs the promo around it. Sources: [Jordan's, WBUR](https://www.wbur.org/news/2007/10/24/sofas-beds-rest-on-red-sox); [Mattress Mack on Kalshi, Covers](https://www.covers.com/industry/mattress-mack-places-516k-kalshi-trade-on-astros-to-win-world-series-sept-30-2026); [The Jeffrey, Kalshi News](https://news.kalshi.com/p/kalshi-jeffrey-bar-hedge-knicks-nba-finals-small-business); [The Blue Light, SF Standard](https://sfstandard.com/2026/07/06/san-francisco-world-cup-kalshi-promotion/); [free-pint promos, Stonegate](https://www.stonegategroup.co.uk/?p=8387).
 
-**The problem.** It's informal. Big brands that run prize promos pay an insurer to cover them; no insurer covers a ₦500,000 promo at a neighbourhood spot on a Sunday. If Arsenal win and 100 people ate at ₦5,000, she owes ₦500,000 in one night. So she keeps the promo tiny, or quietly drops it, and the customers who believed her feel cheated.
+**The problem.** It's informal. Big brands that run prize promos pay an insurer to cover them, but promo insurance has minimum premiums of a few hundred pounds and takes days to arrange; nobody writes it for a ₦500,000 promo at a neighbourhood spot on a Sunday. If Arsenal win and 100 people ate at ₦5,000, she owes ₦500,000 in one night. So she keeps the promo tiny, or quietly drops it, and the customers who believed her feel cheated.
 
 **Keeper.** Before kickoff she enters the promo, sees her worst case, and buys cover on that same result from her own wallet, on a prediction market on Solana. The cover is sized to the promo and can never be bigger. She prints the poster; anyone can scan its QR code and see the cover is real.
 
@@ -159,7 +163,7 @@ Refresh the bundled fallback snapshot with `node --experimental-strip-types scri
 - **Pick a promo the shop can afford to cover.** At even chances, covering a free ₦5,000 meal costs about half of it. A free drink or "20% off" is far cheaper to cover, and the quote shows how many extra orders pay for the cover.
 - **The shop needs USDC and a little SOL** on Solana for now, bought through a P2P desk or an exchange. A naira on-ramp is future work.
 - **Orders live in one browser** for the hackathon. The cover and the receipt are on-chain; a server-side order log is future work.
-- **Permits.** A promotion that depends on chance may need a permit where the shop trades (in Nigeria, possibly the NLRC or a state lottery board). Keeper doesn't handle that.
+- **Permits.** A promotion that depends on chance may need a permit where the shop trades (in Lagos, the Lagos State Lotteries and Gaming Authority; since the Supreme Court's November 2024 judgment, lotteries and gaming are regulated by each state). Keeper doesn't handle that.
 - **Where cover can be bought.** Cover comes from Polymarket liquidity through Jupiter. Whether those terms allow buyers in Nigeria hasn't been confirmed yet.
 - **Jupiter's API is in beta** and doesn't take buy orders from the US, South Korea or Australia.
 - Not financial advice.
