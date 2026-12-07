@@ -44,7 +44,7 @@ Before kickoff, she buys cover on Jupiter's market.
 
 12
 00:00:27,000 --> 00:00:29,500
-If Chelsea win, the market pays ₦501,350.
+If Chelsea win, the market pays ₦500,733.
 
 13
 00:00:29,500 --> 00:00:33,000
@@ -52,7 +52,7 @@ If not, the cover expires. She had a full house.
 
 14
 00:00:33,000 --> 00:00:36,000
-Her worst case: ₦95,460. Not ₦500,000.
+Her worst case: ₦95,343. Not ₦500,000.
 
 15
 00:00:36,500 --> 00:00:38,500

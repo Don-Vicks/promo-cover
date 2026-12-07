@@ -288,3 +288,33 @@ export const Shield: React.FC<{ ok: boolean; size?: number; pop?: number }> = ({
     {ok ? <path d="M21 32 L29 40 L44 24" fill="none" stroke={D.good} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /> : <path d="M23 23 L41 41 M41 23 L23 41" stroke={D.bad} strokeWidth="5" strokeLinecap="round" />}
   </svg>
 );
+
+/** The headline of each app shot, at the top, as in Aftercall's film: what the shot proves, in a few words. It sits on
+ *  a band of the ground colour so it stays readable over a zoomed screen. `at` is seconds on the whole film; an empty
+ *  text ends the previous line. */
+export const Headline: React.FC<{ lines: { at: number; text: string }[] }> = ({ lines }) => {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const live = lines.findIndex((l, i) => f >= sec(l.at) && f < sec(lines[i + 1]?.at ?? 1e9));
+  const cur = lines[live];
+  const band = cur?.text ? Math.min(interpolate(f, [sec(cur.at), sec(cur.at) + 8], [0, 1], clamp), interpolate(f, [sec(lines[live + 1]?.at ?? 1e9) - 8, sec(lines[live + 1]?.at ?? 1e9)], [1, lines[live + 1]?.text ? 1 : 0], clamp)) : 0;
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none" }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 200, opacity: band, background: `linear-gradient(${D.ground} 0%, ${D.ground} 55%, transparent 100%)` }} />
+      {lines.map((l, i) => {
+        if (!l.text) return null;
+        const a = sec(l.at), b = sec(lines[i + 1]?.at ?? 1e9);
+        if (f < a - 1 || f > b) return null;
+        const enter = spring({ frame: f - a, fps, config: { damping: 200 }, durationInFrames: 14 });
+        const leave = interpolate(f, [b - 7, b], [1, 0], clamp);
+        return (
+          <div key={i} style={{ position: "absolute", left: 0, right: 0, top: 42, display: "flex", justifyContent: "center", opacity: enter * leave, transform: `translateY(${(1 - enter) * 14}px)` }}>
+            <div style={{ fontFamily: sans, fontWeight: 700, fontSize: 60, letterSpacing: "-0.025em", color: D.ink, whiteSpace: "nowrap" }}>
+              <Marked text={l.text} />
+            </div>
+          </div>
+        );
+      })}
+    </AbsoluteFill>
+  );
+};

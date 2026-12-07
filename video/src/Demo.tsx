@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, Audio, Freeze, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
 import assets from "./assets.json";
 import facts from "../public/shots/facts.json";
-import { onBeat, Camera, D, Device, Ground, Kinetic, Label, Marked, Rise, STAGE, Shield, clamp, device, ease, markAt, onStage, sec, useIn, useOut } from "./kit";
+import { onBeat, Camera, D, Device, Ground, Headline, Kinetic, Label, Marked, Rise, STAGE, Shield, clamp, device, ease, markAt, onStage, sec, useIn, useOut } from "./kit";
 import { BEATS, CAPTIONS, DROP, END, FACTS, cue, naira, type Beat } from "./script";
 import { C, FPS, loadFonts, mono, sans } from "./theme";
 
@@ -430,11 +430,26 @@ const Close: React.FC = () => {
         </div>
         <div style={{ fontSize: 46, fontWeight: 600, color: D.accent }}>Prediction-market cover for match-day promos</div>
         <div style={{ fontFamily: mono, fontSize: 40, color: D.ink2 }}>keepercover.vercel.app</div>
-        <div style={{ fontSize: 32, color: D.muted }}>Running on live Solana mainnet prices.</div>
+        <div style={{ fontSize: 32, color: D.muted }}>App shown in demo mode, on live Solana mainnet prices.</div>
       </Center>
     </AbsoluteFill>
   );
 };
+
+/** The headline over each app shot (film seconds). The captions under it narrate; this says what the shot proves. */
+const at = (beat: Beat, i: number) => BEATS[beat][0] + cue(beat, i);
+const HEADLINES = [
+  { at: at("setup", 0), text: "Set up in *two minutes.*" },
+  { at: at("setup", 2), text: "A real price from *Jupiter's market.*" },
+  { at: DROP, text: `Worst case: *${FACTS.cover}, locked in.*` },
+  { at: at("customer", 0), text: "Customers can *check it's real.*" },
+  { at: at("customer", 1), text: "One *ticket* per order." },
+  { at: at("customer", 2), text: "Names stay *off-chain.*" },
+  { at: at("fulltime", 0), text: `${FACTS.team} win. *The market pays.*` },
+  { at: at("fulltime", 1), text: "A voucher, *good once.*" },
+  { at: at("fulltime", 2), text: `Her cost: *the cover, ${FACTS.cover}.*` },
+  { at: BEATS.fulltime[1], text: "" },
+];
 
 export const Demo: React.FC = () => {
   loadFonts();
@@ -447,9 +462,9 @@ export const Demo: React.FC = () => {
       <At beat="fulltime"><FullTime /></At>
       <At beat="solana"><Solana /></At>
       <At beat="close"><Close /></At>
+      <Headline lines={HEADLINES} />
       <Kinetic lines={CAPTIONS} />
-      {assets.music && <Audio src={staticFile("music.wav")} volume={assets.vo ? 0.3 : 0.5} />}
-      {assets.vo && <Audio src={staticFile("vo.wav")} volume={1} />}
+      {assets.music && <Audio src={staticFile("music.wav")} volume={0.5} />}
     </Ground>
   );
 };

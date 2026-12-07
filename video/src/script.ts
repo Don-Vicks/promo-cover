@@ -1,10 +1,10 @@
 import facts from "../public/shots/facts.json";
 
 /**
- * The demo film's voice-over (docs/pitch-script.md), one phrase per caption, at about 2.9 words a second. Seconds on the whole film.
+ * The demo film's narration (docs/pitch-script.md): no voice, the captions tell the story, one phrase each. Seconds on the whole film.
  * `*word*` marks the words that light up. `{team}`, `{cover}`, `{payout}`, `{worst}`, `{usd}` and `{match}` are
  * filled from public/shots/facts.json (the live demo capture), so captions, graphics and screens show the same
- * numbers. scripts/srt.mjs and scripts/vo-script.mjs read the captions from here (filling them with
+ * numbers. scripts/srt.mjs reads the captions from here (filling them with
  * scripts/fill.mjs), so keep each caption on one line in the form: { beat: "x", from: 0, to: 1, text: "..." }.
  */
 export const BEATS = {
