@@ -333,7 +333,7 @@ export default function PromoBuilder({
                   size="xl"
                   label="The most you can lose"
                   value={naira(q.worstCaseCoveredNgn)}
-                  caption={`Without cover, a win could cost you ${naira(q.capNgn)}. With cover, it's ${naira(q.worstCaseCoveredNgn)}, whatever the score.`}
+                  caption={`Without cover, it could cost you ${naira(q.capNgn)} if ${outcomePhrase(outcomeName(match, outcome.label))}. With cover, it's ${naira(q.worstCaseCoveredNgn)}, whatever the score.`}
                 />
                 <p className="mt-2 text-[13px] text-on-hero-muted">
                   {mode === "upfront"
