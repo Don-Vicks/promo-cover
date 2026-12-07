@@ -1,6 +1,6 @@
 import React from "react";
-import { AbsoluteFill, Easing, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
-import facts from "../public/shots/facts.json";
+import { AbsoluteFill, Easing, Freeze, interpolate, OffthreadVideo, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import clips from "../public/clips/clips.json";
 import { C, FPS, mono, sans } from "./theme";
 
 export const sec = (s: number) => Math.round(s * FPS);
@@ -90,49 +90,181 @@ export const Kinetic: React.FC<{ lines: Cap[] }> = ({ lines }) => {
   );
 };
 
-// ---------------------------------------------------------------- real app crops
+// ---------------------------------------------------------------- the real app, screen-recorded
 
-type Rect = { x: number; y: number; w: number; h: number };
-const RECTS = facts.rects as unknown as Record<string, { vp: { w: number; h: number } }>;
+/** Screen recordings of the live app in demo mode (scripts/record.mjs): public/clips/<name>.mp4 + clips.json. */
+type Box = { x: number; y: number; w: number; h: number };
+type ClipMeta = {
+  device: "browser" | "phone";
+  w: number;
+  h: number;
+  frames: number;
+  url: string;
+  marks: Record<string, Box & { f: number }>;
+  taps: { f: number; x: number; y: number }[];
+  pointer: number[][];
+};
+const CLIPS = clips as unknown as Record<string, ClipMeta>;
+export type ClipName = keyof typeof clips;
 
-/**
- * One element of a real screenshot (public/shots/<name>.png), cropped to `r` (CSS px of the page) and shown
- * `width` px wide: rounded, lifted, no dimming. A gentle push-in over `push` seconds.
- */
-export const Crop: React.FC<{ name: string; r: Rect; width: number; push?: number; radius?: number; style?: React.CSSProperties }> = ({ name, r, width, push = 4, radius = 22, style }) => {
+/** The band above the captions (bottom ~150 px stay clear): every app device lives on this stage. */
+export const STAGE = { w: 1920, h: 930, cx: 960, cy: 452 };
+const BAR = 44; // browser title bar
+const BEZEL = 13; // phone bezel
+
+/** Where a device sits on the stage: outer box (x, y, w, h), its screen's corner (sx, sy) and CSS px → stage px (k). */
+export type Dev = { kind: "browser" | "phone"; x: number; y: number; w: number; h: number; sx: number; sy: number; k: number; vw: number; vh: number };
+export const device = (kind: Dev["kind"], cx: number = STAGE.cx, cy: number = STAGE.cy, k = kind === "browser" ? 1.08 : 0.95): Dev => {
+  const [vw, vh] = kind === "browser" ? [1200, 720] : [390, 844];
+  const w = kind === "browser" ? vw * k : vw * k + 2 * BEZEL;
+  const h = kind === "browser" ? vh * k + BAR : vh * k + 2 * BEZEL;
+  const x = cx - w / 2;
+  const y = cy - h / 2;
+  return { kind, x, y, w, h, sx: kind === "browser" ? x : x + BEZEL, sy: kind === "browser" ? y + BAR : y + BEZEL, k, vw, vh };
+};
+/** A recorded mark (page CSS px) as a stage box, `pad` CSS px larger all round. */
+export const onStage = (d: Dev, clip: ClipName, mark: string, pad = 0): Box => {
+  const m = CLIPS[clip].marks[mark];
+  if (!m) throw new Error(`no mark ${String(clip)}.${mark}`);
+  return { x: d.sx + (m.x - pad) * d.k, y: d.sy + (m.y - pad) * d.k, w: (m.w + 2 * pad) * d.k, h: (m.h + 2 * pad) * d.k };
+};
+
+/** When (clip seconds) the recorder marked `mark`: the moment it was on screen. */
+export const markAt = (clip: ClipName, mark: string) => (CLIPS[clip].marks[mark]?.f ?? 0) / FPS;
+
+/** The recording, from `at` seconds (clip time 0), holding its first and last frames outside that, plus the pointer. */
+const Screen: React.FC<{ d: Dev; clip: ClipName; at: number }> = ({ d, clip, at }) => {
   const f = useCurrentFrame();
-  const vp = RECTS[name]?.vp ?? { w: 1440, h: 900 };
-  const k = width / r.w;
-  const z = interpolate(f, [0, sec(push)], [1, 1.035], { ...clamp, easing: ease });
+  const m = CLIPS[clip];
+  const start = sec(at);
+  const live = f >= start && f < start + m.frames;
+  const cf = Math.max(0, Math.min(m.frames - 1, f - start));
   return (
-    <div
-      style={{
-        width,
-        height: r.h * k,
-        borderRadius: radius,
-        overflow: "hidden",
-        position: "relative",
-        background: C.sand,
-        boxShadow: `0 0 0 1px rgba(232,220,196,0.18), 0 40px 120px rgba(0,0,0,0.55)`,
-        ...style,
-      }}
-    >
-      <div style={{ position: "absolute", inset: 0, transform: `scale(${z})`, transformOrigin: "50% 50%" }}>
-        <Img src={staticFile(`shots/${name}.png`)} style={{ position: "absolute", left: -r.x * k, top: -r.y * k, width: vp.w * k, height: vp.h * k, maxWidth: "none" }} />
+    <div style={{ position: "absolute", left: d.sx - d.x, top: d.sy - d.y, width: d.vw * d.k, height: d.vh * d.k, overflow: "hidden", background: C.sand, borderRadius: d.kind === "phone" ? 47 : "0 0 14px 14px" }}>
+      <Freeze frame={start + cf} active={!live}>
+        <Sequence from={start} layout="none">
+          <OffthreadVideo src={staticFile(`clips/${String(clip)}.mp4`)} muted style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
+        </Sequence>
+      </Freeze>
+      <div style={{ position: "absolute", left: 0, top: 0, width: d.vw, height: d.vh, transform: `scale(${d.k})`, transformOrigin: "0 0", pointerEvents: "none" }}>
+        <Pointer m={m} cf={cf} />
       </div>
+      {d.kind === "phone" && <div style={{ position: "absolute", top: 11, left: "50%", width: 104, height: 30, marginLeft: -52, borderRadius: 15, background: "#050806" }} />}
     </div>
   );
 };
 
-/** A phone: bezel and the top `screenH` CSS px of a phone screenshot (390 wide), at `screenW`. */
-export const Phone: React.FC<{ name: string; screenW: number; screenH?: number; top?: number; style?: React.CSSProperties }> = ({ name, screenW, screenH = 640, top = 0, style }) => {
-  const k = screenW / 390;
-  const bezel = 14;
+/** The pointer from the recording (page CSS px): an arrow on the desktop, a fingertip on the phone; a ripple on every tap. */
+const Pointer: React.FC<{ m: ClipMeta; cf: number }> = ({ m, cf }) => {
+  const P = m.pointer;
+  const phone = m.device === "phone";
+  const ripples = m.taps
+    .filter((t) => cf >= t.f && cf < t.f + 18)
+    .map((t, i) => {
+      const k = (cf - t.f) / 18;
+      const r = (phone ? 14 : 8) + k * (phone ? 34 : 26);
+      return (
+        <div
+          key={i}
+          style={{ position: "absolute", left: t.x - r, top: t.y - r, width: 2 * r, height: 2 * r, borderRadius: "50%", border: `${phone ? 3 : 2.5}px solid rgba(139,92,246,${0.85 * (1 - k)})`, background: `rgba(139,92,246,${0.18 * (1 - k)})` }}
+        />
+      );
+    });
+  if (!phone) {
+    const [x, y, d] = P[cf] ?? P[P.length - 1];
+    return (
+      <>
+        {ripples}
+        <svg width={22} height={32} viewBox="0 0 14 21" style={{ position: "absolute", left: x - 1.5, top: y - 1, transform: `scale(${d ? 0.88 : 1})`, transformOrigin: "1.5px 1px", filter: "drop-shadow(0 2px 3px rgba(0,0,0,0.35))", overflow: "visible" }}>
+          <path d="M1 1 L1 17.2 L5 13.6 L7.7 19.8 L10.4 18.7 L7.8 12.6 L13 12.6 Z" fill="#fff" stroke="#111" strokeWidth={1.1} strokeLinejoin="round" />
+        </svg>
+      </>
+    );
+  }
+  // The fingertip shows while pressed or dragging, fading in and out over a few frames.
+  let o = 0;
+  let at = P[cf];
+  for (let j = -6; j <= 9; j++) {
+    const q = P[cf + j];
+    if (!q?.[2]) continue;
+    const w = j <= 0 ? 1 - -j / 7 : 1 - j / 10;
+    if (w > o) [o, at] = [w, q];
+  }
+  if (!at || o <= 0) return <>{ripples}</>;
+  const [x, y] = at;
   return (
-    <div style={{ width: screenW + bezel * 2, padding: bezel, borderRadius: 64, background: "#070b08", boxShadow: `0 0 0 2px #34463a, 0 0 0 5px #0f1812, 0 50px 140px rgba(0,0,0,0.6)`, ...style }}>
-      <div style={{ position: "relative", width: screenW, height: screenH * k, borderRadius: 50, overflow: "hidden", background: C.sand }}>
-        <Img src={staticFile(`shots/${name}.png`)} style={{ position: "absolute", left: 0, top: -top * k, width: screenW, maxWidth: "none" }} />
+    <>
+      {ripples}
+      <div style={{ position: "absolute", left: x - 21, top: y - 21, width: 42, height: 42, borderRadius: "50%", opacity: o, background: "radial-gradient(circle at 45% 40%, rgba(255,255,255,0.75), rgba(230,225,215,0.45) 60%, rgba(120,110,100,0.25))", boxShadow: "0 0 0 2px rgba(255,255,255,0.85), 0 6px 18px rgba(0,0,0,0.3)" }} />
+    </>
+  );
+};
+
+/** A device on the stage: a browser window (owner's builder and dashboard) or a phone (customer and shop floor), playing `clip` from `at`. */
+export const Device: React.FC<{ d: Dev; clip: ClipName; at?: number; style?: React.CSSProperties }> = ({ d, clip, at = 0, style }) => {
+  const shadow = "0 50px 140px rgba(0,0,0,0.6), 0 12px 40px rgba(0,0,0,0.35)";
+  if (d.kind === "phone")
+    return (
+      <div style={{ position: "absolute", left: d.x, top: d.y, width: d.w, height: d.h, borderRadius: 60, background: "#070b08", boxShadow: `0 0 0 2px #34463a, 0 0 0 5px #0f1812, ${shadow}`, ...style }}>
+        <Screen d={d} clip={clip} at={at} />
       </div>
+    );
+  return (
+    <div style={{ position: "absolute", left: d.x, top: d.y, width: d.w, height: d.h, borderRadius: 14, background: "#1c2420", boxShadow: `0 0 0 1px rgba(232,220,196,0.16), ${shadow}`, ...style }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: BAR, display: "flex", alignItems: "center", padding: "0 18px" }}>
+        <div style={{ display: "flex", gap: 8 }}>
+          {["#ff5f57", "#febc2e", "#28c840"].map((c) => (
+            <span key={c} style={{ width: 13, height: 13, borderRadius: 7, background: c }} />
+          ))}
+        </div>
+        <div style={{ position: "absolute", left: "50%", transform: "translateX(-50%)", width: 520, height: 28, borderRadius: 8, background: "#111714", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, fontFamily: sans, fontSize: 15, color: D.ink2 }}>
+          <svg width={11} height={13} viewBox="0 0 11 13">
+            <rect x={1} y={5.5} width={9} height={7} rx={1.5} fill={D.muted} />
+            <path d="M3 5.5 V4 a2.5 2.5 0 0 1 5 0 V5.5" fill="none" stroke={D.muted} strokeWidth={1.4} />
+          </svg>
+          {CLIPS[clip].url}
+        </div>
+      </div>
+      <Screen d={d} clip={clip} at={at} />
+    </div>
+  );
+};
+
+/**
+ * The camera over the stage: a slow push-in for the whole cut, and zooms to key boxes (stage px). Each key eases in
+ * from wherever the camera is at `at` seconds; with `to`, it eases back out to where it came from. `bounds` (usually
+ * the device) keeps a zoomed view from drifting past its edges. Everything is clipped to the stage, so the caption band stays clear.
+ */
+export type Key = { at: number; to?: number; r: Box; z?: number };
+type Cam = { cx: number; cy: number; z: number };
+export const Camera: React.FC<{ len: number; keys?: Key[]; push?: number; bounds?: Box; children: React.ReactNode }> = ({ len, keys = [], push = 0.035, bounds, children }) => {
+  const t = useCurrentFrame() / FPS;
+  const base: Cam = { cx: STAGE.cx, cy: STAGE.h / 2, z: 1 };
+  const aim = (k: Key): Cam => {
+    const z = Math.max(1, Math.min(k.z ?? 1.8, (0.8 * STAGE.w) / k.r.w, (0.8 * STAGE.h) / k.r.h));
+    let cx = k.r.x + k.r.w / 2;
+    let cy = k.r.y + k.r.h / 2;
+    if (bounds) {
+      const hw = STAGE.w / 2 / z;
+      const hh = STAGE.h / 2 / z;
+      cx = bounds.w > 2 * hw ? Math.max(bounds.x + hw, Math.min(bounds.x + bounds.w - hw, cx)) : bounds.x + bounds.w / 2;
+      cy = bounds.h > 2 * hh ? Math.max(bounds.y + hh, Math.min(bounds.y + bounds.h - hh, cy)) : bounds.y + bounds.h / 2;
+    }
+    return { cx, cy, z };
+  };
+  const mix = (a: Cam, b: Cam, w: number): Cam => ({ cx: a.cx + (b.cx - a.cx) * w, cy: a.cy + (b.cy - a.cy) * w, z: Math.exp(Math.log(a.z) + (Math.log(b.z) - Math.log(a.z)) * w) });
+  const prog = (from: number, dur: number) => ease(Math.max(0, Math.min(1, (t - from) / dur)));
+  let s = base;
+  for (const k of [...keys].sort((a, b) => a.at - b.at)) {
+    if (t < k.at) break;
+    const before = s;
+    s = mix(before, aim(k), prog(k.at, 0.7));
+    if (k.to !== undefined && t > k.to) s = mix(s, before, prog(k.to, 0.6));
+  }
+  const z = s.z * (1 + push * interpolate(t, [0, len], [0, 1], { ...clamp, easing: ease }));
+  return (
+    <div style={{ position: "absolute", left: 0, top: 0, width: STAGE.w, height: STAGE.h, overflow: "hidden", WebkitMaskImage: "linear-gradient(to bottom, #000 calc(100% - 60px), transparent)", maskImage: "linear-gradient(to bottom, #000 calc(100% - 60px), transparent)" }}>
+      <div style={{ position: "absolute", left: 0, top: 0, width: STAGE.w, height: STAGE.h, transformOrigin: "0 0", transform: `translate(${STAGE.cx - s.cx * z}px, ${STAGE.h / 2 - s.cy * z}px) scale(${z})` }}>{children}</div>
     </div>
   );
 };

@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
 import assets from "./assets.json";
 import facts from "../public/shots/facts.json";
-import { onBeat, Crop, D, Ground, Kinetic, Label, Marked, Phone, Rise, Shield, clamp, ease, sec, useIn, useOut } from "./kit";
+import { onBeat, Camera, D, Device, Ground, Kinetic, Label, Marked, Rise, STAGE, Shield, clamp, device, ease, markAt, onStage, sec, useIn, useOut } from "./kit";
 import { BEATS, CAPTIONS, END, FACTS, naira, type Beat } from "./script";
 import { C, FPS, loadFonts, mono, sans } from "./theme";
 
@@ -218,57 +218,83 @@ const Idea: React.FC = () => {
   );
 };
 
-// ---------------------------------------------------------------- 5 – 9 · the real app, one element at a time
+// ---------------------------------------------------------------- 5 – 9 · the real app, screen-recorded in demo mode
+// Clips from scripts/record.mjs, timed on the cut's clock: each tap lands where the caption says it. Keys are the
+// camera's zooms (cut seconds), to boxes the recorder marked on the page.
+
+const WIN = device("browser");
+const PH = device("phone");
 
 const Price: React.FC = () => (
   <AbsoluteFill>
-    <Cut a={0} b={2.4}>
-      <Crop name="builder-1-picked" r={{ x: 455, y: 330, w: 530, h: 180 }} width={1300} />
+    <Cut a={0} b={2.5}>
+      <Camera len={2.5} bounds={WIN} keys={[{ at: 1.35, r: onStage(WIN, "pick", "pick", 10), z: 1.8 }]}>
+        <Device d={WIN} clip="pick" />
+      </Camera>
     </Cut>
-    <Cut a={2.4} b={5.2}>
-      <Crop name="builder-2-voucher" r={{ x: 466, y: 108, w: 508, h: 210 }} width={1220} />
-    </Cut>
-    <Cut a={5.2} b={7.8}>
-      <Crop name="builder-2-minimum" r={{ x: 466, y: 106, w: 508, h: 168 }} width={1320} />
-    </Cut>
-    <Cut a={7.8} b={13}>
-      <Crop name="builder-2-worst" r={(facts.rects as any)["builder-2-worst"].worst} width={1180} push={5} />
+    <Cut a={2.5} b={12}>
+      <Camera
+        len={9.5}
+        bounds={WIN}
+        keys={[
+          { at: 1.55, to: 2.6, r: onStage(WIN, "builder", "voucher", 12), z: 1.8 },
+          { at: 3.15, to: 4.75, r: onStage(WIN, "builder", "min", 12), z: 1.8 },
+          { at: 5.8, r: onStage(WIN, "builder", "worst", 16), z: 1.75 },
+        ]}
+      >
+        <Device d={WIN} clip="builder" />
+      </Camera>
     </Cut>
   </AbsoluteFill>
 );
 
 const Cover: React.FC = () => (
   <AbsoluteFill>
-    <Cut a={0} b={3.4}>
-      <Crop name="cover-2-exact" r={{ x: 506, y: 258, w: 428, h: 395 }} width={780} />
-    </Cut>
-    <Cut a={3.4} b={8}>
-      <Crop name="cover-3-covered" r={{ x: 495, y: 277, w: 490, h: 348 }} width={920} />
+    <Cut a={0} b={8}>
+      <Camera
+        len={8}
+        bounds={WIN}
+        keys={[
+          { at: 0.85, r: onStage(WIN, "cover", "sheet", 10), z: 1.35 },
+          { at: markAt("cover", "price"), r: onStage(WIN, "cover", "price", 12), z: 1.9 },
+          { at: 3.0, r: onStage(WIN, "cover", "dialog", 14), z: 1.45 },
+          { at: markAt("cover", "covered"), r: onStage(WIN, "cover", "covered", 14), z: 1.85 },
+        ]}
+      >
+        <Device d={WIN} clip="cover" />
+      </Camera>
     </Cut>
   </AbsoluteFill>
 );
 
 const Check: React.FC = () => {
-  const ph = useIn(4);
+  const f = useCurrentFrame();
+  const slide = interpolate(f, [sec(4), sec(4.6)], [0, 1], { ...clamp, easing: ease });
+  const poster = device("phone", interpolate(slide, [0, 1], [960, 520]));
+  const check = device("phone", 1000);
   return (
     <AbsoluteFill>
-      <Cut a={0} b={10} style={{ justifyContent: "center" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 90, transform: `translateX(${(1 - ph) * 250}px)` }}>
-          <Crop name="poster" r={{ x: 322, y: 84, w: 795, h: 741 }} width={680} push={10} />
-          <div style={{ opacity: ph, transform: `translateX(${(1 - ph) * 120}px)`, display: "flex", flexDirection: "column", alignItems: "center", gap: 24 }}>
-            <Phone name="check-page" screenW={460} screenH={400} />
+      <Cut a={0} b={10}>
+        <Camera
+          len={10}
+          keys={[
+            { at: 2.1, to: 3.6, r: onStage(poster, "poster", "covered", 6), z: 1.7 },
+            { at: 4.7, to: 6.3, r: onStage(check, "check", "covered", 8), z: 1.6 },
+          ]}
+        >
+          <Device d={poster} clip="poster" />
+          <Device d={check} clip="check" at={4} style={{ opacity: slide, transform: `translateX(${(1 - slide) * 560}px)` }} />
+          <div style={{ position: "absolute", left: check.x + check.w + 70, top: STAGE.cy - 130, display: "flex", flexDirection: "column", gap: 22 }}>
+            {["No app", "No wallet", "No crypto"].map((t, i) => (
+              <Rise key={t} at={6.5 + i * 0.25}>
+                <div style={{ padding: "14px 30px", borderRadius: 999, background: D.raised2, boxShadow: `0 0 0 1px ${D.hairline}`, fontSize: 34, fontWeight: 600 }}>
+                  <span style={{ color: D.good }}>✓</span> {t}
+                </div>
+              </Rise>
+            ))}
           </div>
-        </div>
+        </Camera>
       </Cut>
-      <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "center", paddingBottom: 175 }}>
-        <div style={{ display: "flex", gap: 22 }}>
-          {["No app", "No wallet", "No crypto"].map((t, i) => (
-            <Rise key={t} at={6.5 + i * 0.25}>
-              <div style={{ padding: "10px 26px", borderRadius: 999, background: D.raised2, boxShadow: `0 0 0 1px ${D.hairline}`, fontSize: 30, fontWeight: 600 }}>✓ {t}</div>
-            </Rise>
-          ))}
-        </div>
-      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
@@ -284,18 +310,28 @@ const WhatsApp: React.FC = () => (
   </div>
 );
 
+const TICKET = device("phone", 650);
 const Tickets: React.FC = () => (
   <AbsoluteFill>
-    <Cut a={0} b={3.4}>
-      <Crop name="orders-2-tunde" r={{ x: 455, y: 536, w: 530, h: 134 }} width={1420} />
+    <Cut a={0} b={4.5}>
+      <Camera
+        len={4.5}
+        bounds={WIN}
+        keys={[
+          { at: 0, r: onStage(WIN, "orders", "form", 10), z: 1.45 },
+          { at: markAt("orders", "list") + 0.1, r: onStage(WIN, "orders", "list", 14), z: 1.8 },
+        ]}
+      >
+        <Device d={WIN} clip="orders" />
+      </Camera>
     </Cut>
-    <Cut a={3.4} b={6.8}>
+    <Cut a={4.5} b={7}>
       <WhatsApp />
     </Cut>
-    <Cut a={6.8} b={15}>
-      <div style={{ display: "flex", alignItems: "center", gap: 70 }}>
-        <Phone name="ticket-1-before" screenW={540} screenH={390} />
-        <div style={{ display: "flex", flexDirection: "column", gap: 26, width: 560 }}>
+    <Cut a={7} b={16}>
+      <Camera len={9} keys={[{ at: 0.5, to: 3.1, r: onStage(TICKET, "ticket", "ticket", 6), z: 1.9 }]}>
+        <Device d={TICKET} clip="ticket" />
+        <div style={{ position: "absolute", left: TICKET.x + TICKET.w + 80, top: STAGE.cy - 150, display: "flex", flexDirection: "column", gap: 26, width: 560 }}>
           <Rise at={3.6}>
             <div style={{ padding: "26px 32px", borderRadius: 22, background: D.raised, boxShadow: `0 0 0 1px ${D.hairline}` }}>
               <Label>On the shop's phone</Label>
@@ -309,43 +345,38 @@ const Tickets: React.FC = () => (
             </div>
           </Rise>
         </div>
-      </div>
+      </Camera>
     </Cut>
   </AbsoluteFill>
 );
 
 const FullTime: React.FC = () => (
   <AbsoluteFill>
-    <Cut a={0} b={2.4}>
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 18 }}>
-        <Label>Full time · {FACTS.match}</Label>
-        <div style={{ fontSize: 150, fontWeight: 700, letterSpacing: "-0.04em" }}>
-          <span style={{ color: D.accent }}>{FACTS.team}</span> win
-        </div>
-      </div>
+    <Cut a={0} b={2.5}>
+      <Camera len={2.5} bounds={WIN} keys={[{ at: 1.2, r: onStage(WIN, "fulltime", "result", 14), z: 1.7 }]}>
+        <Device d={WIN} clip="fulltime" />
+      </Camera>
     </Cut>
-    <Cut a={2.4} b={5.4}>
-      <Phone name="ticket-2-won" screenW={600} screenH={340} />
+    <Cut a={2.5} b={5.5}>
+      <Camera len={3} keys={[{ at: 0.3, r: onStage(PH, "won", "won", 4), z: 2 }]}>
+        <Device d={PH} clip="won" />
+      </Camera>
     </Cut>
-    <Cut a={5.4} b={7.2}>
-      <Crop name="redeem-1-before" r={{ x: 4, y: 56, w: 382, h: 262 }} width={880} />
-    </Cut>
-    <Cut a={7.2} b={9}>
-      <Crop name="redeem-2-already" r={{ x: 4, y: 56, w: 382, h: 196 }} width={1150} />
+    <Cut a={5.5} b={9}>
+      <Camera
+        len={3.5}
+        keys={[
+          { at: 0.1, r: onStage(PH, "redeem", "before", 4), z: 2 },
+          { at: markAt("redeem", "used") + 0.1, r: onStage(PH, "redeem", "used", 4), z: 2.1 },
+        ]}
+      >
+        <Device d={PH} clip="redeem" />
+      </Camera>
     </Cut>
     <Cut a={9} b={12}>
-      <div style={{ display: "flex", alignItems: "center", gap: 50 }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          <Label>Cover paid out</Label>
-          <div style={{ fontSize: 96, fontWeight: 700, color: D.accent, letterSpacing: "-0.03em" }}>{FACTS.payout}</div>
-        </div>
-        <div style={{ fontSize: 80, color: D.muted }}>→</div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          <Label>Vouchers due</Label>
-          <div style={{ fontSize: 96, fontWeight: 700, letterSpacing: "-0.03em" }}>{FACTS.worst}</div>
-        </div>
-        <Shield ok size={110} />
-      </div>
+      <Camera len={3} bounds={WIN} keys={[{ at: markAt("result", "cost"), r: onStage(WIN, "result", "cost", 14), z: 1.75 }]}>
+        <Device d={WIN} clip="result" />
+      </Camera>
     </Cut>
   </AbsoluteFill>
 );
