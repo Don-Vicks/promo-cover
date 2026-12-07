@@ -35,10 +35,13 @@ const PHONE = { device: "phone", w: 390, h: 844, dsf: 3, mobile: true };
 
 // The film tells viewers once, on its end card, that the app is shown in demo mode. So the recordings drop the app's
 // own scattered demo markers ("(demo)" suffixes, "Demo · no money moves" chips, the demo notices) and show the wording a
-// real promo shows. Only labels change: every number, price and step is the app's own.
+// real promo shows. Only labels change: every number, price and step is the app's own. The customer's receipt page
+// (/p/…) is never scrubbed: what a customer sees about a demo receipt stays as the app shows it.
 const SCRUB = `(() => {
-  const SWAP = [[/\\s*\\(demo\\)/g, ""], [/ · Demo poster: no real cover/g, ""], [/Demo receipt: nothing was written to Solana\\./g, ""]];
-  const HIDE = new Set(["Demo", "Demo · no money moves", "Demo: no money moves.", "Demo: the price is live, nothing is bought.", "Demo controls",
+  if (location.pathname.startsWith("/p/")) return;
+  const SWAP = [[/\\s*\\(demo\\)/g, ""], [/ · Demo poster: no real cover/g, ""]];
+  const HIDE = new Set(["Demo", "Demo · no money moves", "Demo: no money moves.", "Demo: Jupiter’s real quote. No money moves.",
+    "Demo: Jupiter quotes the real order, nothing is bought.", "Demo controls",
     "No money moves. Live prices; the wallet and the result are simulated."]);
   const run = () => {
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -381,7 +384,7 @@ try {
   c.mark("sheet", await p.eval("(()=>{const r=document.querySelector('[role=dialog]').getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}})()"));
   set("payoutNgn", Number(((await text(p)).match(/Covers up to\s*₦([\d,]+)/) ?? [])[1]?.replace(/,/g, "")));
   await c.tapAt(1.2, await c.box("Get the exact price"));
-  await c.waitText("You pay now", 2.6);
+  await c.waitText("You pay now", 8); // a real Jupiter quote: a deadline, not a target
   c.mark("price", await c.rect("You pay now", "*", "card"));
   const t2 = await text(p);
   set("usd", t2.match(/\$[\d.]+/)?.[0]);
@@ -417,10 +420,12 @@ try {
   await c.end(10);
 
   if (!facts.checkUrl) throw new Error("no check url");
-  await load(p, facts.checkUrl, "This promo is covered", 4500);
+  // A real receipt (/p/<signature>) says "This promo is covered"; a demo one says "Demo receipt" and never covered.
+  const headline = facts.checkUrl.includes("/p/demo") ? "Demo receipt" : "This promo is covered";
+  await load(p, facts.checkUrl, headline, 4500);
   c = new Clip(p, "check", PHONE);
   await c.start();
-  c.mark("covered", await c.rect("This promo is covered", "header").catch(() => c.rect("This promo is covered", "h1")));
+  c.mark("covered", await c.rect(headline, "header").catch(() => c.rect(headline, "h1")));
   const promoCard = await c.rect("THE PROMO", "*", "card");
   await c.scroll(2.7, (await p.eval("scrollY")) + promoCard.y - 70, 0.8);
   c.mark("promo", await c.rect("THE PROMO", "*", "card"));
