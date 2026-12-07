@@ -16,12 +16,13 @@ function run(name, cmd, args) {
   const out = `${r.stdout ?? ""}${r.stderr ?? ""}`;
   const pass = out.match(/ℹ pass (\d+)/)?.[1];
   const fail = out.match(/ℹ fail (\d+)/)?.[1];
-  add(name, r.status === 0, pass ? `${pass} passed, ${fail ?? 0} failed` : r.status === 0 ? "" : out.trim().split("\n").slice(-3).join(" | "));
+  const fixtures = out.match(/(\d+\/\d+ fixtures match)/)?.[1];
+  add(name, r.status === 0, pass ? `${pass} passed, ${fail ?? 0} failed` : fixtures ?? (r.status === 0 ? "" : out.trim().split("\n").slice(-3).join(" | ")));
 }
 
 run("Typecheck (tsc --noEmit)", "npx", ["tsc", "--noEmit", "-p", "."]);
 run("Unit tests (pnpm test)", "pnpm", ["test"]);
-run("Tampered receipts are all rejected", "node", ["--experimental-strip-types", "scripts/verify-receipts.ts"]);
+run("Receipt cases: honest ones pass, forged ones fail", "node", ["--experimental-strip-types", "scripts/verify-receipts.ts"]);
 
 /** POST JSON to the build route and return the parsed reply. */
 async function build(body) {
