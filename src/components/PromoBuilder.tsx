@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ChevronDown } from "lucide-react";
 import { MAX_COVER_USD, alternatives, breakEvenOrders, coverAdvice, quote } from "@/lib/cover";
+import OpenInWallet from "./OpenInWallet";
 import { listPromos, newId, savePromo } from "@/lib/store";
 import { newDemo } from "@/lib/demo";
 import { MICRO } from "@/lib/jupiter";
@@ -470,6 +471,10 @@ export default function PromoBuilder({
           </Card>
 
           {buyDisabledReason && !demo && <Notice title="Buying is off">{buyDisabledReason}</Notice>}
+
+          {!demo && (
+            <OpenInWallet note="On a phone? Set up your promo inside your wallet app, so you can buy cover there." />
+          )}
 
           <p className="px-1 text-xs leading-relaxed text-muted">
             Prices are live from Jupiter&rsquo;s prediction markets and move until kickoff. The exact price is shown before you sign. Match

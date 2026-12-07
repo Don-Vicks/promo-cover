@@ -12,6 +12,7 @@ import { titleTeams } from "@/lib/matches";
 import { DEMO_RECEIPT_PREFIX, encodeDemoReceipt } from "@/lib/demo";
 import { LowSolWarning, Tx, WalletMultiButton } from "./BuyCover";
 import { Badge, Button, ButtonLink, Card, Kicker, Notice, useCopy } from "./ui";
+import OpenInWallet, { SET_UP_IN_WALLET } from "./OpenInWallet";
 
 type State =
   | { kind: "idle" }
@@ -194,9 +195,12 @@ export default function Receipt({ promo, onWritten }: { promo: PromoRecord; onWr
                   : `Create the receipt${promo.demo ? " (demo)" : ""}`}
             </Button>
           ) : (
-            <div className="flex justify-center">
-              <WalletMultiButton />
-            </div>
+            <>
+              <div className="flex justify-center">
+                <WalletMultiButton />
+              </div>
+              <OpenInWallet path="/new" note={SET_UP_IN_WALLET} className="mt-3" />
+            </>
           )}
         </div>
         <p className="mt-3 text-center font-mono text-xs text-muted">Receipt code {hash || "…"}</p>

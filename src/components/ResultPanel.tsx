@@ -10,6 +10,7 @@ import { refundCsv, refundList, summary, type ResultState } from "@/lib/result";
 import { kickoffLabel, naira, outcomePhrase, usd } from "@/lib/format";
 import { Tx, WalletMultiButton } from "./BuyCover";
 import { Badge, Button, Card, Kicker, Notice, Rows } from "./ui";
+import OpenInWallet, { SET_UP_IN_WALLET } from "./OpenInWallet";
 
 const fromBase64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -176,9 +177,12 @@ export default function ResultPanel({
                           : `Claim payout to my wallet${promo.demo ? " (demo)" : ""}`}
                   </Button>
                 ) : (
-                  <div className="flex justify-center">
-                    <WalletMultiButton />
-                  </div>
+                  <>
+                    <div className="flex justify-center">
+                      <WalletMultiButton />
+                    </div>
+                    <OpenInWallet path="/new" note={SET_UP_IN_WALLET} className="mt-3" />
+                  </>
                 )}
               </div>
             ) : (

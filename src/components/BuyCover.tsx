@@ -9,6 +9,7 @@ import { depositUsd, estimateFeeUsd } from "@/lib/cover";
 import type { BuyEntry } from "@/lib/promo";
 import { count, naira, outcomePhrase, short, usd } from "@/lib/format";
 import { Button, Details, ExternalLink, Notice, Rows, Sheet, Spinner, cn } from "./ui";
+import OpenInWallet, { SET_UP_IN_WALLET } from "./OpenInWallet";
 
 export { short };
 
@@ -222,6 +223,7 @@ export default function BuyCover({
           <div className="flex justify-center pt-1">
             <WalletMultiButton />
           </div>
+          <OpenInWallet path="/new" note={SET_UP_IN_WALLET} />
           <Details summary="Don’t have USDC on Solana?">
             <p className="text-sm leading-relaxed text-muted">
               Buy USDC on an exchange you already use and withdraw it to your Solana wallet (Phantom or Solflare) on the Solana
