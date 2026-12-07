@@ -1,8 +1,8 @@
 # Keeper demo film (Remotion 4.0.538)
 
-The hackathon demo video as code: a 1920x1080, 30 fps film of 1:55 that follows `docs/pitch-script.md` line by line. It works muted: every line is a caption whose words rise in as spoken, with the key words lit. One idea per beat on a dark ground: designed scenes (chalkboards, shielded brand tiles, the ₦500,000 counter, the cover diagram) explain the idea, then the real app at https://promo-cover.vercel.app in **demo mode** is shown being used: screen recordings with real taps, scrolling and typing, in a browser window for the owner's builder and dashboard and on a phone for the poster, check page, ticket and redeem screens, with the pointer (or fingertip) and tap ripples drawn from the recording, a slow push-in and a zoom to each scene's key number. The app screens keep their own small demo badge; the film adds no label of its own. No real USDC has been spent, so the captions describe how the product works and never claim a purchase.
+The hackathon demo video as code: a 1920x1080, 30 fps film of 1:28 that follows `docs/pitch-script.md` line by line. It works muted: every line is a caption whose words rise in as spoken, with the key words lit. It follows one bar (Mama Tee's) and one customer (Amaka) from the promo to full time, one idea per beat on a dark ground: designed scenes (the chalkboard, the ₦500,000 counter, the cover diagram) explain the idea once, then the real app at https://keepercover.vercel.app in **demo mode** is shown being used: screen recordings with real taps, scrolling and typing, in a browser window for the owner's builder and dashboard and on a phone for the poster, check page, ticket and redeem screens, with the pointer (or fingertip) and tap ripples drawn from the recording, a slow push-in and a zoom to each scene's key number. The app screens keep their own small demo badge; the film adds no label of its own. No real USDC has been spent, so the captions describe how the product works and never claim a purchase.
 
-Scenes: hook (two boards, Lagos first) · big businesses cover it · the small bar isn't · the idea (diagram, then "Your cost") · price it · cover it · customers can check · tickets · full time · why Solana · close. Timing and captions live in `src/script.ts` (`{team}`, `{cover}` and the other numbers are filled from `public/shots/facts.json`); the scenes are in `src/Demo.tsx`, the parts (captions, devices, camera, shields) in `src/kit.tsx`.
+Scenes: the problem (the board, then ₦500,000 owed) · Keeper (the diagram, then "Her cost", said once) · setting it up (pick, rules, cover) · the customer (poster, check, ticket) · full time · why Solana · close (the brands that already cover theirs, then the bar). Timing and captions live in `src/script.ts` (`{team}`, `{cover}` and the other numbers are filled from `public/shots/facts.json`); the scenes are in `src/Demo.tsx`, the parts (captions, devices, camera, shields) in `src/kit.tsx`.
 
 This is its own package: the root `tsconfig.json` and eslint config exclude `video/`, and the Next build never sees it.
 
@@ -21,7 +21,7 @@ pnpm install --offline     # Remotion 4.0.538 comes from the local pnpm store; @
 pnpm studio                 # preview in Remotion Studio
 pnpm render                 # builds the music, renders out/keeper-demo.mp4 (h264, crf 18), then the .srt and vo-script.txt
 pnpm srt                    # only out/keeper-demo.srt and out/vo-script.txt (after editing src/script.ts)
-pnpm stills out/stills 12:problem 70:cover   # PNGs at given seconds: node scripts/stills.mjs <dir> <seconds:name>...
+pnpm stills out/stills 12:problem 40:covered   # PNGs at given seconds: node scripts/stills.mjs <dir> <seconds:name>...
 ```
 
 Outputs in `out/`: `keeper-demo.mp4` (gitignored), `keeper-demo.srt`, `vo-script.txt` (each line with its start time), and `stills/*.png`.
@@ -30,13 +30,13 @@ Outputs in `out/`: `keeper-demo.mp4` (gitignored), `keeper-demo.srt`, `vo-script
 
 ## Voice-over
 
-`out/vo-script.txt` lists every line with its exact start time. Record one take to picture, 115 s from 0:00, as `public/vo.wav` (mono or stereo, 44.1 or 48 kHz). Then:
+`out/vo-script.txt` lists every line with its exact start time. Record one take to picture, 88 s from 0:00, as `public/vo.wav` (mono or stereo, 44.1 or 48 kHz). Then:
 
 ```sh
 node scripts/scan-assets.mjs && pnpm render
 ```
 
-The render mixes `vo.wav` in at full volume and lowers the music to about half. The captions stay. The music (`public/music.wav`) is built by `scripts/track.mjs` from "Unlock Me | Amapiano Music" by kontraa ([Pixabay Content License](https://pixabay.com/music/upbeat-unlock-me-amapiano-music-149058/), no credit needed, not Content ID registered). The track runs at 109.85 bpm and is time-stretched, pitch kept, to exactly 120 bpm, starting at its bar 15 (32.8 s). Every cut and entrance snaps to that beat (`onBeat` in `src/kit.tsx`), and every scene starts on a 2 s bar. Its breakdown sits under the small bar's ₦500,000, its build under the cover sheet, and its big drop lands at 1:06 on "This promo is covered". Put the mp3 at `downloads/pixabay-149058/unlock-me-kontraa.mp3` (gitignored). A few synthesized cues sit on top.
+The render mixes `vo.wav` in at full volume and lowers the music to about half. The captions stay. The music (`public/music.wav`) is built by `scripts/track.mjs` from "Unlock Me | Amapiano Music" by kontraa ([Pixabay Content License](https://pixabay.com/music/upbeat-unlock-me-amapiano-music-149058/), no credit needed, not Content ID registered). The track runs at 109.85 bpm and is time-stretched, pitch kept, to exactly 120 bpm, starting at its bar 28 (61.2 s), in its build. Every cut and entrance snaps to that beat (`onBeat` in `src/kit.tsx`), and every scene starts on a 2 s bar. Its big drop lands at 0:40 on "Your promo is covered", and its second breakdown sits under "Why Solana". Put the mp3 at `downloads/pixabay-149058/unlock-me-kontraa.mp3` (gitignored). A few synthesized cues sit on top.
 
 ## Re-record the app scenes
 
