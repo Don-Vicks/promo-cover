@@ -174,6 +174,19 @@ export function coverAdvice(chance: number, costNgn: number, profitPerOrderNgn: 
 /** Largest single purchase the app allows during the beta; the server enforces it too. */
 export const MAX_COVER_USD = 100;
 
+/**
+ * The cap the server enforces: MAX_COVER_USD, or the MAX_DEPOSIT_USD env value
+ * when it is a valid lower number. The env can only lower the cap, never raise
+ * it, so the code (and the README) stay the source of truth. A blank, non-numeric
+ * or negative env value is ignored; "0" pauses buying.
+ */
+export function effectiveCapUsd(env: string | undefined): number {
+  if (env === undefined || env.trim() === "") return MAX_COVER_USD;
+  const n = Number(env);
+  if (!Number.isFinite(n) || n < 0) return MAX_COVER_USD;
+  return Math.min(n, MAX_COVER_USD);
+}
+
 // ---- Buying ----------------------------------------------------------------
 
 /**
