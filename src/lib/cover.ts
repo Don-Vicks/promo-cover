@@ -139,6 +139,41 @@ export function breakEvenOrders(costNgn: number, profitPerOrderNgn: number): num
   return Math.ceil(costNgn / profitPerOrderNgn - 1e-9);
 }
 
+export type Advice = { verdict: "good" | "maybe" | "skip"; title: string; line: string };
+
+/**
+ * Should the shop cover this promo at all? Cover never lowers the expected
+ * cost; it only removes the swing. It fits rare results with a big headline.
+ * For a likely result, cover costs about as much as giving the promo away, so
+ * Keeper says so and points to a cheaper shape.
+ */
+export function coverAdvice(chance: number, costNgn: number, profitPerOrderNgn: number, maxOrders: number): Advice {
+  const pct = Math.round(chance * 100);
+  const extra = breakEvenOrders(costNgn, profitPerOrderNgn);
+  if (chance >= 0.5 || (extra !== null && extra > 2 * maxOrders)) {
+    return {
+      verdict: "skip",
+      title: "Cover isn't worth it here",
+      line: `The market gives this a ${pct}% chance, so cover costs about as much as giving the promo away. Pick a less likely result, or run a plain discount instead.`,
+    };
+  }
+  if (chance <= 0.3 && (extra === null || extra <= maxOrders)) {
+    return {
+      verdict: "good",
+      title: "A good fit for cover",
+      line: `A ${pct}% result with a big headline: cheap to cover, and the result can't sink you.${extra !== null ? ` It pays for itself at ${extra} extra orders.` : ""}`,
+    };
+  }
+  return {
+    verdict: "maybe",
+    title: "Worth it only if the room fills",
+    line: `At ${pct}%, cover is a real cost.${extra !== null ? ` The promo has to bring in ${extra} extra orders to pay for it.` : ""} A less likely result is cheaper.`,
+  };
+}
+
+/** Largest single purchase the app allows during the beta; the server enforces it too. */
+export const MAX_COVER_USD = 100;
+
 // ---- Buying ----------------------------------------------------------------
 
 /**

@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
 import { PublicKey } from "@solana/web3.js";
 import { buildBuy, eventKickoff, getMarket, MICRO } from "@/lib/jupiter";
-import { MIN_ORDER_USD, withinCap } from "@/lib/cover";
+import { MAX_COVER_USD, MIN_ORDER_USD, withinCap } from "@/lib/cover";
 import { BLOCKED_MESSAGE, buyingBlocked } from "@/lib/region";
 import { pastCutoff } from "@/lib/promo";
 
 export const preferredRegion = "fra1";
 
 /** Safety ceiling for one cover purchase while the app is in beta. */
-const MAX_DEPOSIT_USD = Number(process.env.MAX_DEPOSIT_USD ?? 100);
+const MAX_DEPOSIT_USD = Number(process.env.MAX_DEPOSIT_USD ?? MAX_COVER_USD);
 
 type Body = {
   ownerPubkey?: string;

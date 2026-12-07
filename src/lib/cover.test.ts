@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { alternatives, breakEvenOrders, depositUsd, estimateFeeUsd, nextTopUp, quote, withinCap } from "./cover.ts";
+import { alternatives, breakEvenOrders, coverAdvice, depositUsd, estimateFeeUsd, nextTopUp, quote, withinCap } from "./cover.ts";
 import { findMatchResult, type PredictionEvent } from "./jupiter.ts";
 
 const fixture = JSON.parse(
@@ -93,4 +93,19 @@ test("hedge-only guard rejects cover bigger than the promo", () => {
   assert.equal(withinCap({ payoutUsd: 39, neededContracts: 35, priceUsd: 0.28 }), true);
   // But never two minimum orders' worth over.
   assert.equal(withinCap({ payoutUsd: 35 + 2 * 18, neededContracts: 35, priceUsd: 0.28 }), false);
+});
+
+test("advice: says skip when the result is likely or can't earn back its cover", () => {
+  assert.equal(coverAdvice(0.65, 341_000, 1_500, 100).verdict, "skip");
+  // Under 50%, but it needs more than twice the order cap in extra orders: skip.
+  assert.equal(coverAdvice(0.45, 350_000, 1_500, 100).verdict, "skip");
+});
+
+test("advice: rare results are a good fit; middling ones are a maybe", () => {
+  const good = coverAdvice(0.18, 95_386, 1_500, 100);
+  assert.equal(good.verdict, "good");
+  assert.match(good.line, /64 extra orders/);
+  assert.equal(coverAdvice(0.4, 100_000, 1_500, 100).verdict, "maybe");
+  // Rare, but it needs more extra orders than the promo has: a maybe, not a good fit.
+  assert.equal(coverAdvice(0.3, 157_440, 1_500, 100).verdict, "maybe");
 });
