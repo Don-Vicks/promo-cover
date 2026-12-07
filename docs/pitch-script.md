@@ -35,47 +35,42 @@ The hackathon allows up to 3:00; this runs about 2:50, leaving 10 seconds spare.
 - 0:46 and cover can never be bigger than the promo.
 
 **[0:48–1:08] PRICE IT**
-*Picture: tap "Price my promo". On /new, the featured match card with crests and form. Tap "Arsenal win · cover ₦259k". On step 2, change the orders from 100 to 60 and watch the worst case update. Scroll to "Make it cheaper" and tap "Use" on "Half price if it's a draw".*
-- 0:48 Pick the match and what makes orders free.
-- 0:52 Every option shows its cover price.
-- 0:55 Set the refund and how many orders count.
-- 0:58 The worst case updates as you type,
-- 1:01 with how many extra orders pay for it,
-- 1:04 and cheaper ways to run the same promo.
+*Picture: tap "Try the demo". Pick the match and "Man City win". On step 2: tap the "Free meal" preset, tap "₦3,000" under "Orders from ₦… qualify", tap "Voucher for the next visit". Hold on "The most you can lose".*
+- 0:48 Pick the match and the promo.
+- 0:51 Free meal, or a free drink, or money off.
+- 0:55 Only orders from three thousand naira count,
+- 0:58 and winners get a voucher for their next visit,
+- 1:01 so they come back.
+- 1:03 Up top: the most you can lose, whatever the score.
 
-**[1:08–1:28] COVER IT**
-*Picture: tap Start. The promo page opens with the step strip on step 1, Cover. Tap "Buy cover". The panel shows the exact price, then approval in Phantom, then "You're covered" (see "What needs a real purchase").*
-- 1:08 The promo page walks the shop through five steps.
-- 1:12 First, cover.
-- 1:14 The exact price comes from Jupiter before anything is signed,
-- 1:18 and the shop approves it in its own wallet.
-- 1:22 Promo Cover never holds the money.
-- 1:25 Step one, done.
+**[1:08–1:24] COVER IT**
+*Picture: tap Start. Step strip on 1, Cover. "Buy cover" → exact price → approve → "You're covered".*
+- 1:08 Then buy the cover, from the shop's own wallet.
+- 1:12 The exact price comes from Jupiter before anything is signed.
+- 1:17 Promo Cover never holds the money.
 
-**[1:28–1:52] SHOW CUSTOMERS**
-*Picture: the strip moves to step 2, Receipt. Create the receipt, and the QR code appears. Step 3: print the poster. Cut to a real phone scanning the poster on a counter. The check page opens with "This promo is covered", the crests and the live score.*
-- 1:28 Next, a receipt.
-- 1:30 The promo's terms are saved on Solana,
-- 1:33 signed by the wallet that holds the cover.
-- 1:36 The poster's QR code opens it.
-- 1:39 A customer scans it. No app, no wallet.
-- 1:43 They see the promo is covered,
-- 1:46 and the score while the match is on.
+**[1:24–1:42] SHOW CUSTOMERS**
+*Picture: step 2, Receipt, the QR appears. Step 3, the poster with "One per customer" and "Orders from ₦3,000". A phone scans it: "This promo is covered".*
+- 1:24 The terms are saved on Solana.
+- 1:27 The poster goes on the counter.
+- 1:30 One scan, and any customer sees the promo is covered.
+- 1:35 No app, no wallet, no crypto.
 
-**[1:52–2:06] TAKE ORDERS**
-*Picture: the strip on step 4, Orders. Type "Amaka", add the order, then two more. The refunds owed go up.*
-- 1:52 During the day, each order goes in the log.
-- 1:56 Names stay on the shop's phone, never on-chain.
-- 2:00 The promo closes thirty minutes before kickoff.
+**[1:42–2:02] TAKE ORDERS**
+*Picture: step 4, Orders. Add "Amaka · ₦5,000", then "Tunde · ₦1,500" (marked "doesn't qualify"). Tap the send icon on Amaka's order: WhatsApp opens with her ticket. Cut to her phone: "You're in · Ticket #1 of 100".*
+- 1:42 Every order goes in the log.
+- 1:45 Small orders don't qualify.
+- 1:48 Each customer gets a ticket on WhatsApp:
+- 1:52 ticket number one of a hundred.
+- 1:55 Names stay on the shop's phone, never on-chain.
 
-**[2:06–2:24] SETTLE UP**
-*Picture: the strip on step 5, Result. The result card shows "Spurs 1–2 Arsenal · Your cover pays …". Tap "Claim payout". The refund list appears, then the CSV download, then the net cost with and without cover.*
-- 2:06 After full time, if Arsenal win,
-- 2:09 the shop claims the payout
-- 2:11 and gets the list of who to refund.
-- 2:14 If they don't, nobody is owed.
-- 2:17 Either way, it sees what the promo really cost,
-- 2:21 with cover and without.
+**[2:02–2:24] SETTLE UP**
+*Picture: demo "Full time: Man City win". Amaka's ticket turns purple: "You won a voucher · ₦5,000 · valid until 7 Jan". The shop scans her QR: "Mark voucher as used" → scan again: "Already redeemed". Then the result screen: cover paid out, vouchers due, net cost with and without cover.*
+- 2:02 Full time. Man City win.
+- 2:05 Amaka's ticket turns into a five thousand naira voucher.
+- 2:10 Next visit, the shop scans it. It works once.
+- 2:15 The cover paid out, so the vouchers are paid for.
+- 2:19 If they'd lost, the room was still full.
 
 **[2:24–2:40] WHY SOLANA**
 *Picture: four short captions, one per line, over the forest background.*
@@ -91,7 +86,7 @@ The hackathon allows up to 3:00; this runs about 2:50, leaving 10 seconds spare.
 - 2:43 Now the bar down the street can too.
 - 2:46 Promo Cover. Live on Solana mainnet.
 
-About 360 words, so roughly 2:25 of speech plus pauses.
+About 330 words, so roughly 2:15 of speech plus pauses. Captions use the same words.
 
 ## What needs a real purchase
 
