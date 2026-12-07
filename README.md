@@ -2,7 +2,7 @@
 
 **Big brands insure their match-day promos. Now a neighbourhood bar can too.**
 
-A small viewing centre in Lagos puts up a board: "If Arsenal win, your food is free." It's how it fills the room, and every spot on the street runs some version of it. It's all informal: no insurer covers it, so if Arsenal win, 100 orders at ₦5,000 is ₦500,000 owed in one night. Promo Cover lets the owner buy cover on that same result, from their own wallet, on a prediction market on Solana. If Arsenal win, the cover pays for the free meals. If they lose, the room was full anyway. Either way, the cost was fixed before kickoff. The terms go on Solana as a receipt, and the poster's QR code lets any customer check the promo is really covered, with no wallet.
+On match night, a pub in London puts up a board: "Free pint if England win." A suya spot in Yaba puts up the same kind of board: "If Arsenal win, your food is free." It's how both fill the room. The big London chains insure promos like this; Heineken did for England games. The spot in Yaba can't: no insurer covers a small bar, so if Arsenal win, 100 orders at ₦5,000 is ₦500,000 owed in one night. Promo Cover gives that bar the same safety net: before kickoff, the owner buys cover on that same result, from their own wallet, on a prediction market on Solana. If Arsenal win, the cover pays for the free meals. If they lose, the room was full anyway. Either way, the cost was fixed before kickoff. The terms go on Solana as a receipt, and the poster's QR code lets any customer check the promo is really covered.
 
 **Customers never need a wallet, crypto or SOL.** Only the shop owner uses a wallet.
 
@@ -18,6 +18,19 @@ Built for the Solana **Perps & Prediction Markets** hackathon. Every line of cod
 | **Working end-to-end demo?** | Live on mainnet: set up a promo, see the worst case, buy cover from your own wallet, log orders, publish a receipt customers can check, print the poster, claim the payout and get the refund list. |
 | **Why Solana?** | Small covers ($5–$100) only make sense where fees are a fraction of a cent. The prediction market, the USDC payout and the public receipt are all on Solana, so the shop never hands its money to anyone. |
 | **Quality of execution?** | Hedge-only guard on the server, spending cap, kickoff cutoff, region block, a fallback when the market API is down, and 23 tests on the money maths. |
+
+## How cover works, in plain words
+
+Buying cover is paying the market a fixed amount now, for one promise: **"If Arsenal win, you get ₦500,000."**
+
+- The other side is people on the prediction market who think Arsenal *won't* win.
+- **If Arsenal win,** the market pays the shop about ₦500,000, which pays for the promo. The shop is out only what it paid for cover.
+- **If Arsenal lose,** the market keeps the payment, and the shop owes its customers nothing. The shop is out only what it paid for cover.
+- **Either way, the shop is out the cover price, never ₦500,000.** That price is set by the chance the market gives the result: about a 30% chance means cover costs about 30% of ₦500,000, plus a small fee.
+
+Under the hood: each "Arsenal win · Yes" share on Jupiter's prediction market pays $1 if Arsenal win. Promo Cover turns the shop's worst case into dollars (₦500,000 ≈ $367), buys that many shares at Jupiter's exact price from the shop's own wallet, and refuses to buy more than the promo can cost. The shares stay in the shop's wallet; the winnings land there too.
+
+**Where it works:** wherever Jupiter's prediction markets take buyers. Not the UK today (Polymarket, behind Jupiter, restricts it), so the live example is Lagos; London pubs show the habit is everywhere.
 
 ## The user and the problem
 
