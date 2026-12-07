@@ -40,3 +40,42 @@ Its findings are listed below with what we changed in response.
 - **No mainnet purchase yet.** The README's "What's proven" section says so.
 - **No outside users yet.**
 - **The shared-cover check only looks at the signer's last 100 transactions.** This is stated in the README's Limits section.
+
+# Second blind review, 8 Dec 2026
+
+A second fresh agent, with no access to the first review's notes, reviewed the repo after those fixes. Same rules: read everything, run `pnpm verify`, tsc and eslint, probe the live API with unfunded keys, sign nothing.
+
+## Scores it gave (before the fixes below)
+
+| Criterion | Score |
+|---|---|
+| Real user and problem | 5 |
+| Working end-to-end demo | 4 |
+| Why Solana | 4 |
+| Execution quality | 6.5 |
+| Wedge focus | 6 |
+| Track fit | 6 |
+| Overall | 5 |
+
+## Findings and what we did
+
+| # | Finding | What we changed |
+|---|---|---|
+| 1 | The film's customer-check scene shows the demo receipt reading "This promo is covered"; the recorder hid the demo receipt's label and can't re-record now that demo receipts never say covered | `ddabe23`: the recorder never touches the receipt page and waits for "Demo receipt" (or "This promo is covered" for a real `/p/<signature>`). The film itself is not re-rendered yet: see Not fixed |
+| 2 | No on-chain evidence | Not fixed: see below |
+| 3 | The default promo (100 × ₦5,000 on a favourite) cost about $116, over the $100 cap | `3ee9aca`: the default is 25 orders (₦125,000), under the cap at any price |
+| 4 | The demo's "exact price" was Keeper's estimate, not Jupiter's | `4e60fbd`: the demo asks the same build route for Jupiter's real quote, with the System Program address as owner, so no transaction comes back to sign; the sheet says "Quoted by: Jupiter" (or labels an estimate if Jupiter didn't answer). `97deb3f`: `pnpm verify` checks this live |
+| 5 | Dust spam can push a receipt out of the 100-transaction window; a shop can sell its cover after writing the receipt | Both are now in the README's Limits. Spam can stall a receipt (the page says it can't confirm), never make it pass |
+| 6 | "18 tampered receipts" overstated the attacks; the memo hash can be recomputed by anyone | `98d1595`, `bfce9c9`: the README and `pnpm verify` say "21 receipt cases: 3 honest ones pass, 18 must not", and the README says the hash only proves the memo wasn't edited; the checks against Jupiter decide |
+| 7 | The receipt never checked that its market is the match's result market, or its kickoff | `d35ec15`: the reader re-reads the market's event from Jupiter; a side market, a wrong kickoff or an unreadable match fail closed. Three new fixtures (19–21) and a test on the real Chelsea–Liverpool event |
+| 8 | Region: the server runs in Frankfurt and Keeper applies its own country rule | Unchanged; the README explains why (Jupiter refuses every order from Vercel's US region) |
+| 9 | Public RPC by default; snapshot ran out on 12 Dec | `fb8dff9`: snapshot refreshed through 14 Dec (as far as Jupiter lists). A private RPC needs a key: see Not fixed |
+| 10 | Leftovers: the review prompt in `evidence/`, another project named in the film docs, dead `eventKickoff` | `f9469e7`, `a696bbc`: removed |
+| — | README claims: "Kalshi is US-only" (out of date), fees "a fraction of a cent" (Jupiter's trading fee is separate), "$100 per purchase" (it bounds the promo), "an unfunded wallet gets as far as the exact price" (Jupiter refuses some) | `98d1595`, `fd49469`, `3b18324`: corrected |
+
+## Not fixed
+
+- **No mainnet purchase, receipt or claim yet.**
+- **The film still shows the old demo receipt** until it is re-recorded.
+- **No outside users yet.**
+- **Public RPC and keyless Jupiter** until keys are set.
