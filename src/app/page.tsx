@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, CalendarCheck, ClipboardList, QrCode, ShieldCheck, Wallet } from "lucide-react";
 import { loadMatches } from "@/lib/load";
-import { breakEvenOrders, quote } from "@/lib/cover";
+import { coverAdvice, quote } from "@/lib/cover";
 import { featuredIndex, outcomeName, titleTeams, type MatchOption } from "@/lib/matches";
 import { chance, clean, count, kickoffLabel, naira, nairaShort, outcomePhrase } from "@/lib/format";
 import YourPromos from "@/components/YourPromos";
@@ -34,8 +34,9 @@ export default async function Landing() {
   const { matches, rate: liveRate } = await loadMatches();
   const rate = liveRate ? Math.round(liveRate) : 1450;
   const featured = matches[featuredIndex(matches)];
-  // The example: the featured match's favourite to win (the promo fans ask for).
-  const fav = featured?.outcomes.filter((o) => o.label !== "Draw").sort((a, b) => b.buyYes - a.buyYes)[0];
+  // The example: the featured match's underdog to win. Cover fits rare results with a
+  // big headline; for the favourite it costs about as much as the giveaway itself.
+  const fav = featured?.outcomes.filter((o) => o.label !== "Draw").sort((a, b) => a.buyYes - b.buyYes)[0];
   const favIdx = featured && fav ? featured.outcomes.indexOf(fav) : -1;
   const favName = featured && fav ? outcomeName(featured, fav.label) : "Arsenal win";
   const favCost = fav ? coverNgn(fav.buyYes, rate) : null;
@@ -46,7 +47,7 @@ export default async function Landing() {
     ? fav.label.startsWith(titleTeams(featured.title)[0] ?? "~") ? sides(featured).home.logo : sides(featured).away.logo
     : null;
   const payoutNgn = favQuote ? Math.round(favQuote.contracts * rate) : null;
-  const breakEven = favCost ? breakEvenOrders(favCost, 1500) : null;
+  const advice = fav && favCost ? coverAdvice(fav.buyYes / 1_000_000, favCost, 1500, EXAMPLE.maxOrders) : null;
   const favChance = fav ? chance(fav.buyYes) : null;
   const cap = EXAMPLE.refundPerOrderNgn * EXAMPLE.maxOrders;
   const upcoming = matches.filter((m) => m !== featured).slice(0, 6);
@@ -68,16 +69,16 @@ export default async function Landing() {
           </nav>
 
           <div className="mx-auto mt-12 max-w-3xl text-center sm:mt-16">
-            <p className="text-[13px] text-on-hero-muted">Every bar runs “free if they win”. Only the big ones can insure it.</p>
+            <p className="text-[13px] text-on-hero-muted">Prediction-market cover for match-day promos, on Solana.</p>
             <h1 className="mt-4 text-[40px] font-semibold leading-[1.02] tracking-[-0.03em] sm:text-[64px]">
-              Big brands insure their promos.
+              Big brands cover their promos.
               <br />
               Now your bar{" "}
               <span className="bg-[linear-gradient(transparent_62%,rgb(139_92_246/0.6)_62%)] px-[0.04em]">can too</span>.
             </h1>
             <p className="mx-auto mt-5 max-w-lg text-[15px] leading-relaxed text-on-hero-muted sm:text-base">
-              &ldquo;Free if {favTeam} win&rdquo; fills the room on match night. But nobody insures it, so if they win, you owe every
-              customer. Keeper fixes your cost before kickoff.
+              &ldquo;Free if {favTeam} win&rdquo; fills the room on match night. If they win, you owe every customer. Keeper buys cover
+              on the same result from a prediction market, so your cost is fixed before kickoff.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <ButtonLink href="/new" variant="sand" size="lg">
@@ -108,17 +109,17 @@ export default async function Landing() {
                     {favTeam} win, your food is free.&rdquo;
                   </>
                 ),
-                d: "A pub in London says “free pint if England win”. A spot in Yaba says this. It's how they fill the room.",
+                d: "A spot in Yaba says this on match night. Pubs in London say “free pint if England win”. It's how they fill the room.",
               },
               {
                 k: "2 · The risk",
                 t: <>If they win, you owe {naira(cap)}.</>,
-                d: `${count(EXAMPLE.maxOrders)} orders at ${naira(EXAMPLE.refundPerOrderNgn)}, all free, in one night. Heineken and Jordan's insure promos like this. Nobody insures the bar down the street.`,
+                d: `${count(EXAMPLE.maxOrders)} orders at ${naira(EXAMPLE.refundPerOrderNgn)}, all free, in one night. Jordan's Furniture insured a promo like this; Mattress Mack hedged one on a prediction market. Nobody covers the bar down the street.`,
               },
               {
                 k: "3 · The cover",
                 t: <>Your cost is fixed before kickoff.</>,
-                d: `Buy cover on the same result${favCost ? ` (about ${naira(favCost)} today)` : ""}. If they win, it pays for the free meals. If they lose, you had a full room. A free drink or 20% off costs far less to cover.`,
+                d: `Buy cover on the same result${favCost ? ` (about ${naira(favCost)} today)` : ""}. If they win, it pays for the free meals. If they lose, you had a full room. The less likely the result, the cheaper the cover.`,
               },
             ].map((c, i) => (
               <li key={c.k}>
@@ -242,16 +243,15 @@ export default async function Landing() {
                 <p className="font-semibold">Why does it cost {nairaShort(favCost)}?</p>
                 <p className="mt-1 text-sm leading-relaxed text-muted">
                   The market gives {favTeam} a {favChance}% chance, so covering a {naira(cap)} bill costs about {favChance}% of it, plus a
-                  small fee. Less likely results cost less: a draw, the underdog, or half price instead of free.
+                  small fee. The favourite costs far more: at 60%, cover is about 60% of the bill, so a plain discount is cheaper.
                 </p>
               </Card>
               <Card className="bg-fill/40">
                 <p className="font-semibold">Is it worth it?</p>
                 <p className="mt-1 text-sm leading-relaxed text-muted">
-                  {breakEven
-                    ? `If you make ₦1,500 on an order, the promo pays for its cover once it brings in ${count(breakEven)} extra orders. `
-                    : ""}
-                  Cover doesn&rsquo;t make the promo cheaper; it makes the cost certain, so a win can&rsquo;t sink you.
+                  {advice ? `${advice.line} ` : ""}
+                  Cover doesn&rsquo;t make a promo cheaper; it makes the cost certain. Keeper tells you when a promo isn&rsquo;t worth
+                  covering.
                 </p>
               </Card>
             </div>
@@ -395,7 +395,7 @@ export default async function Landing() {
             {[
               {
                 q: "Why is this cover, not a gamble?",
-                a: "Your promo already carries the risk. Keeper only buys what your promo can cost you, never more, and only for a promo you've set up. It works like insurance: you pay a fixed amount so a bad result can't hurt you.",
+                a: "Your promo already carries the risk. Keeper only buys what your promo can cost you, never more, and only for a promo you've set up. It's a hedge: you pay a fixed amount now so a bad result can't hurt you. It isn't insurance, and it can't pay out more than your promo costs.",
               },
               {
                 q: "Do my customers need crypto?",
