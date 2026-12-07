@@ -1,4 +1,4 @@
-# Promo Cover: guide for coding agents
+# Keeper: guide for coding agents
 
 A shop runs a match-day promo ("free if Arsenal win") and caps its worst case by buying the same outcome on Jupiter's prediction market from its own wallet. Built for the Solana Perps & Prediction Markets hackathon (closes **Tue 8 Dec 2026, 22:00 WAT**).
 

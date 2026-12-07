@@ -2,7 +2,7 @@
 
 Words: [pitch-script.md](pitch-script.md). This file is how to shoot it.
 
-**Goal:** a judge who watches muted, on a phone, understands in the first 20 seconds: bars run "free if they win", only big brands can insure it, Promo Cover lets the small bar do it, and the customer gets a ticket they can use.
+**Goal:** a judge who watches muted, on a phone, understands in the first 20 seconds: bars run "free if they win", only big brands can insure it, Keeper lets the small bar do it, and the customer gets a ticket they can use.
 
 **Length:** 2:45–2:55 (limit 3:00). **Format:** 1920×1080 for the submission; a 1080×1350 cut for X later.
 

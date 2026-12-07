@@ -1,4 +1,4 @@
-# Promo Cover · demo video script (2:50)
+# Keeper · demo video script (2:50)
 
 The hackathon allows up to 3:00; this runs about 2:50, leaving 10 seconds spare. Read at about 2.5 words a second and start each line at its time. Use the same words for the on-screen captions, because many judges watch muted. Every picture is the real site, https://promo-cover.vercel.app, in light mode.
 
@@ -26,7 +26,7 @@ The hackathon allows up to 3:00; this runs about 2:50, leaving 10 seconds spare.
 
 **[0:26–0:48] THE IDEA**
 *Picture: the "What cover means" section, two cards side by side. Highlight each row as it's read.*
-- 0:26 Promo Cover gives it a safety net.
+- 0:26 Keeper gives it a safety net.
 - 0:28 Before kickoff, the owner pays a fixed amount
 - 0:31 for one promise: if Arsenal win, you get half a million.
 - 0:36 If they win, that pays for the free meals.
@@ -46,7 +46,7 @@ The hackathon allows up to 3:00; this runs about 2:50, leaving 10 seconds spare.
 *Picture: tap Start. Step strip on 1, Cover. "Buy cover" → exact price → approve → "You're covered".*
 - 1:08 Then buy the cover, from the shop's own wallet.
 - 1:12 The exact price comes from Jupiter before anything is signed.
-- 1:17 Promo Cover never holds the money.
+- 1:17 Keeper never holds the money.
 
 **[1:24–1:42] SHOW CUSTOMERS**
 *Picture: step 2, Receipt, the QR appears. Step 3, the poster with "One per customer" and "Orders from ₦3,000". A phone scans it: "This promo is covered".*
@@ -83,7 +83,7 @@ The hackathon allows up to 3:00; this runs about 2:50, leaving 10 seconds spare.
 *Picture: one line per beat, large, then the logo and promo-cover.vercel.app.*
 - 2:40 Big brands insure their promos.
 - 2:43 Now the bar down the street can too.
-- 2:46 Promo Cover. Live on Solana mainnet.
+- 2:46 Keeper. Live on Solana mainnet.
 
 About 330 words, so roughly 2:15 of speech plus pauses. Captions use the same words.
 
@@ -104,7 +104,7 @@ About 330 words, so roughly 2:15 of speech plus pauses. Captions use the same wo
 
 **Three ways to film the scenes after "Cover it":**
 1. **A real purchase (best).** Victor approves one small buy, about $5–$10 on a low-cost outcome. The cover, receipt, QR code and check page are then real. If the match it covers finishes before recording, the claim or "nobody owed" screen is real too. Today's Spurs v Arsenal kicks off at 17:30 WAT and settles around 19:30 WAT.
-2. **Demo mode (built: "Try the demo" on the landing page, or `/new?demo=1`).** Live Jupiter prices; the wallet, cover, receipt, claim and result are simulated, with no wallet needed. The demo controls add sample orders, fill the promo, jump to kickoff and pick the result. The demo QR opens a real check page on a phone, marked as a demo. Every demo screen shows "Demo · no money moves"; keep that visible, and change line 2:46 to "Promo Cover. Running on live Solana mainnet prices." Click **Fill the promo** before full time, so the result shows the capped case (cover pays the refunds) rather than a leftover.
+2. **Demo mode (built: "Try the demo" on the landing page, or `/new?demo=1`).** Live Jupiter prices; the wallet, cover, receipt, claim and result are simulated, with no wallet needed. The demo controls add sample orders, fill the promo, jump to kickoff and pick the result. The demo QR opens a real check page on a phone, marked as a demo. Every demo screen shows "Demo · no money moves"; keep that visible, and change line 2:46 to "Keeper. Running on live Solana mainnet prices." Click **Fill the promo** before full time, so the result shows the capped case (cover pays the refunds) rather than a leftover.
 3. **Neither.** Stop the live footage at Jupiter's price in "Cover it". Show the later screens from local test data with the caption "Illustration", and change these lines:
    - 1:25 "Step one, done." → "That's step one."
    - 1:43 "They see the promo is covered," → "They see whether the promo is covered,"

@@ -1,4 +1,4 @@
-# Hackathon: requirements and where Promo Cover stands
+# Hackathon: requirements and where Keeper stands
 
 **Solana Perps & Prediction Markets hackathon**, main track. Submit on hackathons.solana.com. Victor clicks Submit himself.
 
@@ -34,7 +34,7 @@ Every field is optional, but at least one link is required.
 | Pitch video, 3 min at most | ❌ Script ready: [pitch-script.md](pitch-script.md). Record Mon 7 Dec. |
 | Technical video, 5 min at most | ❌ Optional. Outline in [PLAN.md](PLAN.md) "Technical video". |
 | Teammates | Solo |
-| Sponsor tracks (up to 3) | None. The PREDICT pm-AMM bounty doesn't fit: Promo Cover uses Jupiter, not the pm-AMM. |
+| Sponsor tracks (up to 3) | None. The PREDICT pm-AMM bounty doesn't fit: Keeper uses Jupiter, not the pm-AMM. |
 
 ## Rules
 

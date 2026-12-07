@@ -1,4 +1,4 @@
-# Promo Cover: brand
+# Keeper: brand
 
 Status: active · Chosen 5 Dec 2026 · Direction: "Forest & Sand" (forest-first hero, dotted grain, sand type, pill buttons)
 

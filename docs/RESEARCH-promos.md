@@ -9,7 +9,7 @@
 ## Caps and minimum spend are standard
 - Mattress Mack: only purchases **over $3,000** qualified. A 1999 Kansas City store needed a minimum purchase (figure garbled in the source).
 - HeineCare: a **limited number** of free pints per pub. Stonegate: claimed through an app, one per person.
-- → Promo Cover should offer **minimum spend**, **max orders**, and a **total budget**, and say "one per customer".
+- → Keeper should offer **minimum spend**, **max orders**, and a **total budget**, and say "one per customer".
 
 ## Vouchers vs cash
 - About **40% of prepaid restaurant credit is never spent** (NBER, 4M+ consumers). Industry breakage for points is 20–50% (vendor blog).

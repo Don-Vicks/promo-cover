@@ -1,10 +1,10 @@
-# Handoff: where Promo Cover stands (Sat 5 Dec 2026)
+# Handoff: where Keeper stands (Sat 5 Dec 2026)
 
 Read this first when picking the work up in a new session or editor. Then read [HACKATHON.md](HACKATHON.md) for the requirements and [PLAN.md](PLAN.md) for the day-by-day plan.
 
 ## The product in two lines
 
-A shop runs "free if Arsenal win" on match day. Promo Cover buys that same outcome on Jupiter's prediction market from the shop's own wallet, so if it happens the payout funds the refunds. The terms go on Solana as a memo receipt, and the poster's QR code lets customers check the cover is real.
+A shop runs "free if Arsenal win" on match day. Keeper buys that same outcome on Jupiter's prediction market from the shop's own wallet, so if it happens the payout funds the refunds. The terms go on Solana as a memo receipt, and the poster's QR code lets customers check the cover is real.
 
 ## What's built and live
 

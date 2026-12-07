@@ -1,8 +1,8 @@
-# Promo Cover
+# Keeper
 
 **Big brands insure their match-day promos. Now a neighbourhood bar can too.**
 
-On match night, a pub in London puts up a board: "Free pint if England win." A suya spot in Yaba puts up the same kind of board: "If Arsenal win, your food is free." It's how both fill the room. The big London chains insure promos like this; Heineken did for England games. The spot in Yaba can't: no insurer covers a small bar, so if Arsenal win, 100 orders at ₦5,000 is ₦500,000 owed in one night. Promo Cover gives that bar the same safety net: before kickoff, the owner buys cover on that same result, from their own wallet, on a prediction market on Solana. If Arsenal win, the cover pays for the free meals. If they lose, the room was full anyway. Either way, the cost was fixed before kickoff. The terms go on Solana as a receipt, and the poster's QR code lets any customer check the promo is really covered.
+On match night, a pub in London puts up a board: "Free pint if England win." A suya spot in Yaba puts up the same kind of board: "If Arsenal win, your food is free." It's how both fill the room. The big London chains insure promos like this; Heineken did for England games. The spot in Yaba can't: no insurer covers a small bar, so if Arsenal win, 100 orders at ₦5,000 is ₦500,000 owed in one night. Keeper gives that bar the same safety net: before kickoff, the owner buys cover on that same result, from their own wallet, on a prediction market on Solana. If Arsenal win, the cover pays for the free meals. If they lose, the room was full anyway. Either way, the cost was fixed before kickoff. The terms go on Solana as a receipt, and the poster's QR code lets any customer check the promo is really covered.
 
 **Customers never need a wallet, crypto or SOL.** Only the shop owner uses a wallet.
 
@@ -12,7 +12,7 @@ Built for the Solana **Perps & Prediction Markets** hackathon. Every line of cod
 
 ## In one minute
 
-| The judges ask | Promo Cover's answer |
+| The judges ask | Keeper's answer |
 |---|---|
 | **Real user and problem?** | A neighbourhood bar or viewing centre that already runs informal "if Arsenal win" promos with no insurance, and can't afford to pay out if Arsenal do win. |
 | **Working end-to-end demo?** | Live on mainnet: set up a promo, see the worst case, buy cover from your own wallet, log orders, publish a receipt customers can check, print the poster, claim the payout and get the refund list. |
@@ -28,7 +28,7 @@ Buying cover is paying the market a fixed amount now, for one promise: **"If Ars
 - **If Arsenal lose,** the market keeps the payment, and the shop owes its customers nothing. The shop is out only what it paid for cover.
 - **Either way, the shop is out the cover price, never ₦500,000.** That price is set by the chance the market gives the result: about a 30% chance means cover costs about 30% of ₦500,000, plus a small fee.
 
-Under the hood: each "Arsenal win · Yes" share on Jupiter's prediction market pays $1 if Arsenal win. Promo Cover turns the shop's worst case into dollars (₦500,000 ≈ $367), buys that many shares at Jupiter's exact price from the shop's own wallet, and refuses to buy more than the promo can cost. The shares stay in the shop's wallet; the winnings land there too.
+Under the hood: each "Arsenal win · Yes" share on Jupiter's prediction market pays $1 if Arsenal win. Keeper turns the shop's worst case into dollars (₦500,000 ≈ $367), buys that many shares at Jupiter's exact price from the shop's own wallet, and refuses to buy more than the promo can cost. The shares stay in the shop's wallet; the winnings land there too.
 
 **Where it works:** wherever Jupiter's prediction markets take buyers. Not the UK today (Polymarket, behind Jupiter, restricts it), so the live example is Lagos; London pubs show the habit is everywhere.
 
@@ -40,7 +40,7 @@ Under the hood: each "Arsenal win · Yes" share on Jupiter's prediction market p
 
 **The problem.** It's informal. Big brands that run prize promos pay an insurer to cover them; no insurer covers a ₦500,000 promo at a neighbourhood spot on a Sunday. If Arsenal win and 100 people ate at ₦5,000, she owes ₦500,000 in one night. So she keeps the promo tiny, or quietly drops it, and the customers who believed her feel cheated.
 
-**Promo Cover.** Before kickoff she enters the promo, sees her worst case, and buys cover on that same result from her own wallet, on a prediction market on Solana. The cover is sized to the promo and can never be bigger. She prints the poster; anyone can scan its QR code and see the cover is real.
+**Keeper.** Before kickoff she enters the promo, sees her worst case, and buys cover on that same result from her own wallet, on a prediction market on Solana. The cover is sized to the promo and can never be bigger. She prints the poster; anyone can scan its QR code and see the cover is real.
 
 | | Arsenal win | Arsenal don't win |
 |---|---|---|
@@ -73,8 +73,8 @@ Everything up to signing runs on live mainnet data, and every screen has been ch
 
 - **Fees that fit a small shop.** A cover is $5 to $100. On Solana, the buy, the receipt and the claim together cost a fraction of a cent in network fees, so the shop's money goes to the cover itself.
 - **The market is already there.** The Jupiter Prediction API brings Polymarket's football liquidity to Solana. Orders are Solana transactions and the cover is an on-chain position the shop owns. No new program, no new token, no liquidity to bootstrap.
-- **The shop keeps custody.** The shop signs every buy and claim in its own wallet, and the USDC payout lands there. Promo Cover never holds funds or keys.
-- **A promise anyone can check.** The receipt is an SPL Memo signed by the wallet that holds the cover. A customer's phone can confirm the promo is really covered, on Solscan or the receipt page, without trusting the shop or Promo Cover.
+- **The shop keeps custody.** The shop signs every buy and claim in its own wallet, and the USDC payout lands there. Keeper never holds funds or keys.
+- **A promise anyone can check.** The receipt is an SPL Memo signed by the wallet that holds the cover. A customer's phone can confirm the promo is really covered, on Solscan or the receipt page, without trusting the shop or Keeper.
 
 ## Built during the hackathon
 
@@ -119,7 +119,7 @@ Product requirements: [docs/PRD.md](docs/PRD.md). Build plan: [docs/PLAN.md](doc
 ## Safety rules
 
 - **Hedge only.** Cover is sized to the promo's cap. The server refuses any purchase that would leave the position paying more than the promo can cost (beyond what the $5 minimum forces), and never buys without a promo.
-- **Non-custodial.** The shop signs every transaction. Promo Cover never holds keys or funds.
+- **Non-custodial.** The shop signs every transaction. Keeper never holds keys or funds.
 - **Cutoff on the server.** No cover within 30 minutes of kickoff, using the kickoff time from Jupiter, not the browser.
 - **Private by default.** Customer names and phone numbers stay in the shop's browser. They are never written on-chain or sent to a server.
 
@@ -159,7 +159,7 @@ Refresh the bundled fallback snapshot with `node --experimental-strip-types scri
 - **Pick a promo the shop can afford to cover.** At even chances, covering a free ₦5,000 meal costs about half of it. A free drink or "20% off" is far cheaper to cover, and the quote shows how many extra orders pay for the cover.
 - **The shop needs USDC and a little SOL** on Solana for now, bought through a P2P desk or an exchange. A naira on-ramp is future work.
 - **Orders live in one browser** for the hackathon. The cover and the receipt are on-chain; a server-side order log is future work.
-- **Permits.** A promotion that depends on chance may need a permit where the shop trades (in Nigeria, possibly the NLRC or a state lottery board). Promo Cover doesn't handle that.
+- **Permits.** A promotion that depends on chance may need a permit where the shop trades (in Nigeria, possibly the NLRC or a state lottery board). Keeper doesn't handle that.
 - **Where cover can be bought.** Cover comes from Polymarket liquidity through Jupiter. Whether those terms allow buyers in Nigeria hasn't been confirmed yet.
 - **Jupiter's API is in beta** and doesn't take buy orders from the US, South Korea or Australia.
 - Not financial advice.

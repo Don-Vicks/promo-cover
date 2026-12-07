@@ -1,18 +1,18 @@
-# Promo Cover: build plan (3–8 Dec 2026)
+# Keeper: build plan (3–8 Dec 2026)
 
 Entry: Solana Perps & Prediction Markets hackathon, main track. Submit by **Tue 8 Dec 18:00 WAT**; the hard close is 22:00 WAT. Requirements and specs: [PRD.md](PRD.md).
 
 Updated Fri 4 Dec, late evening.
 
 ## The product in one line
-A shop runs "free if Arsenal win". Promo Cover shows the most it can lose, then caps that by buying the result on a live prediction market through Jupiter. The shop's customers never touch crypto.
+A shop runs "free if Arsenal win". Keeper shows the most it can lose, then caps that by buying the result on a live prediction market through Jupiter. The shop's customers never touch crypto.
 
 ## Why it's real
 - **Brands already pay for this off-chain.**
   - Forme hedged a World Cup cashback promo on Kalshi through PlayAbly.
   - EGOHOME covered a possible $55k payout for $2.5k.
   - Kalshi says about 500 small businesses use it as "microinsurance".
-- **Promo Cover is the self-serve version** for shops outside the US. It runs on Solana and uses Polymarket liquidity through Jupiter.
+- **Keeper is the self-serve version** for shops outside the US. It runs on Solana and uses Polymarket liquidity through Jupiter.
 - **The honest economics:** cover costs about price × cap, so it doesn't save money on average. It turns an open-ended risk into a fixed cost paid before kickoff. Cover is cheapest on less likely outcomes (a draw, an underdog win, "win by 2+").
 
 ## Verified facts (3 Dec)
@@ -197,12 +197,12 @@ Cost: $5 USDC plus network fees. If the outcome happens it pays back about $5 ÷
 | Time | Screen | Words (approximate) |
 |---|---|---|
 | 0:00–0:20 | A suya spot / WhatsApp promo post: "Free if Arsenal win" | "Match-day promos fill shops in Lagos. 'Free if Arsenal win.' But if Arsenal do win, the owner refunds every order. A hundred orders at five thousand naira is half a million naira on one afternoon." |
-| 0:20–0:40 | Simple outcome table | "Big brands cover this risk with underwriters or prediction markets. A suya spot can't. Promo Cover lets any shop do it from its own wallet." |
-| 0:40–1:20 | App: pick the match, outcome, refund, most orders | "The shop sets the promo. Promo Cover shows the worst case: ₦500,000 without cover. With cover, a fixed cost, whatever the score. And the break-even: how many extra orders pay for it." |
+| 0:20–0:40 | Simple outcome table | "Big brands cover this risk with underwriters or prediction markets. A suya spot can't. Keeper lets any shop do it from its own wallet." |
+| 0:40–1:20 | App: pick the match, outcome, refund, most orders | "The shop sets the promo. Keeper shows the worst case: ₦500,000 without cover. With cover, a fixed cost, whatever the score. And the break-even: how many extra orders pay for it." |
 | 1:20–1:45 | Make-it-cheaper panel | "Cover on the favourite is expensive. A draw or half-price promo costs much less. The shop picks with numbers." |
 | 1:45–2:15 | Exact price → wallet prompt (→ fill, if D1) | "Cover buys the outcome's YES contracts on Jupiter's prediction market, Polymarket liquidity, settled in USDC on Solana. The shop signs in its own wallet. We never hold money." Say plainly whether this run used real money. |
 | 2:15–2:40 | `/p/` page on a phone; result card | "Customers see the promo is covered on a public page with Solana links. No wallet, no crypto. After the match: claim the payout and get the refund list, or nobody is owed anything." |
-| 2:40–3:00 | Sunday's real orders (D2) | "We ran it on Spurs v Arsenal with real customers. Promo Cover: run the promo, know your worst case before kickoff." |
+| 2:40–3:00 | Sunday's real orders (D2) | "We ran it on Spurs v Arsenal with real customers. Keeper: run the promo, know your worst case before kickoff." |
 
 ## Technical video (5 minutes)
 1. **0:00–0:30 Architecture.** Next.js on Vercel `fra1`; server routes; Jupiter Prediction API; Solana mainnet; no custom program. Why server-side: API key and the region rule.

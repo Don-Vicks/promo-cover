@@ -1,9 +1,9 @@
-# Promo Cover: product requirements
+# Keeper: product requirements
 
 Status: draft, 4 Dec 2026 (late evening) · Owner: Victor Shallangwa · Build plan: [PLAN.md](PLAN.md)
 
 ## 1. Summary
-Promo Cover lets a small business run a "free if <team> win" promo without risking a loss it can't afford. It works out the most the promo can cost and offers to cap that by buying the outcome on a live prediction market (Jupiter, with Polymarket liquidity, settled in USDC on Solana). If the outcome happens, the payout funds the refunds. If not, nobody is owed anything. Either way, the shop knows its cost before kickoff.
+Keeper lets a small business run a "free if <team> win" promo without risking a loss it can't afford. It works out the most the promo can cost and offers to cap that by buying the outcome on a live prediction market (Jupiter, with Polymarket liquidity, settled in USDC on Solana). If the outcome happens, the payout funds the refunds. If not, nobody is owed anything. Either way, the shop knows its cost before kickoff.
 
 Customers never touch crypto. Only the shop's wallet does.
 
@@ -222,9 +222,9 @@ Cover: 345 contracts pay $345 (about ₦500,250) if Arsenal win.
 Status: Kickoff in 3 h | Live 1–1, 67' | Arsenal won: cover paid | Arsenal didn't win | Match cancelled: no refunds
 Rules: full time is 90 minutes plus stoppage. No extra time or penalties. If the match is cancelled, the promo is void.
 Receipt code 3f9a12c0b7e4d851 · Terms on Solana ↗ · Cover position ↗ · Purchase ↗
-Promo Cover doesn't pay refunds. The shop does.
+Keeper doesn't pay refunds. The shop does.
 ```
-**Page states:** loading · ok · not covered yet (`GET /positions/{p}` returns 404: "The shop hasn't bought cover yet") · mismatch (red) · memo not found yet (a fresh signature: "Still confirming. Refresh in a minute.") · Jupiter down (terms from the memo, cover status "unavailable right now", Solscan links still work) · not a Promo Cover memo (404).
+**Page states:** loading · ok · not covered yet (`GET /positions/{p}` returns 404: "The shop hasn't bought cover yet") · mismatch (red) · memo not found yet (a fresh signature: "Still confirming. Refresh in a minute.") · Jupiter down (terms from the memo, cover status "unavailable right now", Solscan links still work) · not a Keeper memo (404).
 
 **Rate limits.** Keyless Jupiter allows 0.5 requests a second. Each uncached page view costs two Jupiter calls; with a 60 s cache a busy poster is fine. A Jupiter API key removes the concern (D7).
 
