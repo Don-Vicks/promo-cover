@@ -48,7 +48,7 @@ On a phone, open the same link: every page is built for a phone first.
 
 ### 2. With a real wallet (optional, spends real USDC)
 
-Open https://keepercover.vercel.app in a browser with Phantom or Solflare, or tap **Open in Phantom / Solflare** on a phone. Cover is bought from your own wallet with USDC on Solana (Jupiter's minimum is $5; Keeper's cap is $100). An unfunded wallet gets as far as the exact price, and Jupiter rejects the order at simulation. Buying is blocked from the US, South Korea, Australia and the UK.
+Open https://keepercover.vercel.app in a browser with Phantom or Solflare, or tap **Open in Phantom / Solflare** on a phone. Cover is bought from your own wallet with USDC on Solana (Jupiter's minimum is $5; Keeper's cap is $100 per promo). A wallet without enough USDC stops at the price step: Jupiter refuses to build the order. The no-wallet demo still shows Jupiter's real quote. Buying is blocked from the US, South Korea, Australia and the UK.
 
 ### 3. Locally (Node 22.6+ and pnpm)
 
@@ -69,7 +69,7 @@ pnpm dev       # http://localhost:3000, no keys needed
 | The server builds no order without a wallet | `curl -s -X POST https://keepercover.vercel.app/api/cover/build -H 'content-type: application/json' -d '{}'` | `"Connect a wallet first."` |
 | One promo's cover is capped at $100 | the same, with `{"ownerPubkey":"11111111111111111111111111111111","eventId":"x-event","marketId":"x-market","depositUsd":101,"neededContracts":100}` | `"Cover is limited to $100 per promo during the beta."` |
 | Only the match's own result market can be bought | `pnpm test` (`src/lib/guard.test.ts`: decoy market, another match's eventId, cutoff, client-sent contracts) | `ℹ fail 0` |
-| Cover never pays more than the promo can cost | `pnpm test` (`withinCap` in `src/lib/cover.test.ts`, `guardPreview` in `guard.test.ts`) | `ℹ fail 0` |
+| Cover never pays more than the promo can cost, as the shop's browser describes the promo | `pnpm test` (`withinCap` in `src/lib/cover.test.ts`, `guardPreview` in `guard.test.ts`) | `ℹ fail 0` |
 | The no-wallet demo shows Jupiter's real quote, not an estimate | `pnpm verify` (picks a live Premier League result market and asks the build route to quote it for the System Program address, as the demo does) | contracts and fee from Jupiter, `"transaction":null` |
 | Inputs are validated before Jupiter is called | `curl -s https://keepercover.vercel.app/api/cover/position/bad` | `"Bad position."` |
 | The demo receipt can't pass as a real one | `pnpm verify` opens a complete demo receipt link (the film's promo) | `200`, "Demo receipt", and no "This promo is covered" |
@@ -124,7 +124,7 @@ The shop already carries the risk through its promo. Cover only cancels it, and 
 
 ### What's proven, and what isn't yet
 
-Everything up to signing runs on live mainnet data, and every screen has been checked in the browser. **No real USDC has been spent yet**, so a filled order, a written receipt and a claim haven't happened on mainnet. With an unfunded wallet, Jupiter builds the real order and then rejects it at simulation for lack of funds, which is where the flow stops today.
+Everything up to signing runs on live mainnet data: the matches, the prices and Jupiter's quote for the exact order (`pnpm verify` checks the quote live). **No real USDC has been spent yet**, so a filled order, a written receipt and a claim haven't happened on mainnet. A wallet without enough USDC stops when Jupiter refuses to build the order, which is where the flow stops today.
 
 ## Why Solana
 
