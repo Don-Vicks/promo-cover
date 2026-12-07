@@ -36,7 +36,7 @@ Outputs in `out/`: `keeper-demo.mp4` (gitignored), `keeper-demo.srt`, `vo-script
 node scripts/scan-assets.mjs && pnpm render
 ```
 
-The render mixes `vo.wav` in at full volume and lowers the music to about half. The captions stay. The music (`public/music.wav`) is built by `scripts/track.mjs` from "Minimal" by PaulYudin ([Pixabay Content License](https://pixabay.com/music/corporate-minimal-164833/), no credit needed), about 120 bpm, started 0.12 s in so its beat sits on the film's half seconds. Every cut and entrance snaps to that beat (`onBeat` in `src/kit.tsx`), every scene starts on a 2 s bar, and the track's drop lands at 1:06 on "This promo is covered". Put the mp3 at `downloads/pixabay-164833/minimal-paulyudin.mp3` (gitignored). A few synthesized cues sit on top.
+The render mixes `vo.wav` in at full volume and lowers the music to about half. The captions stay. The music (`public/music.wav`) is built by `scripts/track.mjs` from "Unlock Me | Amapiano Music" by kontraa ([Pixabay Content License](https://pixabay.com/music/upbeat-unlock-me-amapiano-music-149058/), no credit needed, not Content ID registered). The track runs at 109.85 bpm and is time-stretched, pitch kept, to exactly 120 bpm, starting at its bar 15 (32.8 s). Every cut and entrance snaps to that beat (`onBeat` in `src/kit.tsx`), and every scene starts on a 2 s bar. Its breakdown sits under the small bar's ₦500,000, its build under the cover sheet, and its big drop lands at 1:06 on "This promo is covered". Put the mp3 at `downloads/pixabay-149058/unlock-me-kontraa.mp3` (gitignored). A few synthesized cues sit on top.
 
 ## Re-capture the screenshots
 
