@@ -21,8 +21,8 @@ The hackathon allows up to 3:00; this runs about 2:50, leaving 10 seconds spare.
 - 0:10 None of them are insured.
 - 0:12 If Arsenal win and a hundred people ate,
 - 0:15 that's half a million naira, owed in one night.
-- 0:19 Big brands pay an insurer for promos like this.
-- 0:22 Nobody insures the bar down the street.
+- 0:19 Heineken and Jordan's insure promos like this.
+- 0:22 Nobody insures the bar down the street. Now it can.
 
 **[0:26–0:48] THE IDEA**
 *Picture: the "What cover means" section, two cards side by side. Highlight each row as it's read.*

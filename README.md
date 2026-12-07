@@ -4,6 +4,8 @@
 
 A small viewing centre in Lagos puts up a board: "If Arsenal win, your food is free." It's how it fills the room, and every spot on the street runs some version of it. It's all informal: no insurer covers it, so if Arsenal win, 100 orders at ₦5,000 is ₦500,000 owed in one night. Promo Cover lets the owner buy cover on that same result, from their own wallet, on a prediction market on Solana. If Arsenal win, the cover pays for the free meals. If they lose, the room was full anyway. Either way, the cost was fixed before kickoff. The terms go on Solana as a receipt, and the poster's QR code lets any customer check the promo is really covered, with no wallet.
 
+**Customers never need a wallet, crypto or SOL.** Only the shop owner uses a wallet.
+
 **[Try the demo, no wallet needed](https://promo-cover.vercel.app/new?demo=1)** (live mainnet prices, no money moves) · [Open the live app](https://promo-cover.vercel.app) (Solana mainnet, no sign-up) · [Pitch script](docs/pitch-script.md) · [Product requirements](docs/PRD.md)
 
 Built for the Solana **Perps & Prediction Markets** hackathon. Every line of code in this repo is new: the first commit is 4 Dec 2026, and nothing was carried over from an earlier project.
@@ -20,6 +22,8 @@ Built for the Solana **Perps & Prediction Markets** hackathon. Every line of cod
 ## The user and the problem
 
 **The spot.** Mama Tee runs a small viewing centre in Yaba. On big match nights her board says "If Arsenal win, your food is free." Neighbourhood spots everywhere do some version of it: free food, a discount, a free drink, money back.
+
+**Heineken and Stonegate gave free pints if England won. Jordan's Furniture refunded customers if the Red Sox won, and insured it. The bar down the street can't buy that cover. Now it can.** Sources: [Stonegate](https://www.stonegategroup.co.uk/?p=8387), [Greene King](https://uk.news.yahoo.com/free-pint-nottinghamshires-greene-king-125631977.html) and [Heineken's HeineCare](https://lbbonline.com/news/heineken-unveils-the-worlds-first-beer-insurance-scheme-to-protect-football-fans-against-spillages); [Jordan's Furniture, Fortune](https://fortune.com/2026/04/04/connecticut-jordans-furniture-uconn-march-madness/); [how prize indemnity cover works, Hub International](https://www.hubinternational.com/blog/2023/01/prize-indemnity-insurance/).
 
 **The problem.** It's informal. Big brands that run prize promos pay an insurer to cover them; no insurer covers a ₦500,000 promo at a neighbourhood spot on a Sunday. If Arsenal win and 100 people ate at ₦5,000, she owes ₦500,000 in one night. So she keeps the promo tiny, or quietly drops it, and the customers who believed her feel cheated.
 
