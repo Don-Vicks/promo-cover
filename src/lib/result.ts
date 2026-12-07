@@ -1,6 +1,7 @@
 // After the match: what happened, what the shop can do, and what it cost.
 
 import type { OrderEntry } from "./promo.ts";
+import { qualifyingOrders } from "./qualify.ts";
 
 export type ResultState = "before" | "live" | "awaiting" | "happened" | "paid" | "didnt" | "cancelled";
 
@@ -23,11 +24,11 @@ export function resultState(
 export type RefundRow = { time: string; customer: string; orderNgn: number; refundNgn: number };
 
 /**
- * One row per qualifying order (the first `maxOrders`): the refund is the
+ * One row per qualifying order (at or over the minimum spend, the first `maxOrders`): the refund is the
  * promo's refund per order, or the order amount if it was smaller.
  */
-export function refundList(orders: OrderEntry[], refundPerOrderNgn: number, maxOrders: number): RefundRow[] {
-  return orders.slice(0, maxOrders).map((o) => ({
+export function refundList(orders: OrderEntry[], refundPerOrderNgn: number, maxOrders: number, minSpendNgn = 0): RefundRow[] {
+  return qualifyingOrders(orders, minSpendNgn, maxOrders).map((o) => ({
     time: o.at,
     customer: o.customer,
     orderNgn: o.amountNgn,

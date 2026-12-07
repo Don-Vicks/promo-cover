@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  canonicalTerms, coverage, memoText, parseMemo, promoPhase, refundsOwedNgn, type PromoRecord,
+  canonicalTerms, coverage, memoText, parseMemo, promoPhase, refundsOwedNgn, termsHash, type PromoRecord,
 } from "./promo.ts";
 
 const promo: PromoRecord = {
@@ -39,6 +39,40 @@ test("canonical terms are sorted and carry no customer data", () => {
   const c = canonicalTerms({ ...promo, orders: [{ id: "a", at: "", customer: "Ada 0803", amountNgn: 1 }] });
   assert.equal(c, '{"eventId":"POLY-1473808","k":1796574600,"m":"POLY-7400001","n":100,"outcome":"Arsenal FC win","r":5000,"rules":"ft90","shop":"Chinedu Suya","v":1,"x":1450}');
   assert.ok(!c.includes("Ada"));
+});
+
+test("terms v1 stay byte-identical: pinned hash and memo for a promo with no minimum spend", async () => {
+  assert.equal(await termsHash(promo), "f8bc241129576b96");
+  assert.equal(await termsHash({ ...promo, minSpendNgn: 0 }), "f8bc241129576b96");
+  assert.equal(await memoText(promo), "pc1|m=POLY-7400001|p=7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU|r=5000|n=100|x=1450|k=1796574600|h=f8bc241129576b96");
+});
+
+test("terms v2: minimum spend adds q and bumps v, and changes the hash", async () => {
+  const c = canonicalTerms({ ...promo, minSpendNgn: 3_000 });
+  assert.equal(c, '{"eventId":"POLY-1473808","k":1796574600,"m":"POLY-7400001","n":100,"outcome":"Arsenal FC win","q":3000,"r":5000,"rules":"ft90","shop":"Chinedu Suya","v":2,"x":1450}');
+  assert.notEqual(await termsHash({ ...promo, minSpendNgn: 3_000 }), await termsHash(promo));
+  assert.notEqual(await termsHash({ ...promo, minSpendNgn: 2_000 }), await termsHash({ ...promo, minSpendNgn: 3_000 }));
+});
+
+test("memo with a minimum spend round-trips; without one it has no q", async () => {
+  const plain = await memoText(promo);
+  assert.ok(!plain.includes("|q="));
+  assert.equal(parseMemo(plain)?.q, undefined);
+  const text = await memoText({ ...promo, minSpendNgn: 3_000 });
+  assert.ok(text.includes("|q=3000|h="));
+  assert.ok(new TextEncoder().encode(text).length < 200);
+  const t = parseMemo(text);
+  assert.equal(t?.q, 3_000);
+  assert.equal(t?.h, (await termsHash({ ...promo, minSpendNgn: 3_000 })));
+  assert.equal(parseMemo(text.replace("q=3000", "q=0")), null);
+  assert.equal(parseMemo(text.replace("q=3000", "q=abc")), null);
+});
+
+test("refunds owed count only qualifying orders", () => {
+  const orders = [1_000, 4_000, 4_000, 0, 6_000].map((amountNgn, i) => ({ id: String(i), at: "", customer: "", amountNgn }));
+  assert.equal(refundsOwedNgn({ ...promo, orders }), 25_000);
+  assert.equal(refundsOwedNgn({ ...promo, orders, minSpendNgn: 3_000 }), 15_000);
+  assert.equal(refundsOwedNgn({ ...promo, orders, minSpendNgn: 3_000, maxOrders: 2 }), 10_000);
 });
 
 test("memo round-trips, stays small, and changes hash when terms change", async () => {

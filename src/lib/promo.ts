@@ -3,6 +3,7 @@
 
 import { MICRO } from "./jupiter.ts";
 import type { DemoState } from "./demo.ts";
+import { qualifyingCount } from "./qualify.ts";
 
 export const CUTOFF_MS = 30 * 60_000;
 export const MEMO_PROGRAM_ID = "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr";
@@ -33,6 +34,8 @@ export type PromoRecord = {
   kickoff: string;
   refundPerOrderNgn: number;
   maxOrders: number;
+  /** Orders from this amount qualify. 0 or missing = no minimum. Part of the terms when set. */
+  minSpendNgn?: number;
   ngnPerUsd: number;
   mode: "upfront" | "as-orders-come";
   positionPubkey?: string;
@@ -64,8 +67,8 @@ export function pastCutoff(now: number, kickoffIso: string): boolean {
 }
 
 /** Refunds owed if the outcome happens: the promo pays per order, never above its cap. */
-export function refundsOwedNgn(p: Pick<PromoRecord, "orders" | "refundPerOrderNgn" | "maxOrders">): number {
-  return Math.min(p.orders.length, p.maxOrders) * p.refundPerOrderNgn;
+export function refundsOwedNgn(p: Pick<PromoRecord, "orders" | "refundPerOrderNgn" | "maxOrders" | "minSpendNgn">): number {
+  return qualifyingCount(p.orders, p.minSpendNgn, p.maxOrders) * p.refundPerOrderNgn;
 }
 
 // ---- Receipt ---------------------------------------------------------------
@@ -77,12 +80,16 @@ export type MemoTerms = {
   n: number; // most orders
   x: number; // ₦ per $1 the cover was sized at
   k: number; // kickoff, Unix seconds
+  q?: number; // minimum spend, whole naira (terms v2, only when set)
   h: string; // first 16 hex chars of SHA-256 of the canonical terms
 };
 
 /** Canonical terms JSON: sorted keys, no spaces. The poster prints its hash. */
 export function canonicalTerms(p: PromoRecord): string {
+  const q = minSpend(p);
+  // Terms v1 (no minimum spend) stay byte-identical; new fields appear only when set, and then v is 2.
   const terms = {
+    ...(q > 0 ? { q } : {}),
     eventId: p.eventId,
     k: Math.floor(new Date(p.kickoff).getTime() / 1000),
     m: p.marketId,
@@ -91,11 +98,13 @@ export function canonicalTerms(p: PromoRecord): string {
     r: Math.round(p.refundPerOrderNgn),
     rules: RULES_VERSION,
     shop: p.shop,
-    v: 1,
+    v: q > 0 ? 2 : 1,
     x: Math.round(p.ngnPerUsd),
   };
   return JSON.stringify(terms, Object.keys(terms).sort());
 }
+
+const minSpend = (p: Pick<PromoRecord, "minSpendNgn">) => (p.minSpendNgn && p.minSpendNgn > 0 ? Math.round(p.minSpendNgn) : 0);
 
 export async function termsHash(p: PromoRecord): Promise<string> {
   const bytes = new TextEncoder().encode(canonicalTerms(p));
@@ -115,7 +124,8 @@ export async function memoText(p: PromoRecord): Promise<string> {
     k: Math.floor(new Date(p.kickoff).getTime() / 1000),
     h: await termsHash(p),
   };
-  const text = `pc1|m=${t.m}|p=${t.p}|r=${t.r}|n=${t.n}|x=${t.x}|k=${t.k}|h=${t.h}`;
+  const q = minSpend(p);
+  const text = `pc1|m=${t.m}|p=${t.p}|r=${t.r}|n=${t.n}|x=${t.x}|k=${t.k}${q > 0 ? `|q=${q}` : ""}|h=${t.h}`;
   if (new TextEncoder().encode(text).length > 200) throw new Error("Receipt text too long.");
   return text;
 }
@@ -136,6 +146,11 @@ export function parseMemo(text: string): MemoTerms | null {
   if (!t.p || !B58.test(t.p)) return null;
   if (![t.r, t.n, t.x, t.k].every((v) => Number.isFinite(v) && v > 0)) return null;
   if (!/^[0-9a-f]{16}$/.test(t.h ?? "")) return null;
+  if (kv.q !== undefined) {
+    const q = num("q");
+    if (!Number.isFinite(q) || q <= 0) return null;
+    t.q = q;
+  }
   return t;
 }
 
