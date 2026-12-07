@@ -161,7 +161,7 @@ export default async function Landing() {
                 <Kicker>Without cover</Kicker>
                 <p className="mt-1 text-[38px] font-bold leading-tight tracking-[-0.03em] tabular-nums">{naira(cap)}</p>
                 <p className="mt-1 text-sm text-muted">
-                  If {outcomePhrase(favName).replace(/ win$/, "")} win, every order is free. That&rsquo;s the whole bill in one afternoon.
+                  If {outcomePhrase(favName).replace(/ win$/, "")} win, every order is free. That&rsquo;s the whole bill in one match.
                 </p>
               </div>
               <div className="hero-band p-5 sm:p-6">
