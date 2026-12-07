@@ -68,7 +68,7 @@ export default async function Landing() {
           </nav>
 
           <div className="mx-auto mt-12 max-w-3xl text-center sm:mt-16">
-            <p className="text-[13px] text-on-hero-muted">For bars and viewing centres that run match-day promos</p>
+            <p className="text-[13px] text-on-hero-muted">From London pubs to Lagos viewing centres</p>
             <h1 className="mt-4 text-[40px] font-semibold leading-[1.02] tracking-[-0.03em] sm:text-[64px]">
               Big brands insure their promos.
               <br />
@@ -108,7 +108,7 @@ export default async function Landing() {
                     {favTeam} win, your food is free.&rdquo;
                   </>
                 ),
-                d: "Every match night, spots across Lagos put up a board like this. It's how they fill the room.",
+                d: "A pub in London says “free pint if England win”. A spot in Yaba says this. It's how they fill the room.",
               },
               {
                 k: "2 · The risk",
@@ -191,8 +191,8 @@ export default async function Landing() {
               You pay {naira(favCost)} up front. Whatever happens, that&rsquo;s the most you lose.
             </h2>
             <p className="mt-4 max-w-2xl leading-relaxed text-muted">
-              Cover is a position on the same result your promo pays out on, bought from a live prediction market. It pays out
-              exactly when you owe refunds, so it cancels your risk instead of adding to it.
+              Cover is a promise you pay for now: if {favTeam} win, the market pays you {naira(payoutNgn)}. If they lose, it keeps
+              what you paid, and you owe your customers nothing. Either way, you&rsquo;re out the cover price, never {naira(cap)}.
             </p>
 
             <div className="mt-8 grid gap-3 sm:grid-cols-2">
