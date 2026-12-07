@@ -147,7 +147,7 @@ export default function Poster({ id }: { id: string }) {
             Keep your receipt.
           </p>
           <p className="mt-2 text-xs text-[#4F5C4A]">
-            Cover by Keeper · promo-cover.vercel.app{promo.demo && " · Demo poster: no real cover"}
+            Cover by Keeper · keepercover.vercel.app{promo.demo && " · Demo poster: no real cover"}
           </p>
         </div>
       </article>
