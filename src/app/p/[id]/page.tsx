@@ -137,7 +137,8 @@ export default async function ReceiptPage({
         )}
         {game && <p className="mt-1.5 text-[13px] text-muted">{game.state === "in" ? `Live ${game.clock ?? ""}` : game.state === "post" ? game.detail : kickoffLabel(terms.k * 1000)}{game.venue ? ` · ${game.venue}` : ""}</p>}
         <p className="mt-3 text-sm">
-          Refund up to {naira(terms.r)} per order, for up to {count(terms.n)} orders{terms.q ? `. Orders from ${naira(terms.q)} qualify` : ""}.
+          {terms.y ? "Voucher" : "Refund"} up to {naira(terms.r)} per order, for up to {count(terms.n)} orders{terms.q ? `. Orders from ${naira(terms.q)} qualify` : ""}.
+          {terms.y ? ` Winners get a voucher for their next visit, valid ${terms.y.slice(1)} days.` : ""}
         </p>
         <div className="mt-4">
           <Badge tone={before ? "neutral" : market?.result === "yes" ? "covered" : "neutral"}>{status}</Badge>
@@ -223,7 +224,8 @@ async function DemoReceiptPage({ d }: { d: DemoReceipt }) {
           {game?.venue ? ` · ${game.venue}` : ""}
         </p>
         <p className="mt-3 text-sm">
-          Refund up to {naira(d.r)} per order, for up to {count(d.n)} orders{d.q ? `. Orders from ${naira(d.q)} qualify` : ""}.
+          {d.y ? "Voucher" : "Refund"} up to {naira(d.r)} per order, for up to {count(d.n)} orders{d.q ? `. Orders from ${naira(d.q)} qualify` : ""}.
+          {d.y ? ` Winners get a voucher for their next visit, valid ${d.y} days.` : ""}
         </p>
         <p className="mt-4 text-sm text-muted">
           If it happens, the cover pays {usd(d.c)} (about {naira(coveredNgn)}) to the shop for refunds.

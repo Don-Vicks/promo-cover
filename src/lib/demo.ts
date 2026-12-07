@@ -50,6 +50,7 @@ export type DemoReceipt = {
   r: number; // refund per order
   n: number; // most orders
   q?: number; // minimum spend, when the promo has one
+  y?: number; // voucher days, when winners get a voucher
   x: number; // ₦ per $1
   c: number; // contracts held
   hash: string;
@@ -78,6 +79,7 @@ export function decodeDemoReceipt(t: string | undefined | null): DemoReceipt | n
     if (typeof r.s !== "string" || typeof r.o !== "string" || typeof r.h !== "string" || typeof r.a !== "string") return null;
     if (!nums.every((v) => typeof v === "number" && Number.isFinite(v) && v >= 0)) return null;
     if (r.q !== undefined && !(typeof r.q === "number" && Number.isFinite(r.q) && r.q > 0)) return null;
+    if (r.y !== undefined && !(Number.isInteger(r.y) && r.y >= 1 && r.y <= 365)) return null;
     if (typeof r.hash !== "string" || !/^[0-9a-f]{16}$/.test(r.hash)) return null;
     return { ...r, s: r.s.slice(0, 60), o: r.o.slice(0, 60), h: r.h.slice(0, 60), a: r.a.slice(0, 60) };
   } catch {

@@ -32,10 +32,12 @@ test("refund list: smaller of order and refund, only up to the cap", () => {
 test("refund CSV quotes separators, neutralises formulas and totals", () => {
   const csv = refundCsv(refundList(orders, 5_000, 3));
   const lines = csv.trim().split("\n");
-  assert.equal(lines[0], "time,customer,order_ngn,refund_ngn");
+  assert.equal(lines[0], "time,customer,order_ngn,refund_ngn,type");
+  assert.ok(lines[1].endsWith(",cash"));
+  assert.ok(refundCsv(refundList(orders, 5_000, 1), "voucher").split("\n")[1].endsWith(",voucher"));
   assert.ok(lines[2].includes(`"'=HYPERLINK(""x"")"`));
   assert.ok(lines[3].includes('"Tunde, Yaba"'));
-  assert.equal(lines.at(-1), ",TOTAL,,14500");
+  assert.equal(lines.at(-1), ",TOTAL,,14500,");
 });
 
 test("summary: net cost with cover against without", () => {

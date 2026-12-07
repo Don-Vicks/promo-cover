@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import QRCode from "qrcode";
 import { ArrowLeft, Printer } from "lucide-react";
-import { RULES_TEXT, termsHash, type PromoRecord } from "@/lib/promo";
+import { RULES_TEXT, termsHash, voucherDays, type PromoRecord } from "@/lib/promo";
 import { loadPromo, savePromo } from "@/lib/store";
 import { clean, count, kickoffLabel, naira, outcomePhrase } from "@/lib/format";
 import { Button, ButtonLink, Card, Notice } from "./ui";
@@ -100,7 +100,9 @@ export default function Poster({ id }: { id: string }) {
 
         <div className="flex flex-1 flex-col px-8 py-8 sm:px-14 sm:py-10">
           <div className="rounded-[24px] border-[3px] border-[#1F3D2B] px-6 py-5">
-            <p className="text-2xl font-bold leading-snug sm:text-3xl">Your order is refunded, up to {naira(promo.refundPerOrderNgn)}.</p>
+            <p className="text-2xl font-bold leading-snug sm:text-3xl">{voucherDays(promo) > 0
+                ? `Win a voucher worth up to ${naira(promo.refundPerOrderNgn)} for your next visit.`
+                : `Your order is refunded, up to ${naira(promo.refundPerOrderNgn)}.`}</p>
             <p className="mt-2 text-lg">
               For the first {count(promo.maxOrders)} orders{promo.minSpendNgn ? ` from ${naira(promo.minSpendNgn)}` : ""} placed before kickoff.
             </p>
@@ -128,7 +130,10 @@ export default function Poster({ id }: { id: string }) {
           </div>
 
           <p className="mt-auto pt-8 text-sm leading-relaxed text-[#4F5C4A]">
-            {RULES_TEXT} Refunds are paid by {promo.shop}, the way it usually pays customers. Keep your receipt.
+            {RULES_TEXT} {voucherDays(promo) > 0
+              ? `Vouchers are valid for ${voucherDays(promo)} days after the match and are honoured by ${promo.shop}.`
+              : `Refunds are paid by ${promo.shop}, the way it usually pays customers.`}{" "}
+            Keep your receipt.
           </p>
           <p className="mt-2 text-xs text-[#4F5C4A]">
             Cover by Promo Cover · promo-cover.vercel.app{promo.demo && " · Demo poster: no real cover"}

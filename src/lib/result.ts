@@ -43,10 +43,13 @@ function csvCell(v: string | number): string {
   return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 }
 
-export function refundCsv(rows: RefundRow[]): string {
-  const lines = ["time,customer,order_ngn,refund_ngn", ...rows.map((r) => [r.time, r.customer, r.orderNgn, r.refundNgn].map(csvCell).join(","))];
+export function refundCsv(rows: RefundRow[], type: "cash" | "voucher" = "cash"): string {
+  const lines = [
+    "time,customer,order_ngn,refund_ngn,type",
+    ...rows.map((r) => [r.time, r.customer, r.orderNgn, r.refundNgn, type].map(csvCell).join(",")),
+  ];
   const total = rows.reduce((a, r) => a + r.refundNgn, 0);
-  lines.push(["", "TOTAL", "", total].join(","));
+  lines.push(["", "TOTAL", "", total, ""].join(","));
   return lines.join("\n") + "\n";
 }
 

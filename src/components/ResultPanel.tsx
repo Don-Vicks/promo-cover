@@ -5,6 +5,7 @@ import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { Transaction, VersionedTransaction } from "@solana/web3.js";
 import { Download } from "lucide-react";
 import type { PromoRecord } from "@/lib/promo";
+import { voucherDays } from "@/lib/promo";
 import { refundCsv, refundList, summary, type ResultState } from "@/lib/result";
 import { kickoffLabel, naira, outcomePhrase, usd } from "@/lib/format";
 import { Tx, WalletMultiButton } from "./BuyCover";
@@ -52,6 +53,7 @@ export default function ResultPanel({
   const [step, setStep] = useState<ClaimStep>({ kind: "idle" });
 
   const rows = refundList(promo.orders, promo.refundPerOrderNgn, promo.maxOrders, promo.minSpendNgn ?? 0);
+  const vd = voucherDays(promo);
   const refundsNgn = rows.reduce((a, r) => a + r.refundNgn, 0);
   const payoutUsd = money.claimed ? money.claimedUsd : money.payoutUsd || contracts;
   const sum = summary({
@@ -119,7 +121,7 @@ export default function ResultPanel({
   }
 
   function downloadCsv() {
-    const blob = new Blob([refundCsv(rows)], { type: "text/csv" });
+    const blob = new Blob([refundCsv(rows, vd > 0 ? "voucher" : "cash")], { type: "text/csv" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = `refunds-${promo.id}.csv`;
@@ -153,7 +155,7 @@ export default function ResultPanel({
           <>
             <Kicker className="text-brand-ink">It&rsquo;s {what}</Kicker>
             <p className="mt-1 text-[34px] font-bold leading-tight tracking-[-0.03em] tabular-nums">Your cover pays {usd(payoutUsd)}</p>
-            <p className="mt-1 text-sm text-muted">About {naira(payoutUsd * promo.ngnPerUsd)}, for {naira(refundsNgn)} of refunds.</p>
+            <p className="mt-1 text-sm text-muted">About {naira(payoutUsd * promo.ngnPerUsd)}, for {naira(refundsNgn)} of {vd > 0 ? "vouchers" : "refunds"}.</p>
             {money.claimable ? (
               <div className="mt-5 space-y-3">
                 {connected || promo.demo ? (
@@ -226,7 +228,7 @@ export default function ResultPanel({
             rows={[
               ["Cover cost", naira(sum.coverCostNgn)],
               ["Payout", naira(sum.payoutNgn)],
-              ["Refunds owed", naira(sum.refundsNgn)],
+              [vd > 0 ? "Vouchers due" : "Refunds owed", naira(sum.refundsNgn)],
               [
                 <span key="n" className="font-semibold text-ink">{sum.netNgn < 0 ? "Left over after refunds" : "Net cost"}</span>,
                 <span key="v" className="text-lg">{naira(Math.abs(sum.netNgn))}</span>,
@@ -246,7 +248,7 @@ export default function ResultPanel({
         <Card>
           <div className="flex items-center justify-between gap-3">
             <div>
-              <Kicker>Refunds to pay</Kicker>
+              <Kicker>{vd > 0 ? "Vouchers due" : "Refunds to pay"}</Kicker>
               <p className="mt-1 text-2xl font-bold tabular-nums tracking-tight">{naira(refundsNgn)}</p>
             </div>
             {rows.length > 0 && (
@@ -263,7 +265,9 @@ export default function ResultPanel({
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-xs text-muted">Pay refunds the way you usually pay customers. Promo Cover doesn&rsquo;t pay them.</p>
+          <p className="mt-3 text-xs text-muted">{vd > 0
+              ? `Give each winner their voucher for their next visit. They expire ${vd} days after the match. Promo Cover doesn’t pay them.`
+              : "Pay refunds the way you usually pay customers. Promo Cover doesn’t pay them."}</p>
         </Card>
       )}
     </div>

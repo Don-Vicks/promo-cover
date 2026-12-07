@@ -62,6 +62,8 @@ export default function PromoBuilder({
   const [refund, setRefund] = useState(5000);
   const [maxOrders, setMaxOrders] = useState(100);
   const [minSpend, setMinSpend] = useState(0);
+  const [voucher, setVoucher] = useState(false);
+  const VOUCHER_DAYS = 30;
   const [rate, setRate] = useState(defaultRate ? Math.round(defaultRate) : 1450);
   const [profit, setProfit] = useState(1500);
   const [mode, setMode] = useState<PromoRecord["mode"]>("upfront");
@@ -139,6 +141,7 @@ export default function PromoBuilder({
       refundPerOrderNgn: refund,
       maxOrders,
       ...(minSpend > 0 ? { minSpendNgn: Math.round(minSpend) } : {}),
+      ...(voucher ? { payout: { kind: "voucher" as const, days: VOUCHER_DAYS } } : {}),
       ngnPerUsd: rate,
       mode,
       orders: [],
@@ -239,7 +242,7 @@ export default function PromoBuilder({
           <Card>
             <div className="grid grid-cols-2 gap-3">
               <Field
-                label="Each customer gets back"
+                label={voucher ? "Voucher value" : "Each customer gets back"}
                 prefix="₦"
                 inputMode="numeric"
                 type="number"
@@ -305,6 +308,19 @@ export default function PromoBuilder({
             </div>
           </Card>
 
+          <Card>
+            <p className="font-semibold">Pay winners</p>
+            <div role="radiogroup" className="mt-2.5 grid gap-2">
+              <Choice selected={!voucher} onSelect={() => setVoucher(false)} title="Cash back" detail="You pay winners back the way you usually do." />
+              <Choice
+                selected={voucher}
+                onSelect={() => setVoucher(true)}
+                title={`Voucher for the next visit (${VOUCHER_DAYS} days)`}
+                detail="Winners come back and spend it. Expires after 30 days."
+              />
+            </div>
+          </Card>
+
           {q ? (
             <>
               <Card tone="forest" className="p-6">
@@ -339,6 +355,10 @@ export default function PromoBuilder({
                   />
                 </Card>
               </div>
+
+              {voucher && (
+                <Notice tone="info">Vouchers often go unused, so your real cost is usually lower. Cover still pays the full amount.</Notice>
+              )}
 
               {q.belowMinimum && <Notice title="Below the market’s $5 minimum">Cover is bought once qualifying orders add up to $5.</Notice>}
 
