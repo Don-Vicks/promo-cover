@@ -238,7 +238,10 @@ export default function ResultPanel({
           />
           {pays && sum.surplusNgn > 0 && (
             <p className="mt-3 text-[13px] text-muted">
-              Cover paid {naira(sum.surplusNgn)} more than your refunds because you took fewer orders than the cap.
+              Cover paid {naira(sum.surplusNgn)} more than your {vd > 0 ? "vouchers" : "refunds"}{" "}
+              {rows.length < promo.maxOrders
+                ? "because you took fewer orders than the cap."
+                : "because cover is bought in whole $1 shares, rounded up."}
             </p>
           )}
         </Card>
