@@ -42,7 +42,7 @@ const Center: React.FC<{ children: React.ReactNode; gap?: number; style?: React.
   <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column", gap, paddingBottom: 150, ...style }}>{children}</AbsoluteFill>
 );
 
-// ---------------------------------------------------------------- 1 · hook
+// ---------------------------------------------------------------- 1 · the problem: one bar, one promo
 
 const Board: React.FC<{ city: string; lines: React.ReactNode }> = ({ city, lines }) => (
   <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 22 }}>
@@ -72,20 +72,19 @@ const Board: React.FC<{ city: string; lines: React.ReactNode }> = ({ city, lines
   </div>
 );
 
-const Hook: React.FC = () => (
-  <Center>
-    <div style={{ display: "flex", gap: 90 }}>
-      <Rise at={0.1}>
-        <Board city="Lagos" lines={<span>If <span style={{ color: "#8fb7ff" }}>{FACTS.team}</span> win,<br />your food<br />is free</span>} />
-      </Rise>
-      <Rise at={3.3}>
-        <Board city="London" lines={<span>Free pint<br />if <span style={{ color: "#f6c66a" }}>England</span> win</span>} />
-      </Rise>
-    </div>
-  </Center>
+// One bar, start to finish: the board (0–6.5 s), then what a win costs her (6.5–14).
+const Problem: React.FC = () => (
+  <AbsoluteFill>
+    <Cut a={0} b={6.5}>
+      <Board city="Mama Tee's · Yaba, Lagos" lines={<span>If <span style={{ color: "#8fb7ff" }}>{FACTS.team}</span> win,<br />your food<br />is free</span>} />
+    </Cut>
+    <Cut a={6.5} b={14}>
+      <Bar />
+    </Cut>
+  </AbsoluteFill>
 );
 
-// ---------------------------------------------------------------- 2 · big businesses cover it
+// ---------------------------------------------------------------- big businesses already cover theirs (shown in the close)
 
 // Sources: README "The behaviour is real" (WBUR, Covers, Kalshi News, SF Standard).
 const BRANDS = [
@@ -107,38 +106,22 @@ const Tile: React.FC<{ name: string; line?: string; ok: boolean; at: number; w?:
     </Rise>
   );
 };
-const Brands: React.FC = () => (
-  <Center gap={70}>
-    <Rise at={0}>
-      <Label>Big businesses</Label>
-    </Rise>
-    <div style={{ display: "flex", gap: 60 }}>
-      {BRANDS.map((b, i) => (
-        <Tile key={b.name} name={b.name} line={b.line} ok at={0.3 + i * 0.45} />
-      ))}
-    </div>
-    <Rise at={3.4}>
-      <div style={{ fontSize: 40, color: D.good, fontWeight: 600 }}>Covered. If the team wins, someone else pays.</div>
-    </Rise>
-  </Center>
-);
-
-// ---------------------------------------------------------------- 3 · the small bar isn't
+// ---------------------------------------------------------------- the bill, if the team wins (problem, 6.5–14 s; on the cut's clock)
 
 const Bar: React.FC = () => {
   const f = useCurrentFrame();
-  const n = interpolate(f, [sec(2), sec(6)], [0, FACTS.worstNgn], { ...clamp, easing: ease });
-  const owed = interpolate(f, [sec(6), sec(6.2)], [0, 1], clamp);
+  const n = interpolate(f, [sec(0.5), sec(3.5)], [0, FACTS.worstNgn], { ...clamp, easing: ease });
+  const owed = interpolate(f, [sec(3.5), sec(3.7)], [0, 1], clamp);
   const orders = Math.round(n / 5000);
   return (
     <Center>
       <div style={{ display: "flex", alignItems: "center", gap: 120 }}>
-        <Tile name="Mama Tee's" line="a food spot in Yaba, Lagos" ok={false} at={0.1} w={520} />
-        <Rise at={2.4}>
+        <Tile name="Mama Tee's" line="a food spot in Yaba, Lagos" ok={false} at={0} w={520} />
+        <Rise at={0.3}>
           <div style={{ width: 760, display: "flex", flexDirection: "column", gap: 18 }}>
             <Label>{orders} orders × ₦5,000</Label>
             <div style={{ fontSize: 150, fontWeight: 700, letterSpacing: "-0.04em", fontVariantNumeric: "tabular-nums", color: owed > 0.5 ? D.bad : D.ink, lineHeight: 1 }}>{naira(n)}</div>
-            <div style={{ fontSize: 40, color: D.bad, opacity: owed, fontWeight: 600 }}>owed if {FACTS.team} win. Tonight.</div>
+            <div style={{ fontSize: 40, color: D.bad, opacity: owed, fontWeight: 600 }}>owed if {FACTS.team} win. In one night.</div>
           </div>
         </Rise>
       </div>
@@ -146,7 +129,7 @@ const Bar: React.FC = () => {
   );
 };
 
-// ---------------------------------------------------------------- 4 · the idea
+// ---------------------------------------------------------------- 2 · Keeper: the cover, said once
 
 const Box: React.FC<{ title: string; sub?: string; chip?: string; w?: number; accent?: boolean }> = ({ title, sub, chip, w = 520, accent }) => (
   <div style={{ width: w, padding: "34px 40px", borderRadius: 26, background: D.raised, boxShadow: `0 0 0 ${accent ? 2 : 1}px ${accent ? D.accent : D.hairline}`, display: "flex", flexDirection: "column", gap: 12 }}>
@@ -179,9 +162,9 @@ const Branch: React.FC<{ at: number; head: string; steps: string[]; good: boolea
   </Rise>
 );
 const Idea: React.FC = () => {
-  const out = useOut(13, 0.4);
-  const big = useIn(13.3, 0.7);
-  const strike = useIn(14.4, 0.6);
+  const out = useOut(9.3, 0.4);
+  const big = useIn(9.6, 0.7);
+  const strike = useIn(10.7, 0.6);
   return (
     <AbsoluteFill>
       <Center gap={50} style={{ opacity: out }}>
@@ -189,28 +172,28 @@ const Idea: React.FC = () => {
           <Rise at={0.1}>
             <Box title="Mama Tee's" sub="the bar" w={400} />
           </Rise>
-          <Arrow at={3.2} w={540} label={<>pays <span style={{ color: D.accent }}>{FACTS.cover}</span>, before kickoff</>} />
-          <Rise at={0.6}>
+          <Arrow at={1.2} w={540} label={<>pays <span style={{ color: D.accent }}>{FACTS.cover}</span>, before kickoff</>} />
+          <Rise at={0.4}>
             <Box title="Jupiter market" sub="prediction market on Solana" chip={`${FACTS.team} win`} w={500} accent />
           </Rise>
         </div>
         <div style={{ display: "flex", gap: 60 }}>
-          <Branch at={6.6} head={`${FACTS.team} win`} good steps={[`market pays *${FACTS.payout}*`, "the free meals are *paid*"]} />
-          <Branch at={10} head="They don't" good={false} steps={["the cover expires", "the bar owes *₦0*"]} />
+          <Branch at={3.5} head={`${FACTS.team} win`} good steps={[`market pays *${FACTS.payout}*`, "the free meals are *paid*"]} />
+          <Branch at={7} head="They don't" good={false} steps={["the cover expires", "she owes *₦0*"]} />
         </div>
       </Center>
       <Center gap={20} style={{ opacity: big }}>
         <div style={{ fontSize: 120, fontWeight: 700, letterSpacing: "-0.03em", transform: `translateY(${(1 - big) * 30}px)` }}>
-          Your cost: <span style={{ color: D.accent }}>{FACTS.cover}</span>
+          Her cost: <span style={{ color: D.accent }}>{FACTS.cover}</span>
         </div>
-        <div style={{ fontSize: 72, fontWeight: 600, color: D.ink2, position: "relative", opacity: useIn(14.2) }}>
+        <div style={{ fontSize: 72, fontWeight: 600, color: D.ink2, position: "relative", opacity: useIn(10.4) }}>
           Never{" "}
           <span style={{ position: "relative", color: D.bad }}>
             {FACTS.worst}
             <span style={{ position: "absolute", left: -6, top: "52%", height: 6, width: `calc(${strike * 100}% + 12px)`, background: D.bad, borderRadius: 3 }} />
           </span>
         </div>
-        <Rise at={15}>
+        <Rise at={11.3}>
           <div style={{ fontSize: 30, color: D.muted, marginTop: 10 }}>Fixed before kickoff, whatever the score.</div>
         </Rise>
       </Center>
@@ -218,86 +201,51 @@ const Idea: React.FC = () => {
   );
 };
 
-// ---------------------------------------------------------------- 5 – 9 · the real app, screen-recorded in demo mode
+// ---------------------------------------------------------------- 3 – 5 · the real app, screen-recorded in demo mode
 // Clips from scripts/record.mjs, timed on the cut's clock: each tap lands where the caption says it. Keys are the
 // camera's zooms (cut seconds), to boxes the recorder marked on the page.
 
 const WIN = device("browser");
 const PH = device("phone");
 
-const Price: React.FC = () => (
+// Pick (0–2.5 s), the rules (2.5–6), then the cover sheet to "covered" (6–14). The cover clip starts 0.8 s in, so
+// "Your promo is covered" lands on 40 s, the music's drop.
+const COVER_AT = -0.8;
+const Setup: React.FC = () => (
   <AbsoluteFill>
     <Cut a={0} b={2.5}>
       <Camera len={2.5} bounds={WIN} keys={[{ at: 1.35, r: onStage(WIN, "pick", "pick", 10), z: 1.8 }]}>
         <Device d={WIN} clip="pick" />
       </Camera>
     </Cut>
-    <Cut a={2.5} b={12}>
+    <Cut a={2.5} b={6}>
       <Camera
-        len={9.5}
+        len={3.5}
         bounds={WIN}
         keys={[
-          { at: 1.55, to: 2.6, r: onStage(WIN, "builder", "voucher", 12), z: 1.8 },
-          { at: 3.15, to: 4.75, r: onStage(WIN, "builder", "min", 12), z: 1.8 },
-          { at: 5.8, r: onStage(WIN, "builder", "worst", 16), z: 1.75 },
+          { at: 1.4, to: 2.4, r: onStage(WIN, "builder", "voucher", 12), z: 1.8 },
+          { at: 2.9, r: onStage(WIN, "builder", "min", 12), z: 1.8 },
         ]}
       >
         <Device d={WIN} clip="builder" />
       </Camera>
     </Cut>
-  </AbsoluteFill>
-);
-
-const Cover: React.FC = () => (
-  <AbsoluteFill>
-    <Cut a={0} b={8}>
+    <Cut a={6} b={14}>
       <Camera
         len={8}
         bounds={WIN}
         keys={[
-          { at: 0.85, r: onStage(WIN, "cover", "sheet", 10), z: 1.35 },
-          { at: markAt("cover", "price"), r: onStage(WIN, "cover", "price", 12), z: 1.9 },
-          { at: 3.0, r: onStage(WIN, "cover", "dialog", 14), z: 1.45 },
-          { at: markAt("cover", "covered"), r: onStage(WIN, "cover", "covered", 14), z: 1.85 },
+          { at: 0.3, r: onStage(WIN, "cover", "sheet", 10), z: 1.35 },
+          { at: markAt("cover", "price") + COVER_AT, r: onStage(WIN, "cover", "price", 12), z: 1.9 },
+          { at: 3.0 + COVER_AT, r: onStage(WIN, "cover", "dialog", 14), z: 1.45 },
+          { at: markAt("cover", "covered") + COVER_AT, r: onStage(WIN, "cover", "covered", 14), z: 1.85 },
         ]}
       >
-        <Device d={WIN} clip="cover" />
+        <Device d={WIN} clip="cover" at={COVER_AT} />
       </Camera>
     </Cut>
   </AbsoluteFill>
 );
-
-const Check: React.FC = () => {
-  const f = useCurrentFrame();
-  const slide = interpolate(f, [sec(4), sec(4.6)], [0, 1], { ...clamp, easing: ease });
-  const poster = device("phone", interpolate(slide, [0, 1], [960, 520]));
-  const check = device("phone", 1000);
-  return (
-    <AbsoluteFill>
-      <Cut a={0} b={10}>
-        <Camera
-          len={10}
-          keys={[
-            { at: 2.1, to: 3.6, r: onStage(poster, "poster", "covered", 6), z: 1.7 },
-            { at: 4.7, to: 6.3, r: onStage(check, "check", "covered", 8), z: 1.6 },
-          ]}
-        >
-          <Device d={poster} clip="poster" />
-          <Device d={check} clip="check" at={4} style={{ opacity: slide, transform: `translateX(${(1 - slide) * 560}px)` }} />
-          <div style={{ position: "absolute", left: check.x + check.w + 70, top: STAGE.cy - 130, display: "flex", flexDirection: "column", gap: 22 }}>
-            {["No app", "No wallet", "No crypto"].map((t, i) => (
-              <Rise key={t} at={6.5 + i * 0.25}>
-                <div style={{ padding: "14px 30px", borderRadius: 999, background: D.raised2, boxShadow: `0 0 0 1px ${D.hairline}`, fontSize: 34, fontWeight: 600 }}>
-                  <span style={{ color: D.good }}>✓</span> {t}
-                </div>
-              </Rise>
-            ))}
-          </div>
-        </Camera>
-      </Cut>
-    </AbsoluteFill>
-  );
-};
 
 const waText = (facts.ticketMessageBefore as string).replace(/https:\/\/(\S+?\/t\/)\S+/, "$1…").replace("Keep this link:", "\nKeep this link:");
 const WhatsApp: React.FC = () => (
@@ -311,44 +259,59 @@ const WhatsApp: React.FC = () => (
 );
 
 const TICKET = device("phone", 650);
-const Tickets: React.FC = () => (
-  <AbsoluteFill>
-    <Cut a={0} b={4.5}>
-      <Camera
-        len={4.5}
-        bounds={WIN}
-        keys={[
-          { at: 0, r: onStage(WIN, "orders", "form", 10), z: 1.45 },
-          { at: markAt("orders", "list") + 0.1, r: onStage(WIN, "orders", "list", 14), z: 1.8 },
-        ]}
-      >
-        <Device d={WIN} clip="orders" />
-      </Camera>
-    </Cut>
-    <Cut a={4.5} b={7}>
-      <WhatsApp />
-    </Cut>
-    <Cut a={7} b={16}>
-      <Camera len={9} keys={[{ at: 0.5, to: 3.1, r: onStage(TICKET, "ticket", "ticket", 6), z: 1.9 }]}>
-        <Device d={TICKET} clip="ticket" />
-        <div style={{ position: "absolute", left: TICKET.x + TICKET.w + 80, top: STAGE.cy - 150, display: "flex", flexDirection: "column", gap: 26, width: 560 }}>
-          <Rise at={3.6}>
-            <div style={{ padding: "26px 32px", borderRadius: 22, background: D.raised, boxShadow: `0 0 0 1px ${D.hairline}` }}>
-              <Label>On the shop's phone</Label>
-              <div style={{ fontSize: 38, fontWeight: 600, marginTop: 10 }}>Names and orders</div>
-            </div>
-          </Rise>
-          <Rise at={4.2}>
-            <div style={{ padding: "26px 32px", borderRadius: 22, background: D.raised, boxShadow: `0 0 0 1px ${D.hairline}` }}>
-              <Label>On Solana</Label>
-              <div style={{ fontSize: 38, fontWeight: 600, marginTop: 10 }}>The promo's terms. <span style={{ color: D.accent }}>No names.</span></div>
-            </div>
-          </Rise>
-        </div>
-      </Camera>
-    </Cut>
-  </AbsoluteFill>
-);
+const Customer: React.FC = () => {
+  const f = useCurrentFrame();
+  const slide = interpolate(f, [sec(3.5), sec(4.1)], [0, 1], { ...clamp, easing: ease });
+  const poster = device("phone", interpolate(slide, [0, 1], [960, 520]));
+  const check = device("phone", 1000);
+  return (
+    <AbsoluteFill>
+      <Cut a={0} b={7}>
+        <Camera
+          len={7}
+          keys={[
+            { at: 1.6, to: 3.1, r: onStage(poster, "poster", "covered", 6), z: 1.7 },
+            { at: 4.2, to: 5.6, r: onStage(check, "check", "covered", 8), z: 1.6 },
+          ]}
+        >
+          <Device d={poster} clip="poster" />
+          <Device d={check} clip="check" at={3.5} style={{ opacity: slide, transform: `translateX(${(1 - slide) * 560}px)` }} />
+          <div style={{ position: "absolute", left: check.x + check.w + 70, top: STAGE.cy - 130, display: "flex", flexDirection: "column", gap: 22 }}>
+            {["No app", "No wallet", "No crypto"].map((t, i) => (
+              <Rise key={t} at={5.4 + i * 0.25}>
+                <div style={{ padding: "14px 30px", borderRadius: 999, background: D.raised2, boxShadow: `0 0 0 1px ${D.hairline}`, fontSize: 34, fontWeight: 600 }}>
+                  <span style={{ color: D.good }}>✓</span> {t}
+                </div>
+              </Rise>
+            ))}
+          </div>
+        </Camera>
+      </Cut>
+      <Cut a={7} b={9.5}>
+        <WhatsApp />
+      </Cut>
+      <Cut a={9.5} b={16}>
+        <Camera len={6.5} keys={[{ at: 0.4, to: 2.6, r: onStage(TICKET, "ticket", "ticket", 6), z: 1.9 }]}>
+          <Device d={TICKET} clip="ticket" />
+          <div style={{ position: "absolute", left: TICKET.x + TICKET.w + 80, top: STAGE.cy - 150, display: "flex", flexDirection: "column", gap: 26, width: 560 }}>
+            <Rise at={3.0}>
+              <div style={{ padding: "26px 32px", borderRadius: 22, background: D.raised, boxShadow: `0 0 0 1px ${D.hairline}` }}>
+                <Label>On the shop's phone</Label>
+                <div style={{ fontSize: 38, fontWeight: 600, marginTop: 10 }}>Names and orders</div>
+              </div>
+            </Rise>
+            <Rise at={3.5}>
+              <div style={{ padding: "26px 32px", borderRadius: 22, background: D.raised, boxShadow: `0 0 0 1px ${D.hairline}` }}>
+                <Label>On Solana</Label>
+                <div style={{ fontSize: 38, fontWeight: 600, marginTop: 10 }}>The promo's terms. <span style={{ color: D.accent }}>No names.</span></div>
+              </div>
+            </Rise>
+          </div>
+        </Camera>
+      </Cut>
+    </AbsoluteFill>
+  );
+};
 
 const FullTime: React.FC = () => (
   <AbsoluteFill>
@@ -381,7 +344,7 @@ const FullTime: React.FC = () => (
   </AbsoluteFill>
 );
 
-// ---------------------------------------------------------------- 10 – 11 · why Solana, close
+// ---------------------------------------------------------------- 6 – 7 · why Solana, close
 
 const Big: React.FC<{ at: number; text: string; size?: number }> = ({ at, text, size = 84 }) => (
   <Rise at={at}>
@@ -395,20 +358,25 @@ const Solana: React.FC = () => (
     <Rise at={0}>
       <Label style={{ color: D.accent }}>Why Solana</Label>
     </Rise>
-    <Big at={0.2} text="Fees fit a *₦10,000 cover.*" />
+    <Big at={0.2} text="Fees are *tiny* next to the cover." />
     <Big at={2.6} text="*Jupiter* brings the markets." />
     <Big at={5} text="The shop keeps *its own money.*" />
   </Center>
 );
 
 const Close: React.FC = () => {
-  const out = useOut(4.4, 0.4);
-  const logo = useIn(4.7, 0.8);
+  const out = useOut(5.6, 0.4);
+  const logo = useIn(5.9, 0.8);
   return (
     <AbsoluteFill>
       <Center gap={30} style={{ opacity: out, paddingBottom: 60 }}>
-        <Big at={0.2} text="Big businesses *cover* their promos." size={92} />
-        <Big at={2.4} text="Now the bar down the street *can too.*" size={92} />
+        <Big at={0.2} text="Big brands *cover* promos like this." size={84} />
+        <div style={{ display: "flex", gap: 40, margin: "40px 0" }}>
+          {BRANDS.map((b, i) => (
+            <Tile key={b.name} name={b.name} line={b.line} ok at={0.5 + i * 0.35} w={440} />
+          ))}
+        </div>
+        <Big at={3.2} text="Now the bar down the street *can too.*" size={84} />
       </Center>
       <Center gap={28} style={{ opacity: logo, paddingBottom: 60 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 28, transform: `scale(${0.94 + 0.06 * logo})` }}>
@@ -429,14 +397,10 @@ export const Demo: React.FC = () => {
   loadFonts();
   return (
     <Ground>
-      <At beat="hook"><Hook /></At>
-      <At beat="brands"><Brands /></At>
-      <At beat="bar"><Bar /></At>
-      <At beat="idea"><Idea /></At>
-      <At beat="price"><Price /></At>
-      <At beat="cover"><Cover /></At>
-      <At beat="check"><Check /></At>
-      <At beat="tickets"><Tickets /></At>
+      <At beat="problem"><Problem /></At>
+      <At beat="keeper"><Idea /></At>
+      <At beat="setup"><Setup /></At>
+      <At beat="customer"><Customer /></At>
       <At beat="fulltime"><FullTime /></At>
       <At beat="solana"><Solana /></At>
       <At beat="close"><Close /></At>

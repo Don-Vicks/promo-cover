@@ -8,20 +8,16 @@ import facts from "../public/shots/facts.json";
  * scripts/fill.mjs), so keep each caption on one line in the form: { beat: "x", from: 0, to: 1, text: "..." }.
  */
 export const BEATS = {
-  hook: [0, 8],
-  brands: [8, 14],
-  bar: [14, 24],
-  idea: [24, 42],
-  price: [42, 54],
-  cover: [54, 62],
-  check: [62, 72],
-  tickets: [72, 88],
-  fulltime: [88, 100],
-  solana: [100, 108],
-  close: [108, 116],
+  problem: [0, 14],
+  keeper: [14, 28],
+  setup: [28, 42],
+  customer: [42, 58],
+  fulltime: [58, 70],
+  solana: [70, 78],
+  close: [78, 88],
 } as const;
 
-export const END = 116;
+export const END = 88;
 
 export type Beat = keyof typeof BEATS;
 /** `onScreen`: the scene itself shows these words big, so the caption strip stays empty (the SRT keeps them). */
@@ -44,52 +40,40 @@ export const FACTS = {
 export const fill = (s: string) => s.replace(/\{(\w+)\}/g, (_, k: string) => String((FACTS as Record<string, unknown>)[k] ?? k));
 
 const RAW: Caption[] = [
-  { beat: "hook", from: 0.5, to: 3.5, text: "Lagos: *free food* if {team} win." },
-  { beat: "hook", from: 3.5, to: 6, text: "London: *free pint* if England win." },
-  { beat: "hook", from: 6, to: 8, text: "Same promo. It *fills the room.*" },
+  { beat: "problem", from: 0.5, to: 3.5, text: "Mama Tee's, Lagos: *free food* if {team} win." },
+  { beat: "problem", from: 3.5, to: 6.5, text: "On match night, the promo *fills the room.*" },
+  { beat: "problem", from: 6.5, to: 10, text: "A hundred orders at *₦5,000* each." },
+  { beat: "problem", from: 10, to: 14, text: "If {team} win, she owes *{worst}.* In one night." },
 
-  { beat: "brands", from: 8, to: 11, text: "Big businesses cover it: *insurance,* or a *prediction market.*" },
-  { beat: "brands", from: 11, to: 14, text: "If the team wins, *someone else pays.*" },
+  { beat: "keeper", from: 14, to: 17.5, text: "With Keeper, she buys *cover* before kickoff, on Jupiter's market." },
+  { beat: "keeper", from: 17.5, to: 21, text: "If {team} win, the market pays *{payout}.*" },
+  { beat: "keeper", from: 21, to: 23.5, text: "If not, the cover expires. *She owes nothing.*" },
+  { beat: "keeper", from: 23.5, to: 28, text: "Her cost: {cover}. Never {worst}.", onScreen: true },
 
-  { beat: "bar", from: 14, to: 17, text: "The bar in Lagos *can't.*" },
-  { beat: "bar", from: 17, to: 20, text: "A hundred orders at *₦5,000* each." },
-  { beat: "bar", from: 20, to: 24, text: "If {team} win, it owes *{worst}.* Tonight." },
+  { beat: "setup", from: 28, to: 30.5, text: "Pick the match: *{team} win.*" },
+  { beat: "setup", from: 30.5, to: 34, text: "Winners get a *voucher.* Orders from *₦3,000* count." },
+  { beat: "setup", from: 34, to: 37.5, text: "Jupiter gives the *exact price.*" },
+  { beat: "setup", from: 37.5, to: 40, text: "She pays from her *own wallet.*" },
+  { beat: "setup", from: 40, to: 42, text: "*Covered,* before kickoff." },
 
-  { beat: "idea", from: 24, to: 27.5, text: "Keeper: *prediction-market cover* for the promo." },
-  { beat: "idea", from: 27.5, to: 31, text: "The bar pays a *fixed price* on Jupiter's market." },
-  { beat: "idea", from: 31, to: 35, text: "If {team} win, the market pays for *the free meals.*" },
-  { beat: "idea", from: 35, to: 38, text: "If they don't, the cover expires. *Nobody's owed.*" },
-  { beat: "idea", from: 38, to: 42, text: "Your cost: {cover}. Never {worst}.", onScreen: true },
+  { beat: "customer", from: 42, to: 45, text: "The *poster* goes on the counter." },
+  { beat: "customer", from: 45, to: 49, text: "Amaka scans it: *covered.* No app, no wallet." },
+  { beat: "customer", from: 49, to: 51.5, text: "Her order gets a *ticket on WhatsApp.*" },
+  { beat: "customer", from: 51.5, to: 54.5, text: "Ticket *one of a hundred.*" },
+  { beat: "customer", from: 54.5, to: 58, text: "Her name stays on the shop's phone, *never on-chain.*" },
 
-  { beat: "price", from: 42, to: 44.5, text: "Pick the match: *{team} win.*" },
-  { beat: "price", from: 44.5, to: 47, text: "Winners get a *voucher* for their next visit." },
-  { beat: "price", from: 47, to: 49.5, text: "Only orders from *₦3,000* count." },
-  { beat: "price", from: 49.5, to: 54, text: "The most you can lose: *{cover},* whatever the score." },
+  { beat: "fulltime", from: 58, to: 60.5, text: "Full time. *{team} win.*" },
+  { beat: "fulltime", from: 60.5, to: 63.5, text: "Amaka's ticket is now a *₦5,000 voucher.*" },
+  { beat: "fulltime", from: 63.5, to: 67, text: "Next visit, the shop scans it. *It works once.*" },
+  { beat: "fulltime", from: 67, to: 70, text: "The market paid, so *every voucher is paid for.*" },
 
-  { beat: "cover", from: 54, to: 57.5, text: "Jupiter quotes the *exact price.*" },
-  { beat: "cover", from: 57.5, to: 62, text: "Paid from the shop's *own wallet.* Covered." },
+  { beat: "solana", from: 70, to: 72.5, text: "Why Solana? Fees are *tiny* next to the cover.", onScreen: true },
+  { beat: "solana", from: 72.5, to: 75, text: "*Jupiter* brings the markets.", onScreen: true },
+  { beat: "solana", from: 75, to: 78, text: "The shop keeps *its own money.*", onScreen: true },
 
-  { beat: "check", from: 62, to: 66, text: "The *poster* goes on the counter." },
-  { beat: "check", from: 66, to: 68.5, text: "One scan, and customers see it's *covered.*" },
-  { beat: "check", from: 68.5, to: 72, text: "*No app, no wallet, no crypto.*" },
-
-  { beat: "tickets", from: 72, to: 76, text: "Every order goes in. *Small ones* don't qualify." },
-  { beat: "tickets", from: 76, to: 79.5, text: "Each customer gets a *ticket on WhatsApp.*" },
-  { beat: "tickets", from: 79.5, to: 83.5, text: "Ticket *one of a hundred.*" },
-  { beat: "tickets", from: 83.5, to: 88, text: "Names stay on the shop's phone, *never on-chain.*" },
-
-  { beat: "fulltime", from: 88, to: 90.5, text: "Full time. *{team} win.*" },
-  { beat: "fulltime", from: 90.5, to: 93.5, text: "Amaka's ticket is now a *₦5,000 voucher.*" },
-  { beat: "fulltime", from: 93.5, to: 97, text: "Next visit, the shop scans it. *It works once.*" },
-  { beat: "fulltime", from: 97, to: 100, text: "The cover paid out, so the *vouchers are paid for.*" },
-
-  { beat: "solana", from: 100, to: 102.5, text: "Why Solana? Fees fit a *₦10,000 cover.*", onScreen: true },
-  { beat: "solana", from: 102.5, to: 105, text: "*Jupiter* brings the markets.", onScreen: true },
-  { beat: "solana", from: 105, to: 108, text: "The shop keeps *its own money.*", onScreen: true },
-
-  { beat: "close", from: 108, to: 111, text: "Big businesses *cover* their promos.", onScreen: true },
-  { beat: "close", from: 111, to: 113.5, text: "Now the bar down the street *can too.*", onScreen: true },
-  { beat: "close", from: 113.5, to: 116, text: "*Keeper.* Running on live Solana mainnet prices.", onScreen: true },
+  { beat: "close", from: 78, to: 81, text: "Big brands *cover* promos like this.", onScreen: true },
+  { beat: "close", from: 81, to: 84, text: "Now the bar down the street *can too.*", onScreen: true },
+  { beat: "close", from: 84, to: 88, text: "*Keeper.* Running on live Solana mainnet prices.", onScreen: true },
 ];
 
 export const CAPTIONS: Caption[] = RAW.map((c) => ({ ...c, text: fill(c.text) }));
