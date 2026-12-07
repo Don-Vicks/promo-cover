@@ -113,7 +113,7 @@ export default async function Landing() {
               {
                 k: "2 · The risk",
                 t: <>If they win, you owe {naira(cap)}.</>,
-                d: `${count(EXAMPLE.maxOrders)} orders at ${naira(EXAMPLE.refundPerOrderNgn)}, all free, in one night. Big brands pay an insurer for this. Nobody insures the bar down the street.`,
+                d: `${count(EXAMPLE.maxOrders)} orders at ${naira(EXAMPLE.refundPerOrderNgn)}, all free, in one night. Heineken and Jordan's insure promos like this. Nobody insures the bar down the street.`,
               },
               {
                 k: "3 · The cover",
