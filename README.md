@@ -8,7 +8,7 @@ On match night, a suya spot in Yaba puts up a board: "If Arsenal win, your food 
 
 **Customers never need a wallet, crypto or SOL.** Only the shop owner uses a wallet.
 
-**[Try the demo, no wallet needed](https://promo-cover.vercel.app/new?demo=1)** (live mainnet prices, no money moves) · [Open the live app](https://promo-cover.vercel.app) (Solana mainnet, no sign-up) · [Pitch script](docs/pitch-script.md) · [Product requirements](docs/PRD.md)
+**[Try the demo, no wallet needed](https://keepercover.vercel.app/new?demo=1)** (live mainnet prices, no money moves) · [Open the live app](https://keepercover.vercel.app) (Solana mainnet, no sign-up) · [Pitch script](docs/pitch-script.md) · [Product requirements](docs/PRD.md)
 
 Built for the Solana **Perps & Prediction Markets** hackathon. Every line of code in this repo is new: the first commit is 4 Dec 2026, and nothing was carried over from an earlier project.
 
@@ -58,7 +58,7 @@ The shop already carries the risk through its promo. Cover only cancels it, and 
 
 ## Try it
 
-1. Open https://promo-cover.vercel.app and pick a match.
+1. Open https://keepercover.vercel.app and pick a match.
 2. Choose the outcome that makes orders free, the refund per order and the most orders that qualify. The quote shows the worst case **without** cover against **with** cover, and how many extra orders pay for it.
 3. **Make it cheaper** lists the same promo priced every other way on that match (other outcomes, half refunds), cheapest first.
 4. **Start this promo** opens the shop's promo page. From there the shop:

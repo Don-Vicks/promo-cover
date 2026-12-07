@@ -4,7 +4,7 @@ A shop runs a match-day promo ("free if Arsenal win") and caps its worst case by
 
 **Start here:** [README.md](README.md) (what it is and how to run it), [docs/PRD.md](docs/PRD.md) (product spec), [docs/RESEARCH-promos.md](docs/RESEARCH-promos.md) (sources), [docs/pitch-script.md](docs/pitch-script.md) (video).
 
-**Status (5 Dec):** everything is built and live at https://promo-cover.vercel.app (mainnet):
+**Status (5 Dec):** everything is built and live at https://keepercover.vercel.app (mainnet):
 - quote, worst case and make it cheaper;
 - buy cover from the shop's wallet, upfront or as orders come in;
 - order log with the kickoff cutoff;

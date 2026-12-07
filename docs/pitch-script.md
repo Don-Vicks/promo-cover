@@ -74,7 +74,7 @@ The hackathon allows up to 3:00; this runs 1:55. One idea per beat: designed sce
 - 1:45 The shop keeps its own money.
 
 **[1:48–1:55] CLOSE**
-*Two lines, then the Keeper mark with "Prediction-market cover for match-day promos" and promo-cover.vercel.app.*
+*Two lines, then the Keeper mark with "Prediction-market cover for match-day promos" and keepercover.vercel.app.*
 - 1:48 Big businesses cover their promos.
 - 1:50 Now the bar down the street can too.
 - 1:52 Keeper. Running on live Solana mainnet prices.
