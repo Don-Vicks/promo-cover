@@ -101,3 +101,24 @@ test("coverage in naira against the cap", () => {
   assert.equal(part.coveredNgn, 145_725);
   assert.equal(part.full, false);
 });
+
+test("terms v2: a voucher payout adds y, bumps v, and round-trips in the memo", async () => {
+  const v = { ...promo, payout: { kind: "voucher" as const, days: 30 } };
+  assert.equal(
+    canonicalTerms(v),
+    '{"eventId":"POLY-1473808","k":1796574600,"m":"POLY-7400001","n":100,"outcome":"Arsenal FC win","r":5000,"rules":"ft90","shop":"Chinedu Suya","v":2,"x":1450,"y":"v30"}',
+  );
+  assert.notEqual(await termsHash(v), await termsHash(promo));
+  assert.notEqual(await termsHash(v), await termsHash({ ...v, payout: { kind: "voucher", days: 14 } }));
+  // An explicit cash payout is still terms v1.
+  assert.equal(await termsHash({ ...promo, payout: { kind: "cash" } }), "f8bc241129576b96");
+  const both = { ...v, minSpendNgn: 3_000 };
+  assert.ok(canonicalTerms(both).includes('"q":3000') && canonicalTerms(both).includes('"y":"v30"'));
+  const text = await memoText(both);
+  assert.ok(text.includes("|q=3000|y=v30|h="));
+  assert.ok(new TextEncoder().encode(text).length < 200);
+  const t = parseMemo(text);
+  assert.deepEqual([t?.q, t?.y], [3_000, "v30"]);
+  assert.equal(parseMemo(text.replace("y=v30", "y=cash")), null);
+  assert.equal(parseMemo(await memoText(promo))?.y, undefined);
+});

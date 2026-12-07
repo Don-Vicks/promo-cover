@@ -12,6 +12,8 @@ export const RULES_VERSION = "ft90";
 export const RULES_TEXT =
   "Full time is 90 minutes plus stoppage time. No extra time or penalties. If the match is cancelled, the promo is void and no refunds are due.";
 
+export type Payout = { kind: "cash" } | { kind: "voucher"; days: number };
+
 export type OrderEntry = { id: string; at: string; customer: string; amountNgn: number; redeemedAt?: string };
 
 export type BuyEntry = {
@@ -36,6 +38,8 @@ export type PromoRecord = {
   maxOrders: number;
   /** Orders from this amount qualify. 0 or missing = no minimum. Part of the terms when set. */
   minSpendNgn?: number;
+  /** What winners get. Missing = cash back. A voucher is for the next visit and expires `days` after the match. */
+  payout?: Payout;
   ngnPerUsd: number;
   mode: "upfront" | "as-orders-come";
   positionPubkey?: string;
@@ -81,15 +85,18 @@ export type MemoTerms = {
   x: number; // ₦ per $1 the cover was sized at
   k: number; // kickoff, Unix seconds
   q?: number; // minimum spend, whole naira (terms v2, only when set)
+  y?: string; // payout type "v<days>" for a voucher (terms v2, only when set)
   h: string; // first 16 hex chars of SHA-256 of the canonical terms
 };
 
 /** Canonical terms JSON: sorted keys, no spaces. The poster prints its hash. */
 export function canonicalTerms(p: PromoRecord): string {
   const q = minSpend(p);
+  const vd = voucherDays(p);
   // Terms v1 (no minimum spend) stay byte-identical; new fields appear only when set, and then v is 2.
   const terms = {
     ...(q > 0 ? { q } : {}),
+    ...(vd > 0 ? { y: `v${vd}` } : {}),
     eventId: p.eventId,
     k: Math.floor(new Date(p.kickoff).getTime() / 1000),
     m: p.marketId,
@@ -98,11 +105,15 @@ export function canonicalTerms(p: PromoRecord): string {
     r: Math.round(p.refundPerOrderNgn),
     rules: RULES_VERSION,
     shop: p.shop,
-    v: q > 0 ? 2 : 1,
+    v: q > 0 || vd > 0 ? 2 : 1,
     x: Math.round(p.ngnPerUsd),
   };
   return JSON.stringify(terms, Object.keys(terms).sort());
 }
+
+/** Voucher days for a promo, or 0 for cash back. */
+export const voucherDays = (p: Pick<PromoRecord, "payout">): number =>
+  p.payout?.kind === "voucher" && p.payout.days > 0 ? Math.round(p.payout.days) : 0;
 
 const minSpend = (p: Pick<PromoRecord, "minSpendNgn">) => (p.minSpendNgn && p.minSpendNgn > 0 ? Math.round(p.minSpendNgn) : 0);
 
@@ -125,7 +136,8 @@ export async function memoText(p: PromoRecord): Promise<string> {
     h: await termsHash(p),
   };
   const q = minSpend(p);
-  const text = `pc1|m=${t.m}|p=${t.p}|r=${t.r}|n=${t.n}|x=${t.x}|k=${t.k}${q > 0 ? `|q=${q}` : ""}|h=${t.h}`;
+  const vd = voucherDays(p);
+  const text = `pc1|m=${t.m}|p=${t.p}|r=${t.r}|n=${t.n}|x=${t.x}|k=${t.k}${q > 0 ? `|q=${q}` : ""}${vd > 0 ? `|y=v${vd}` : ""}|h=${t.h}`;
   if (new TextEncoder().encode(text).length > 200) throw new Error("Receipt text too long.");
   return text;
 }
@@ -150,6 +162,10 @@ export function parseMemo(text: string): MemoTerms | null {
     const q = num("q");
     if (!Number.isFinite(q) || q <= 0) return null;
     t.q = q;
+  }
+  if (kv.y !== undefined) {
+    if (!/^v[1-9]\d{0,2}$/.test(kv.y)) return null;
+    t.y = kv.y;
   }
   return t;
 }
