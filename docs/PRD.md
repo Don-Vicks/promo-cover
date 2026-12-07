@@ -86,25 +86,25 @@ Priority: **P0** must be in the hackathon demo · **P1** should be · **P2** lat
 ### Promo receipt and customer trust
 | ID | Requirement | P | State | Done when |
 |---|---|---|---|---|
-| R1 | Write promo terms (match, outcome, refund per order, most orders, kickoff, cover position, hash of the terms) on-chain with the SPL Memo program. | P1 | Not started | After a filled cover, the shop signs one memo transaction. The memo decodes back to the same terms (round-trip test), is under 200 bytes, and its link opens on Solscan. Spec in § 7.2. |
-| R2 | Public page `/p/[id]` showing the promo terms, the cover status and Solscan links. No wallet needed. | P1 | Not started | `/p/<memo signature>` opened in a private window with no wallet shows the terms, the cover state and three working Solscan links. A memo whose position isn't owned by the memo's signer shows "Receipt doesn't match its cover". Spec in § 7.3. |
+| R1 | Write promo terms (match, outcome, refund per order, most orders, kickoff, cover position, hash of the terms) on-chain with the SPL Memo program. | P1 | Done, **not yet run on mainnet** | After a filled cover, the shop signs one memo transaction. The memo decodes back to the same terms (round-trip test), is under 200 bytes, and its link opens on Solscan. Spec in § 7.2. |
+| R2 | Public page `/p/[id]` showing the promo terms, the cover status and Solscan links. No wallet needed. | P1 | Done | `/p/<memo signature>` opened in a private window with no wallet shows the terms, the cover state and three working Solscan links. A memo whose position isn't owned by the memo's signer shows "Receipt doesn't match its cover". Spec in § 7.3. |
 | R3 | QR code and a printable poster with the terms, matched to the market's rules (90 minutes plus stoppage; cancelled match means no refunds). | P2 | Not started | The poster prints on A4, the QR opens the `/p/` page, and the rules text matches the market's `rulesPrimary`. |
 
 ### Orders and top-ups
 | ID | Requirement | P | State | Done when |
 |---|---|---|---|---|
-| O1 | Order log: amount, customer name or phone, time. The promo closes at its most-orders limit or the cutoff. | P1 | Not started | The shop can add, edit and delete orders until close. Adding an order past "most orders" is refused. After the cutoff the log is read-only. Spec in § 7.4. |
+| O1 | Order log: amount, customer name or phone, time. The promo closes at its most-orders limit or the cutoff. | P1 | Done | The shop can add, edit and delete orders until close. Adding an order past "most orders" is refused. After the cutoff the log is read-only. Spec in § 7.4. |
 | O2 | Top-up: when the uncovered amount is worth $5, offer to buy it (rule done and tested; UI not started). | P1 | Logic done | With orders logged past a $5 shortfall, a "Top up cover" card shows the contracts and price. Buying it raises the position to at least the need (existing `nextTopUp` tests; UI by manual check). |
 | O3 | Cutoff 30 minutes before kickoff: buy any remaining shortfall (rounded up to $5), then lock the promo. | P1 | Logic done | At kickoff − 30 min the app offers the final top-up once, then marks the promo locked, and `/api/cover/build` refuses later builds (existing `nextTopUp` cutoff test; unit test to add on `promoPhase`). |
-| O4 | Live score on the promo page (`/events/{id}/score`). | P2 | Not started | During the match `/p/[id]` shows the score and minute from `GET /events/{eventId}/score`, refreshed at most every 60 s. |
+| O4 | Live score on the promo page (`/events/{id}/score`). | P2 | Done (ESPN live score on the promo page) | During the match `/p/[id]` shows the score and minute from `GET /events/{eventId}/score`, refreshed at most every 60 s. |
 
 ### After the match
 | ID | Requirement | P | State | Done when |
 |---|---|---|---|---|
-| S1 | Show the result: outcome happened, didn't, or cancelled. | P0 | Not started | `resultState()` maps every market and position combination in § 7.1 to one state (a unit test per row), and the results screen shows it for a real market. |
-| S2 | Claim the payout from the shop's wallet (`POST /positions/{id}/claim`). Keepers auto-claim after 24 h as a fallback. | P0 | Not started | For a claimable position, "Claim" builds, the wallet signs, the transaction confirms, and `GET /positions/{pubkey}` then shows `claimed: true`. A position already auto-claimed shows "Paid automatically" with the `payout_claimed` signature. Needs a winning position, so **blocked on D1 and on the result**. |
-| S3 | Refund list in naira: each customer and amount, with a total; export as CSV. | P1 | Not started | The list total equals the sum of logged refunds (unit test). The CSV opens in a spreadsheet with names containing commas and quotes intact. |
-| S4 | Result summary: cover cost, payout, refunds owed, net cost of the promo. | P1 | Not started | For both outcomes, net cost = cover cost − payout + refunds owed, in ₦ at the promo's rate (unit test). A cancelled market shows the cover refunded and no refunds owed. |
+| S1 | Show the result: outcome happened, didn't, or cancelled. | P0 | Done | `resultState()` maps every market and position combination in § 7.1 to one state (a unit test per row), and the results screen shows it for a real market. |
+| S2 | Claim the payout from the shop's wallet (`POST /positions/{id}/claim`). Keepers auto-claim after 24 h as a fallback. | P0 | Done, **not yet run on mainnet** | For a claimable position, "Claim" builds, the wallet signs, the transaction confirms, and `GET /positions/{pubkey}` then shows `claimed: true`. A position already auto-claimed shows "Paid automatically" with the `payout_claimed` signature. Needs a winning position, so **blocked on D1 and on the result**. |
+| S3 | Refund list in naira: each customer and amount, with a total; export as CSV. | P1 | Done | The list total equals the sum of logged refunds (unit test). The CSV opens in a spreadsheet with names containing commas and quotes intact. |
+| S4 | Result summary: cover cost, payout, refunds owed, net cost of the promo. | P1 | Done | For both outcomes, net cost = cover cost − payout + refunds owed, in ₦ at the promo's rate (unit test). A cancelled market shows the cover refunded and no refunds owed. |
 
 ## 7. Specs for the open P0 and P1 items
 All Jupiter calls go through our server routes (region `fra1`, API key server-side). Base URL `https://api.jup.ag/prediction/v1`.
@@ -179,20 +179,22 @@ The position pubkey is a PDA that `POST /orders` returns in the build response, 
 
 **Memo text.** ASCII, `|`-separated, target under 160 bytes, hard limit 200:
 ```
-pc1|m=POLY-7390953|p=<positionPubkey>|r=5000|n=100|x=1450|k=1796574600|h=3f9a12c0b7e4d851
+pc2|m=POLY-7390953|p=<positionPubkey>|r=5000|n=100|x=1450|k=1796574600|s=Mama Tee's, Yaba|h=<16 hex>
 ```
 | Key | Meaning |
 |---|---|
-| `pc1` | Format and version |
+| `pc2` | Format and version (pc1, which had no shop name, is no longer read; none was written on mainnet) |
 | `m` | Jupiter `marketId` (the outcome; the YES side is implied) |
 | `p` | Cover position pubkey |
 | `r` | Refund per order, whole naira |
 | `n` | Most orders |
 | `x` | ₦ per $1 the cover was sized at |
 | `k` | Kickoff, Unix seconds |
+| `q`, `y` | Optional: minimum spend in naira; `v<days>` for a voucher payout |
+| `s` | Shop name, one line, `\|` removed, at most 48 bytes |
 | `h` | First 16 hex characters of SHA-256 of the canonical terms JSON |
 
-The canonical terms JSON has sorted keys and no spaces: `eventId`, `k`, `m`, `n`, `outcome` (the label, e.g. "Arsenal FC win"), `r`, `rules` (the version of the fixed rules text, e.g. `"ft90"`), `shop` (the shop's display name), `v` (1) and `x`. The poster prints `h`, so a customer can match the poster to the chain.
+The canonical terms JSON has sorted keys and no spaces: `k`, `m`, `n`, `q` (if set), `r`, `rules` (the version of the fixed rules text, `"ft90"`), `s`, `v` (3), `x` and `y` (if set). Every field is in the memo, so the public page recomputes `h` from the memo alone and shows the code as verified only when it matches. The poster prints `h`, so a customer can match the poster to the chain. Parsing is strict: unknown or repeated keys, or text that doesn't re-serialise byte for byte, are refused.
 
 **Never on-chain:** customer names, phone numbers, order amounts.
 
@@ -206,12 +208,12 @@ The canonical terms JSON has sorted keys and no spaces: `eventId`, `k`, `m`, `n`
 **How it loads**
 1. Validate `id` against the base58 pattern. A bad id is a 404.
 2. `getTransaction(id, { maxSupportedTransactionVersion: 0, commitment: "confirmed" })` on a server RPC (`RPC_URL`, falling back to the public mainnet endpoint).
-3. Find the memo instruction (program above) and parse `pc1|…`. The signer is the fee payer (account key 0).
-4. `GET /positions/{p}`: check `ownerPubkey` = signer, `marketId` = `m` and `isYes` = true. Any mismatch shows a red banner, "Receipt doesn't match its cover", with the terms still visible.
+3. Find the memo instruction (program above) and parse `pc2|…`. The signer is the fee payer (account key 0).
+4. `GET /positions/{p}`: check `ownerPubkey` = signer, `marketId` = `m` and `isYes` = true. A missing field fails closed. Any mismatch shows a red banner, "Receipt doesn't match its cover", with the terms still visible. The verdict is a pure function, `judgeReceipt` in `src/lib/verdict.ts`, tested against 18 tampered receipts in `fixtures/receipts/` (`pnpm verify:receipts`).
 5. `GET /markets/{m}` for status, result and title. Optionally `GET /events/{eventId}/score` (O4, P2).
-6. Cover shown = position contracts × $1 × `x`, in naira, against the cap `r × n`. "Fully covered" if it reaches the cap; otherwise "Covered up to ₦Y of ₦Z".
+6. Cover shown = position contracts × $1 × today's ₦/$ rate (the shop's `x` only if the live rate is down, and the page says so), against the cap `r × n`, with 2% allowed for rate drift. Other receipts by the same signer on the same position (from its last 100 transactions) share it pro rata. "Fully covered" if this promo's share reaches the cap; otherwise "Covered up to ₦Y of ₦Z", or "Couldn't confirm" when any lookup fails.
 
-**Discovery without the link (optional, P2).** `getSignaturesForAddress(shopWallet)` returns each transaction's memo, so a `/s/[wallet]` page could list a shop's `pc1` promos. The demo doesn't need it: the QR carries the full `/p/` link.
+**Discovery without the link (optional, P2).** `getSignaturesForAddress(shopWallet)` returns each transaction's memo, so a `/s/[wallet]` page could list a shop's `pc2` promos. The demo doesn't need it: the QR carries the full `/p/` link.
 
 **What a customer sees** (no wallet, phone-first):
 ```
@@ -327,10 +329,10 @@ No program of our own: the money moves through code already live on mainnet. Our
 ## 12. Risks
 | Risk | Impact | Mitigation |
 |---|---|---|
-| Promo law: a chance-based promo may need an NLRC or state permit; FCCPC draft rules pending. | High | State it in the app and README; promo terms generator; no compliance claim. |
+| Promo law: a chance-based promo may need a state permit (in Lagos, the Lagos State Lotteries and Gaming Authority); FCCPC draft rules pending. | High | State it in the app and README; promo terms generator; no compliance claim. |
 | "It's just betting." | Medium | Hedge-only guard, no buying without a promo, the outcome table in the pitch. |
 | Jupiter's API is in beta and may change. | Medium | Thin client in `jupiter.ts`, snapshot fallback, tests on real fixtures. |
-| Region blocks (US, KR, AU). | Medium | Server in `fra1`; buying refused in those countries; quotes visible. |
+| Region blocks (Jupiter: US, KR, AU; Keeper also blocks GB). | Medium | Server in `fra1`; buying refused in those countries; quotes visible. |
 | Shops don't hold USDC, or SOL for fees. | High for adoption | "How to get USDC" step now; SOL balance check; naira on-ramp later. |
 | Cover is expensive on favourites. | Medium | Make-it-cheaper panel, break-even line. |
 | Fill fails or partly fills near kickoff. | Medium | 30-minute cutoff, status polling, read the position after every buy, top-up. |
@@ -343,7 +345,7 @@ No program of our own: the money moves through code already live on mainnet. Our
 | # | Question | Owner | Status |
 |---|---|---|---|
 | D1 | When do we spend real USDC on the first mainnet cover? One real purchase would prove buy → claim end to end on mainnet; everything up to signing is built and runs today, and demo mode shows the rest without spending. | Victor | **Open. Not approved. No spend is scheduled.** |
-| D2 | Who runs Sunday's live promo (Spurs v Arsenal, 6 Dec, 17:30 WAT): Victor himself, or a vendor he knows? With Victor, he is the shop and his wallet is the shop's wallet, which is the simplest honest story. With a vendor, the user is more real; but if Victor pays for the cover from his own wallet, the cover isn't in the shop's wallet, and the video must say so. Either way the promo can run without cover if D1 stays "not yet"; the app then shows the worst case the shop chose to carry. | Victor | **Open.** Needed by Sat 5 Dec 18:00 WAT so the promo can be posted on Sunday morning. |
+| D2 | Who runs Sunday's live promo (Spurs v Arsenal, 6 Dec, 17:30 WAT): Victor himself, or a vendor he knows? With Victor, he is the shop and his wallet is the shop's wallet, which is the simplest honest story. With a vendor, the user is more real; but if Victor pays for the cover from his own wallet, the cover isn't in the shop's wallet, and the video must say so. Either way the promo can run without cover if D1 stays "not yet"; the app then shows the worst case the shop chose to carry. | Victor | Closed: no live promo ran on 6 Dec. |
 | D3 | Store promos and orders server-side (database) or keep them in the browser plus on-chain memo for the hackathon? | Us | Proposal: memo + browser for the hackathon, database later |
 | D4 | Service fee for the product (not the hackathon)? | Victor | Later |
 | D5 | Add World (inside Phantom) as a second market source once it has a public API? | Us | Later |
