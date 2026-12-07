@@ -1,236 +1,6 @@
 {
- "takenAt": "2026-12-04T21:53:48.640Z",
+ "takenAt": "2026-12-07T23:25:50.259Z",
  "matches": [
-  {
-   "eventId": "POLY-1468046",
-   "title": "Chelsea FC vs. Liverpool FC",
-   "league": "Premier League 2025",
-   "kickoff": "2026-12-05T12:30:00.000Z",
-   "outcomes": [
-    {
-     "label": "Chelsea FC win",
-     "marketId": "POLY-7390951",
-     "buyYes": 290000
-    },
-    {
-     "label": "Draw",
-     "marketId": "POLY-7390952",
-     "buyYes": 250000
-    },
-    {
-     "label": "Liverpool FC win",
-     "marketId": "POLY-7390953",
-     "buyYes": 470000
-    }
-   ]
-  },
-  {
-   "eventId": "POLY-1468659",
-   "title": "Manchester United FC vs. Coventry City FC",
-   "league": "Premier League 2025",
-   "kickoff": "2026-12-05T15:00:00.000Z",
-   "outcomes": [
-    {
-     "label": "Manchester United FC win",
-     "marketId": "POLY-7395802",
-     "buyYes": 620000
-    },
-    {
-     "label": "Draw",
-     "marketId": "POLY-7395803",
-     "buyYes": 210000
-    },
-    {
-     "label": "Coventry City FC win",
-     "marketId": "POLY-7395804",
-     "buyYes": 180000
-    }
-   ]
-  },
-  {
-   "eventId": "POLY-1468657",
-   "title": "AFC Bournemouth vs. Hull City AFC",
-   "league": "Premier League 2025",
-   "kickoff": "2026-12-05T15:00:00.000Z",
-   "outcomes": [
-    {
-     "label": "AFC Bournemouth win",
-     "marketId": "POLY-7395796",
-     "buyYes": 710000
-    },
-    {
-     "label": "Draw",
-     "marketId": "POLY-7395797",
-     "buyYes": 190000
-    },
-    {
-     "label": "Hull City AFC win",
-     "marketId": "POLY-7395798",
-     "buyYes": 110000
-    }
-   ]
-  },
-  {
-   "eventId": "POLY-1468658",
-   "title": "Leeds United FC vs. Ipswich Town FC",
-   "league": "Premier League 2025",
-   "kickoff": "2026-12-05T15:00:00.000Z",
-   "outcomes": [
-    {
-     "label": "Leeds United FC win",
-     "marketId": "POLY-7395799",
-     "buyYes": 680000
-    },
-    {
-     "label": "Draw",
-     "marketId": "POLY-7395800",
-     "buyYes": 200000
-    },
-    {
-     "label": "Ipswich Town FC win",
-     "marketId": "POLY-7395801",
-     "buyYes": 130000
-    }
-   ]
-  },
-  {
-   "eventId": "POLY-1468656",
-   "title": "Aston Villa FC vs. Crystal Palace FC",
-   "league": "Premier League 2025",
-   "kickoff": "2026-12-05T15:00:00.000Z",
-   "outcomes": [
-    {
-     "label": "Aston Villa FC win",
-     "marketId": "POLY-7395793",
-     "buyYes": 590000
-    },
-    {
-     "label": "Draw",
-     "marketId": "POLY-7395794",
-     "buyYes": 230000
-    },
-    {
-     "label": "Crystal Palace FC win",
-     "marketId": "POLY-7395795",
-     "buyYes": 190000
-    }
-   ]
-  },
-  {
-   "eventId": "POLY-1469057",
-   "title": "Nottingham Forest FC vs. Brighton & Hove Albion FC",
-   "league": "Premier League 2025",
-   "kickoff": "2026-12-05T17:30:00.000Z",
-   "outcomes": [
-    {
-     "label": "Nottingham Forest FC win",
-     "marketId": "POLY-7398190",
-     "buyYes": 320000
-    },
-    {
-     "label": "Draw",
-     "marketId": "POLY-7398191",
-     "buyYes": 290000
-    },
-    {
-     "label": "Brighton & Hove Albion FC win",
-     "marketId": "POLY-7398192",
-     "buyYes": 410000
-    }
-   ]
-  },
-  {
-   "eventId": "POLY-1469825",
-   "title": "Brentford FC vs. Manchester City FC",
-   "league": "Premier League 2025",
-   "kickoff": "2026-12-05T20:00:00.000Z",
-   "outcomes": [
-    {
-     "label": "Brentford FC win",
-     "marketId": "POLY-7401912",
-     "buyYes": 300000
-    },
-    {
-     "label": "Draw",
-     "marketId": "POLY-7401913",
-     "buyYes": 250000
-    },
-    {
-     "label": "Manchester City FC win",
-     "marketId": "POLY-7401914",
-     "buyYes": 470000
-    }
-   ]
-  },
-  {
-   "eventId": "POLY-1473373",
-   "title": "Newcastle United FC vs. Sunderland AFC",
-   "league": "Premier League 2025",
-   "kickoff": "2026-12-06T14:00:00.000Z",
-   "outcomes": [
-    {
-     "label": "Newcastle United FC win",
-     "marketId": "POLY-7421798",
-     "buyYes": 540000
-    },
-    {
-     "label": "Draw",
-     "marketId": "POLY-7421799",
-     "buyYes": 260000
-    },
-    {
-     "label": "Sunderland AFC win",
-     "marketId": "POLY-7421800",
-     "buyYes": 210000
-    }
-   ]
-  },
-  {
-   "eventId": "POLY-1473374",
-   "title": "Everton FC vs. Fulham FC",
-   "league": "Premier League 2025",
-   "kickoff": "2026-12-06T14:00:00.000Z",
-   "outcomes": [
-    {
-     "label": "Everton FC win",
-     "marketId": "POLY-7421801",
-     "buyYes": 410000
-    },
-    {
-     "label": "Draw",
-     "marketId": "POLY-7421802",
-     "buyYes": 290000
-    },
-    {
-     "label": "Fulham FC win",
-     "marketId": "POLY-7421803",
-     "buyYes": 320000
-    }
-   ]
-  },
-  {
-   "eventId": "POLY-1473808",
-   "title": "Tottenham Hotspur FC vs. Arsenal FC",
-   "league": "Premier League 2025",
-   "kickoff": "2026-12-06T16:30:00.000Z",
-   "outcomes": [
-    {
-     "label": "Tottenham Hotspur FC win",
-     "marketId": "POLY-7424899",
-     "buyYes": 240000
-    },
-    {
-     "label": "Draw",
-     "marketId": "POLY-7424900",
-     "buyYes": 280000
-    },
-    {
-     "label": "Arsenal FC win",
-     "marketId": "POLY-7424901",
-     "buyYes": 500000
-    }
-   ]
-  },
   {
    "eventId": "POLY-1474324",
    "title": "Villarreal CF vs. Sabah FK",
@@ -263,7 +33,7 @@
     {
      "label": "Viking FK win",
      "marketId": "POLY-7427111",
-     "buyYes": 380000
+     "buyYes": 430000
     },
     {
      "label": "Draw",
@@ -273,7 +43,7 @@
     {
      "label": "Feyenoord Rotterdam win",
      "marketId": "POLY-7427113",
-     "buyYes": 400000
+     "buyYes": 340000
     }
    ]
   },
@@ -286,63 +56,17 @@
     {
      "label": "FC Barcelona win",
      "marketId": "POLY-7431444",
-     "buyYes": 530000
+     "buyYes": 500000
     },
     {
      "label": "Draw",
      "marketId": "POLY-7431445",
-     "buyYes": 210000
+     "buyYes": 220000
     },
     {
      "label": "Manchester City FC win",
      "marketId": "POLY-7431446",
-     "buyYes": 280000
-    }
-   ]
-  },
-  {
-   "eventId": "POLY-1475117",
-   "title": "Manchester United FC vs. RB Leipzig",
-   "league": "UEFA Champions League 2025",
-   "kickoff": "2026-12-08T20:00:00.000Z",
-   "outcomes": [
-    {
-     "label": "Manchester United FC win",
-     "marketId": "POLY-7431429",
-     "buyYes": 480000
-    },
-    {
-     "label": "Draw",
-     "marketId": "POLY-7431430",
-     "buyYes": 230000
-    },
-    {
-     "label": "RB Leipzig win",
-     "marketId": "POLY-7431431",
-     "buyYes": 310000
-    }
-   ]
-  },
-  {
-   "eventId": "POLY-1475121",
-   "title": "AS Roma vs. Sporting CP",
-   "league": "UEFA Champions League 2025",
-   "kickoff": "2026-12-08T20:00:00.000Z",
-   "outcomes": [
-    {
-     "label": "AS Roma win",
-     "marketId": "POLY-7431441",
-     "buyYes": 640000
-    },
-    {
-     "label": "Draw",
-     "marketId": "POLY-7431442",
-     "buyYes": 200000
-    },
-    {
-     "label": "Sporting CP win",
-     "marketId": "POLY-7431443",
-     "buyYes": 180000
+     "buyYes": 300000
     }
    ]
   },
@@ -355,7 +79,7 @@
     {
      "label": "Aston Villa FC win",
      "marketId": "POLY-7431438",
-     "buyYes": 260000
+     "buyYes": 270000
     },
     {
      "label": "Draw",
@@ -365,7 +89,30 @@
     {
      "label": "Paris Saint-Germain FC win",
      "marketId": "POLY-7431440",
-     "buyYes": 520000
+     "buyYes": 510000
+    }
+   ]
+  },
+  {
+   "eventId": "POLY-1475117",
+   "title": "Manchester United FC vs. RB Leipzig",
+   "league": "UEFA Champions League 2025",
+   "kickoff": "2026-12-08T20:00:00.000Z",
+   "outcomes": [
+    {
+     "label": "Manchester United FC win",
+     "marketId": "POLY-7431429",
+     "buyYes": 490000
+    },
+    {
+     "label": "Draw",
+     "marketId": "POLY-7431430",
+     "buyYes": 230000
+    },
+    {
+     "label": "RB Leipzig win",
+     "marketId": "POLY-7431431",
+     "buyYes": 290000
     }
    ]
   },
@@ -378,40 +125,17 @@
     {
      "label": "FC Bayern München win",
      "marketId": "POLY-7431432",
-     "buyYes": 850000
+     "buyYes": 870000
     },
     {
      "label": "Draw",
      "marketId": "POLY-7431433",
-     "buyYes": 100000
+     "buyYes": 90000
     },
     {
      "label": "SK Slavia Praha win",
      "marketId": "POLY-7431434",
-     "buyYes": 60000
-    }
-   ]
-  },
-  {
-   "eventId": "POLY-1475119",
-   "title": "AEK vs. Galatasaray SK",
-   "league": "UEFA Champions League 2025",
-   "kickoff": "2026-12-08T20:00:00.000Z",
-   "outcomes": [
-    {
-     "label": "AEK win",
-     "marketId": "POLY-7431435",
-     "buyYes": 380000
-    },
-    {
-     "label": "Draw",
-     "marketId": "POLY-7431436",
-     "buyYes": 260000
-    },
-    {
-     "label": "Galatasaray SK win",
-     "marketId": "POLY-7431437",
-     "buyYes": 380000
+     "buyYes": 50000
     }
    ]
   },
@@ -424,17 +148,86 @@
     {
      "label": "SSC Napoli win",
      "marketId": "POLY-7431450",
-     "buyYes": 550000
+     "buyYes": 540000
     },
     {
      "label": "Draw",
      "marketId": "POLY-7431451",
-     "buyYes": 220000
+     "buyYes": 230000
     },
     {
      "label": "Club Brugge KV win",
      "marketId": "POLY-7431452",
      "buyYes": 250000
+    }
+   ]
+  },
+  {
+   "eventId": "POLY-1475119",
+   "title": "AEK vs. Galatasaray SK",
+   "league": "UEFA Champions League 2025",
+   "kickoff": "2026-12-08T20:00:00.000Z",
+   "outcomes": [
+    {
+     "label": "AEK win",
+     "marketId": "POLY-7431435",
+     "buyYes": 370000
+    },
+    {
+     "label": "Draw",
+     "marketId": "POLY-7431436",
+     "buyYes": 270000
+    },
+    {
+     "label": "Galatasaray SK win",
+     "marketId": "POLY-7431437",
+     "buyYes": 380000
+    }
+   ]
+  },
+  {
+   "eventId": "POLY-1475121",
+   "title": "AS Roma vs. Sporting CP",
+   "league": "UEFA Champions League 2025",
+   "kickoff": "2026-12-08T20:00:00.000Z",
+   "outcomes": [
+    {
+     "label": "AS Roma win",
+     "marketId": "POLY-7431441",
+     "buyYes": 670000
+    },
+    {
+     "label": "Draw",
+     "marketId": "POLY-7431442",
+     "buyYes": 200000
+    },
+    {
+     "label": "Sporting CP win",
+     "marketId": "POLY-7431443",
+     "buyYes": 150000
+    }
+   ]
+  },
+  {
+   "eventId": "POLY-1479800",
+   "title": "Real Betis Balompié vs. Como 1907",
+   "league": "UEFA Champions League 2025",
+   "kickoff": "2026-12-09T17:45:00.000Z",
+   "outcomes": [
+    {
+     "label": "Real Betis Balompié win",
+     "marketId": "POLY-7456526",
+     "buyYes": 370000
+    },
+    {
+     "label": "Draw",
+     "marketId": "POLY-7456527",
+     "buyYes": 260000
+    },
+    {
+     "label": "Como 1907 win",
+     "marketId": "POLY-7456528",
+     "buyYes": 390000
     }
    ]
   },
@@ -447,7 +240,7 @@
     {
      "label": "ŠK Slovan Bratislava win",
      "marketId": "POLY-7456520",
-     "buyYes": 190000
+     "buyYes": 180000
     },
     {
      "label": "Draw",
@@ -462,29 +255,6 @@
    ]
   },
   {
-   "eventId": "POLY-1479800",
-   "title": "Real Betis Balompié vs. Como 1907",
-   "league": "UEFA Champions League 2025",
-   "kickoff": "2026-12-09T17:45:00.000Z",
-   "outcomes": [
-    {
-     "label": "Real Betis Balompié win",
-     "marketId": "POLY-7456526",
-     "buyYes": 360000
-    },
-    {
-     "label": "Draw",
-     "marketId": "POLY-7456527",
-     "buyYes": 250000
-    },
-    {
-     "label": "Como 1907 win",
-     "marketId": "POLY-7456528",
-     "buyYes": 410000
-    }
-   ]
-  },
-  {
    "eventId": "POLY-1480367",
    "title": "Arsenal FC vs. Real Madrid CF",
    "league": "UEFA Champions League 2025",
@@ -493,7 +263,7 @@
     {
      "label": "Arsenal FC win",
      "marketId": "POLY-7458434",
-     "buyYes": 440000
+     "buyYes": 450000
     },
     {
      "label": "Draw",
@@ -503,7 +273,30 @@
     {
      "label": "Real Madrid CF win",
      "marketId": "POLY-7458436",
-     "buyYes": 340000
+     "buyYes": 320000
+    }
+   ]
+  },
+  {
+   "eventId": "POLY-1480369",
+   "title": "Liverpool FC vs. FC Porto",
+   "league": "UEFA Champions League 2025",
+   "kickoff": "2026-12-09T20:00:00.000Z",
+   "outcomes": [
+    {
+     "label": "Liverpool FC win",
+     "marketId": "POLY-7458440",
+     "buyYes": 660000
+    },
+    {
+     "label": "Draw",
+     "marketId": "POLY-7458441",
+     "buyYes": 200000
+    },
+    {
+     "label": "FC Porto win",
+     "marketId": "POLY-7458442",
+     "buyYes": 150000
     }
    ]
   },
@@ -539,7 +332,7 @@
     {
      "label": "Racing Club de Lens win",
      "marketId": "POLY-7458437",
-     "buyYes": 450000
+     "buyYes": 420000
     },
     {
      "label": "Draw",
@@ -549,30 +342,7 @@
     {
      "label": "FK Bodø/Glimt win",
      "marketId": "POLY-7458439",
-     "buyYes": 330000
-    }
-   ]
-  },
-  {
-   "eventId": "POLY-1480365",
-   "title": "BV Borussia 09 Dortmund vs. FC Internazionale Milano",
-   "league": "UEFA Champions League 2025",
-   "kickoff": "2026-12-09T20:00:00.000Z",
-   "outcomes": [
-    {
-     "label": "BV Borussia 09 Dortmund win",
-     "marketId": "POLY-7458428",
-     "buyYes": 380000
-    },
-    {
-     "label": "Draw",
-     "marketId": "POLY-7458429",
-     "buyYes": 240000
-    },
-    {
-     "label": "FC Internazionale Milano win",
-     "marketId": "POLY-7458430",
-     "buyYes": 400000
+     "buyYes": 350000
     }
    ]
   },
@@ -585,40 +355,40 @@
     {
      "label": "VfB Stuttgart win",
      "marketId": "POLY-7458424",
-     "buyYes": 570000
+     "buyYes": 530000
     },
     {
      "label": "Draw",
      "marketId": "POLY-7458426",
-     "buyYes": 230000
+     "buyYes": 240000
     },
     {
      "label": "Lille OSC win",
      "marketId": "POLY-7458427",
-     "buyYes": 230000
+     "buyYes": 250000
     }
    ]
   },
   {
-   "eventId": "POLY-1480369",
-   "title": "Liverpool FC vs. FC Porto",
+   "eventId": "POLY-1480365",
+   "title": "BV Borussia 09 Dortmund vs. FC Internazionale Milano",
    "league": "UEFA Champions League 2025",
    "kickoff": "2026-12-09T20:00:00.000Z",
    "outcomes": [
     {
-     "label": "Liverpool FC win",
-     "marketId": "POLY-7458440",
-     "buyYes": 660000
+     "label": "BV Borussia 09 Dortmund win",
+     "marketId": "POLY-7458428",
+     "buyYes": 390000
     },
     {
      "label": "Draw",
-     "marketId": "POLY-7458441",
-     "buyYes": 210000
+     "marketId": "POLY-7458429",
+     "buyYes": 250000
     },
     {
-     "label": "FC Porto win",
-     "marketId": "POLY-7458442",
-     "buyYes": 150000
+     "label": "FC Internazionale Milano win",
+     "marketId": "POLY-7458430",
+     "buyYes": 370000
     }
    ]
   },
@@ -631,12 +401,12 @@
     {
      "label": "LASK Linz win",
      "marketId": "POLY-7458431",
-     "buyYes": 350000
+     "buyYes": 340000
     },
     {
      "label": "Draw",
      "marketId": "POLY-7458432",
-     "buyYes": 260000
+     "buyYes": 250000
     },
     {
      "label": "Fenerbahçe SK win",
@@ -654,17 +424,17 @@
     {
      "label": "Liverpool FC win",
      "marketId": "POLY-7578709",
-     "buyYes": 600000
+     "buyYes": 530000
     },
     {
      "label": "Draw",
      "marketId": "POLY-7578710",
-     "buyYes": 240000
+     "buyYes": 250000
     },
     {
      "label": "Leeds United FC win",
      "marketId": "POLY-7578711",
-     "buyYes": 200000
+     "buyYes": 230000
     }
    ]
   },
@@ -677,7 +447,7 @@
     {
      "label": "Fulham FC win",
      "marketId": "POLY-7578706",
-     "buyYes": 370000
+     "buyYes": 320000
     },
     {
      "label": "Draw",
@@ -687,7 +457,7 @@
     {
      "label": "Brentford FC win",
      "marketId": "POLY-7578708",
-     "buyYes": 370000
+     "buyYes": 420000
     }
    ]
   },
@@ -700,7 +470,7 @@
     {
      "label": "Ipswich Town FC win",
      "marketId": "POLY-7578703",
-     "buyYes": 320000
+     "buyYes": 270000
     },
     {
      "label": "Draw",
@@ -710,7 +480,7 @@
     {
      "label": "Newcastle United FC win",
      "marketId": "POLY-7578705",
-     "buyYes": 430000
+     "buyYes": 480000
     }
    ]
   },
@@ -723,17 +493,155 @@
     {
      "label": "Manchester City FC win",
      "marketId": "POLY-7581177",
-     "buyYes": 650000
+     "buyYes": 620000
     },
     {
      "label": "Draw",
      "marketId": "POLY-7581178",
-     "buyYes": 200000
+     "buyYes": 210000
     },
     {
      "label": "Chelsea FC win",
      "marketId": "POLY-7581179",
      "buyYes": 180000
+    }
+   ]
+  },
+  {
+   "eventId": "POLY-1511728",
+   "title": "Arsenal FC vs. AFC Bournemouth",
+   "league": "Premier League 2025",
+   "kickoff": "2026-12-13T14:00:00.000Z",
+   "outcomes": [
+    {
+     "label": "Arsenal FC win",
+     "marketId": "POLY-7607115",
+     "buyYes": 620000
+    },
+    {
+     "label": "Draw",
+     "marketId": "POLY-7607116",
+     "buyYes": 230000
+    },
+    {
+     "label": "AFC Bournemouth win",
+     "marketId": "POLY-7607117",
+     "buyYes": 160000
+    }
+   ]
+  },
+  {
+   "eventId": "POLY-1511730",
+   "title": "Sunderland AFC vs. Nottingham Forest FC",
+   "league": "Premier League 2025",
+   "kickoff": "2026-12-13T14:00:00.000Z",
+   "outcomes": [
+    {
+     "label": "Sunderland AFC win",
+     "marketId": "POLY-7607121",
+     "buyYes": 310000
+    },
+    {
+     "label": "Draw",
+     "marketId": "POLY-7607122",
+     "buyYes": 310000
+    },
+    {
+     "label": "Nottingham Forest FC win",
+     "marketId": "POLY-7607123",
+     "buyYes": 410000
+    }
+   ]
+  },
+  {
+   "eventId": "POLY-1511729",
+   "title": "Brighton & Hove Albion FC vs. Everton FC",
+   "league": "Premier League 2025",
+   "kickoff": "2026-12-13T14:00:00.000Z",
+   "outcomes": [
+    {
+     "label": "Brighton & Hove Albion FC win",
+     "marketId": "POLY-7607118",
+     "buyYes": 590000
+    },
+    {
+     "label": "Draw",
+     "marketId": "POLY-7607119",
+     "buyYes": 240000
+    },
+    {
+     "label": "Everton FC win",
+     "marketId": "POLY-7607120",
+     "buyYes": 190000
+    }
+   ]
+  },
+  {
+   "eventId": "POLY-1512159",
+   "title": "Coventry City FC vs. Aston Villa FC",
+   "league": "Premier League 2025",
+   "kickoff": "2026-12-13T16:30:00.000Z",
+   "outcomes": [
+    {
+     "label": "Coventry City FC win",
+     "marketId": "POLY-7610387",
+     "buyYes": 260000
+    },
+    {
+     "label": "Draw",
+     "marketId": "POLY-7610388",
+     "buyYes": 250000
+    },
+    {
+     "label": "Aston Villa FC win",
+     "marketId": "POLY-7610389",
+     "buyYes": 500000
+    }
+   ]
+  },
+  {
+   "eventId": "POLY-1513101",
+   "title": "Crystal Palace FC vs. Manchester United FC",
+   "league": "Premier League 2025",
+   "kickoff": "2026-12-13T19:00:00.000Z",
+   "outcomes": [
+    {
+     "label": "Crystal Palace FC win",
+     "marketId": "POLY-7616958",
+     "buyYes": 290000
+    },
+    {
+     "label": "Draw",
+     "marketId": "POLY-7616959",
+     "buyYes": 250000
+    },
+    {
+     "label": "Manchester United FC win",
+     "marketId": "POLY-7616960",
+     "buyYes": 470000
+    }
+   ]
+  },
+  {
+   "eventId": "POLY-1519251",
+   "title": "Hull City AFC vs. Tottenham Hotspur FC",
+   "league": "Premier League 2025",
+   "kickoff": "2026-12-14T20:00:00.000Z",
+   "outcomes": [
+    {
+     "label": "Hull City AFC win",
+     "marketId": "POLY-7643685",
+     "buyYes": 210000
+    },
+    {
+     "label": "Draw",
+     "marketId": "POLY-7643686",
+     "buyYes": 260000
+    },
+    {
+     "label": "Tottenham Hotspur FC win",
+     "marketId": "POLY-7643687",
+     "buyYes": 550000
     }
    ]
   }
