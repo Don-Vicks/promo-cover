@@ -1,0 +1,31 @@
+{
+  "name": "keeper-video",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.tsx",
+    "shots": "node scripts/capture.mjs",
+    "srt": "node scripts/srt.mjs && node scripts/vo-script.mjs",
+    "track": "node scripts/track.mjs",
+    "render": "node scripts/track.mjs && remotion render src/index.tsx Demo out/keeper-demo.mp4 --codec h264 --crf 18 --color-space bt709 --browser-executable \"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\" && node scripts/srt.mjs && node scripts/vo-script.mjs",
+    "stills": "node scripts/stills.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.538",
+    "@remotion/cli": "4.0.538",
+    "@remotion/renderer": "4.0.538",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "remotion": "4.0.538"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "typescript": "5.9.3"
+  },
+  "pnpm": {
+    "overrides": {
+      "@types/node": "20.19.43"
+    }
+  }
+}

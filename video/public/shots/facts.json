@@ -1,0 +1,667 @@
+{
+  "worstCaseNgn": 500000,
+  "coverNgn": 228947,
+  "match": "Arsenal v Real Madrid",
+  "promoUrl": "https://promo-cover.vercel.app/shop/e249c81514dc",
+  "payoutNgn": 500588,
+  "usd": "$167.85",
+  "payoutUsd": "$367.00\n\nto your wallet",
+  "checkUrl": "https://promo-cover.vercel.app/p/demo?t=eyJzIjoiTWFtYSBUZWXigJlzLCBZYWJhIiwibyI6IkFyc2VuYWwgd2luIiwiaCI6IkFyc2VuYWwgRkMiLCJhIjoiUmVhbCBNYWRyaWQgQ0YiLCJrIjoxNzk2ODQ2NDAwLCJyIjo1MDAwLCJuIjoxMDAsInEiOjMwMDAsInkiOjMwLCJ4IjoxMzY0LCJjIjozNjcsImhhc2giOiI1Mzc0ODJlODcxNzZiYTgzIn0",
+  "poster": "Back to the promo\nPrint poster\n\nMAMA TEE’S, YABA\n\nFree if\nArsenal win\nArsenal\nv\nReal Madrid\n\nWednesday 9 December at 21:00 WAT\n\nWin a voucher worth up to ₦5,000 for your next visit.\n\nFor the first 100 orders from ₦3,000 placed before kickoff.\n\nOne per customer\nOrders from ₦3,000\nVoucher for your next visit · 30 days\n\n✓ This promo is covered\n\nScan to check the refunds are funded. No app or wallet needed.\n\nReceipt code 537482e87176ba83\n\nFull time is 90 minutes plus stoppage time. No extra time or penalties. If the match is cancelled, the promo is void and no refunds are due. Vouchers are valid for 30 days after the match and are honoured by Mama Tee’s, Yaba. Keep your receipt.\n\nCover by Keeper · promo-cover.vercel.app · Demo poster: no real cover",
+  "ticketMessageBefore": "Your ticket #1 for Mama Tee’s, Yaba: a ₦5,000 voucher for your next visit if Arsenal win. Keep this link: https://promo-cover.vercel.app/t/eyJ2IjoxLCJwIjoiZTI0OWM4MTUxNGRjIiwiYyI6ImUwYWY4MjFkZDdjMiIsInMiOiJNYW1hIFRlZeKAmXMsIFlhYmEiLCJvIjoiQXJzZW5hbCB3aW4iLCJoIjoiQXJzZW5hbCIsImEiOiJSZWFsIE1hZHJpZCIsImsiOjE3OTY4NDY0MDAsIm4iOjEsIm9mIjoxMDAsImciOjUwMDAsInkiOiJ2IiwiZCI6MzAsImRtIjoicCJ9",
+  "resultText": "\n\nStart over\n\nNo money moves. Live prices; the wallet and the result are simulated.\n\nIT’S ARSENAL WIN\n\nYour cover pays $367.00\n\nAbout ₦500,588, for ₦500,000 of vouchers.\n\nClaim payout to my wallet (demo)\n\nIf you don’t claim, it’s paid to your wallet automatically after 24 hours.\n\nWHAT THE PROMO COST\n\nCover cost\n₦228,947\nPayout\n₦500,588\nVouchers due\n₦500,000\nNet cost\n₦228,359\nWithout cover it would be\n₦500,000\n\nCover paid ₦588 more than your refunds because you took fewer orders than the cap.\n\nVOUCHERS DUE\n\n₦500,000\n\nCSV\nAmaka\n₦5,000\nChidi\n₦5,000\nHalima\n₦5,000\nEmeka\n₦5,000\nBisi\n₦5,000\nMusa\n₦5,000\nNgozi\n₦5,000\nFemi\n₦5,000\nZainab\n₦5,000\nCustomer 11\n₦5,000\nCustomer 12\n₦5,000\nCustomer 13\n₦5,000\nCustomer 14\n₦5,000\nCustomer 15\n₦5,000\nCustomer 16\n₦5,000\nCustomer 17\n₦5,000\nCustomer 18\n₦5,000\nCustomer 19\n₦5,000\nCustomer 20\n₦5,000\nCustomer 21\n₦5,000\nCustomer 22\n₦5,000\nCustomer 23\n₦5,000\nCustomer 24",
+  "ticketMessageAfter": "Your ticket #1 for Mama Tee’s, Yaba: a ₦5,000 voucher for your next visit if Arsenal win. Keep this link: https://promo-cover.vercel.app/t/eyJ2IjoxLCJwIjoiZTI0OWM4MTUxNGRjIiwiYyI6ImUwYWY4MjFkZDdjMiIsInMiOiJNYW1hIFRlZeKAmXMsIFlhYmEiLCJvIjoiQXJzZW5hbCB3aW4iLCJoIjoiQXJzZW5hbCIsImEiOiJSZWFsIE1hZHJpZCIsImsiOjE3OTY4NDY0MDAsIm4iOjEsIm9mIjoxMDAsImciOjUwMDAsInkiOiJ2IiwiZCI6MzAsImRtIjoidyJ9",
+  "ticketFields": {
+    "n": 1,
+    "of": 100,
+    "g": 5000,
+    "y": "v",
+    "d": 30,
+    "dm": "w"
+  },
+  "tokenBefore": 1,
+  "rects": {
+    "landing-hero": {
+      "vp": {
+        "w": 1440,
+        "h": 900
+      },
+      "headline": {
+        "x": 336,
+        "y": 153,
+        "w": 768,
+        "h": 196
+      }
+    },
+    "landing-stories": {
+      "vp": {
+        "w": 1440,
+        "h": 900
+      }
+    },
+    "landing-example": {
+      "vp": {
+        "w": 1440,
+        "h": 900
+      }
+    },
+    "landing-cover-means-1": {
+      "vp": {
+        "w": 1440,
+        "h": 900
+      }
+    },
+    "landing-cover-means-2": {
+      "vp": {
+        "w": 1440,
+        "h": 900
+      }
+    },
+    "builder-1-picked": {
+      "vp": {
+        "w": 1440,
+        "h": 900
+      },
+      "arsenalWin": {
+        "x": 475,
+        "y": 409,
+        "w": 158,
+        "h": 83
+      },
+      "match": {
+        "x": 461,
+        "y": 335,
+        "w": 518,
+        "h": 74
+      }
+    },
+    "builder-2-top": {
+      "vp": {
+        "w": 1440,
+        "h": 900
+      },
+      "freeMeal": {
+        "x": 481,
+        "y": 475,
+        "w": 137,
+        "h": 29
+      },
+      "freeDrink": {
+        "x": 626,
+        "y": 475,
+        "w": 133,
+        "h": 29
+      },
+      "twentyOff": {
+        "x": 481,
+        "y": 512,
+        "w": 214,
+        "h": 29
+      }
+    },
+    "builder-2-minimum": {
+      "vp": {
+        "w": 1440,
+        "h": 900
+      },
+      "min3000": {
+        "x": 667,
+        "y": 231,
+        "w": 71,
+        "h": 29
+      },
+      "min2000": {
+        "x": 588,
+        "y": 231,
+        "w": 71,
+        "h": 29
+      },
+      "minInput": {
+        "x": 481,
+        "y": 120,
+        "w": 478,
+        "h": 20
+      }
+    },
+    "builder-2-voucher": {
+      "vp": {
+        "w": 1440,
+        "h": 900
+      },
+      "voucher": {
+        "x": 481,
+        "y": 234,
+        "w": 478,
+        "h": 72
+      },
+      "cash": {
+        "x": 481,
+        "y": 154,
+        "w": 478,
+        "h": 72
+      }
+    },
+    "builder-2-worst": {
+      "vp": {
+        "w": 1440,
+        "h": 900
+      },
+      "worst": {
+        "x": 460,
+        "y": 55,
+        "w": 520,
+        "h": 252
+      },
+      "without": {
+        "x": 460,
+        "y": 323,
+        "w": 254,
+        "h": 110
+      },
+      "pays": {
+        "x": 726,
+        "y": 323,
+        "w": 254,
+        "h": 110
+      }
+    },
+    "builder-2-full": {
+      "vp": {
+        "w": 1440,
+        "h": 1800
+      },
+      "freeMeal": {
+        "x": 481,
+        "y": 475,
+        "w": 137,
+        "h": 29
+      },
+      "freeDrink": {
+        "x": 626,
+        "y": 475,
+        "w": 133,
+        "h": 29
+      },
+      "twentyOff": {
+        "x": 481,
+        "y": 512,
+        "w": 214,
+        "h": 29
+      },
+      "min3000": {
+        "x": 667,
+        "y": 671,
+        "w": 71,
+        "h": 29
+      },
+      "voucher": {
+        "x": 481,
+        "y": 871,
+        "w": 478,
+        "h": 72
+      },
+      "worst": {
+        "x": 460,
+        "y": 979,
+        "w": 520,
+        "h": 252
+      },
+      "shop": {
+        "x": 481,
+        "y": 2193,
+        "w": 478,
+        "h": 20
+      },
+      "match": {
+        "x": 460,
+        "y": 1461,
+        "w": 520,
+        "h": 452
+      }
+    },
+    "promo-1-start": {
+      "vp": {
+        "w": 1440,
+        "h": 900
+      },
+      "badge": {
+        "x": 844,
+        "y": 20,
+        "w": 164,
+        "h": 26
+      },
+      "buy": {
+        "x": 432,
+        "y": 328,
+        "w": 576,
+        "h": 56
+      },
+      "strip": {
+        "x": 465,
+        "y": 513,
+        "w": 510,
+        "h": 88
+      },
+      "headline": {
+        "x": 432,
+        "y": 108,
+        "w": 576,
+        "h": 39
+      },
+      "bar": {
+        "x": 432,
+        "y": 234,
+        "w": 108,
+        "h": 20
+      }
+    },
+    "cover-1-dialog": {
+      "vp": {
+        "w": 1440,
+        "h": 900
+      },
+      "dialog": {
+        "x": 516,
+        "y": 343,
+        "w": 408,
+        "h": 154
+      },
+      "est": {
+        "x": 532,
+        "y": 451,
+        "w": 98,
+        "h": 20
+      },
+      "upto": {
+        "x": 532,
+        "y": 410,
+        "w": 83,
+        "h": 20
+      }
+    },
+    "cover-2-exact": {
+      "vp": {
+        "w": 1440,
+        "h": 900
+      },
+      "pay": {
+        "x": 516,
+        "y": 269,
+        "w": 408,
+        "h": 126
+      },
+      "win": {
+        "x": 516,
+        "y": 411,
+        "w": 198,
+        "h": 125
+      },
+      "not": {
+        "x": 726,
+        "y": 411,
+        "w": 198,
+        "h": 125
+      },
+      "approve": {
+        "x": 516,
+        "y": 587,
+        "w": 408,
+        "h": 56
+      }
+    },
+    "cover-3-covered": {
+      "vp": {
+        "w": 1440,
+        "h": 900
+      },
+      "ok": {
+        "x": 516,
+        "y": 346,
+        "w": 408,
+        "h": 180
+      }
+    },
+    "receipt-1-before": {
+      "vp": {
+        "w": 1440,
+        "h": 900
+      }
+    },
+    "receipt-2-qr": {
+      "vp": {
+        "w": 1440,
+        "h": 900
+      },
+      "qr": {
+        "x": 448,
+        "y": 241,
+        "w": 544,
+        "h": 468
+      }
+    },
+    "promo-2-receipt-done": {
+      "vp": {
+        "w": 1440,
+        "h": 900
+      }
+    },
+    "receipt-full": {
+      "vp": {
+        "w": 1440,
+        "h": 1500
+      },
+      "badge": {
+        "x": 844,
+        "y": 20,
+        "w": 164,
+        "h": 26
+      },
+      "strip": {
+        "x": 465,
+        "y": 513,
+        "w": 510,
+        "h": 88
+      },
+      "qr": {
+        "x": 448,
+        "y": 883,
+        "w": 544,
+        "h": 468
+      }
+    },
+    "poster": {
+      "vp": {
+        "w": 1440,
+        "h": 900
+      },
+      "terms": {
+        "x": 406,
+        "y": 722,
+        "w": 172,
+        "h": 36
+      },
+      "oneper": {
+        "x": 406,
+        "y": 722,
+        "w": 172,
+        "h": 36
+      },
+      "minchip": {
+        "x": 586,
+        "y": 722,
+        "w": 188,
+        "h": 36
+      }
+    },
+    "orders-0-empty": {
+      "vp": {
+        "w": 1440,
+        "h": 900
+      }
+    },
+    "orders-1-amaka": {
+      "vp": {
+        "w": 1440,
+        "h": 900
+      }
+    },
+    "orders-2-tunde": {
+      "vp": {
+        "w": 1440,
+        "h": 900
+      },
+      "tunde": {
+        "x": 469,
+        "y": 545,
+        "w": 502,
+        "h": 63
+      },
+      "amaka": {
+        "x": 469,
+        "y": 607,
+        "w": 502,
+        "h": 56
+      },
+      "under": {
+        "x": 469,
+        "y": 577,
+        "w": 178,
+        "h": 18
+      },
+      "send": {
+        "x": 899,
+        "y": 619,
+        "w": 32,
+        "h": 32
+      }
+    },
+    "orders-full": {
+      "vp": {
+        "w": 1440,
+        "h": 1500
+      },
+      "badge": {
+        "x": 844,
+        "y": 20,
+        "w": 164,
+        "h": 26
+      },
+      "strip": {
+        "x": 465,
+        "y": 513,
+        "w": 510,
+        "h": 88
+      },
+      "tunde": {
+        "x": 469,
+        "y": 1226,
+        "w": 502,
+        "h": 63
+      },
+      "amaka": {
+        "x": 469,
+        "y": 1288,
+        "w": 502,
+        "h": 56
+      },
+      "under": {
+        "x": 469,
+        "y": 1258,
+        "w": 178,
+        "h": 18
+      },
+      "send": {
+        "x": 899,
+        "y": 1300,
+        "w": 32,
+        "h": 32
+      },
+      "controls": {
+        "x": 448,
+        "y": 633,
+        "w": 544,
+        "h": 168
+      }
+    },
+    "orders-3-list": {
+      "vp": {
+        "w": 1440,
+        "h": 900
+      }
+    },
+    "ticket-1-before": {
+      "vp": {
+        "w": 390,
+        "h": 844
+      },
+      "title": {
+        "x": 20,
+        "y": 174,
+        "w": 350,
+        "h": 41
+      },
+      "badge": {
+        "x": 20,
+        "y": 76,
+        "w": 115,
+        "h": 26
+      },
+      "band": {
+        "x": 0,
+        "y": 0,
+        "w": 390,
+        "h": 332
+      }
+    },
+    "ticket-1-before-qr": {
+      "vp": {
+        "w": 390,
+        "h": 844
+      }
+    },
+    "check-page": {
+      "vp": {
+        "w": 390,
+        "h": 844
+      },
+      "title": {
+        "x": 20,
+        "y": 174,
+        "w": 350,
+        "h": 78
+      },
+      "band": {
+        "x": 0,
+        "y": 0,
+        "w": 390,
+        "h": 374
+      },
+      "demo": {
+        "x": 20,
+        "y": 76,
+        "w": 164,
+        "h": 26
+      }
+    },
+    "check-page-2": {
+      "vp": {
+        "w": 390,
+        "h": 844
+      }
+    },
+    "result-1-top": {
+      "vp": {
+        "w": 1440,
+        "h": 900
+      }
+    },
+    "result-full": {
+      "vp": {
+        "w": 1440,
+        "h": 1900
+      },
+      "badge": {
+        "x": 844,
+        "y": 20,
+        "w": 164,
+        "h": 26
+      },
+      "pays": {
+        "x": 448,
+        "y": 657,
+        "w": 544,
+        "h": 235
+      },
+      "cost": {
+        "x": 448,
+        "y": 908,
+        "w": 544,
+        "h": 330
+      },
+      "strip": {
+        "x": 465,
+        "y": 433,
+        "w": 510,
+        "h": 88
+      },
+      "vouchers": {
+        "x": 448,
+        "y": 908,
+        "w": 544,
+        "h": 330
+      }
+    },
+    "result-2-controls": {
+      "vp": {
+        "w": 1440,
+        "h": 900
+      }
+    },
+    "orders-4-after": {
+      "vp": {
+        "w": 1440,
+        "h": 900
+      }
+    },
+    "ticket-2-won": {
+      "vp": {
+        "w": 390,
+        "h": 844
+      },
+      "title": {
+        "x": 20,
+        "y": 174,
+        "w": 350,
+        "h": 41
+      },
+      "band": {
+        "x": 0,
+        "y": 0,
+        "w": 390,
+        "h": 332
+      }
+    },
+    "ticket-2-won-qr": {
+      "vp": {
+        "w": 390,
+        "h": 844
+      }
+    },
+    "redeem-1-before": {
+      "vp": {
+        "w": 390,
+        "h": 844
+      },
+      "mark": {
+        "x": 37,
+        "y": 258,
+        "w": 316,
+        "h": 44
+      },
+      "who": {
+        "x": 16,
+        "y": 89,
+        "w": 358,
+        "h": 36
+      }
+    },
+    "redeem-2-already": {
+      "vp": {
+        "w": 390,
+        "h": 844
+      },
+      "already": {
+        "x": 16,
+        "y": 165,
+        "w": 358,
+        "h": 82
+      }
+    },
+    "result-3": {
+      "vp": {
+        "w": 1440,
+        "h": 900
+      }
+    }
+  }
+}

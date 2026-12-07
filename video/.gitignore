@@ -1,0 +1,7 @@
+node_modules
+out/*.mp4
+out/*.wav
+public/shots/*.png
+public/music.wav
+public/vo.wav
+.remotion
