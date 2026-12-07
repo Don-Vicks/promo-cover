@@ -1,16 +1,28 @@
 {
+  "chips": [
+    "Barcelona win 50% chance cover ₦259k",
+    "Draw 22% chance cover ₦116k",
+    "Man City win 30% chance cover ₦158k",
+    "Man City win 63% chance cover ₦324k",
+    "Draw 21% chance cover ₦111k",
+    "Chelsea win 18% chance cover ₦95k"
+  ],
   "worstCaseNgn": 500000,
-  "coverNgn": 228947,
-  "match": "Arsenal v Real Madrid",
-  "promoUrl": "https://promo-cover.vercel.app/shop/e249c81514dc",
-  "payoutNgn": 500588,
-  "usd": "$167.85",
+  "coverNgn": 95386,
+  "match": "Man City v Chelsea",
+  "home": "Man City",
+  "away": "Chelsea",
+  "team": "Chelsea",
+  "outcome": "Chelsea win",
+  "promoUrl": "https://promo-cover.vercel.app/shop/0bf13da7babf",
+  "payoutNgn": 500955,
+  "usd": "$69.88",
   "payoutUsd": "$367.00\n\nto your wallet",
-  "checkUrl": "https://promo-cover.vercel.app/p/demo?t=eyJzIjoiTWFtYSBUZWXigJlzLCBZYWJhIiwibyI6IkFyc2VuYWwgd2luIiwiaCI6IkFyc2VuYWwgRkMiLCJhIjoiUmVhbCBNYWRyaWQgQ0YiLCJrIjoxNzk2ODQ2NDAwLCJyIjo1MDAwLCJuIjoxMDAsInEiOjMwMDAsInkiOjMwLCJ4IjoxMzY0LCJjIjozNjcsImhhc2giOiI1Mzc0ODJlODcxNzZiYTgzIn0",
-  "poster": "Back to the promo\nPrint poster\n\nMAMA TEE’S, YABA\n\nFree if\nArsenal win\nArsenal\nv\nReal Madrid\n\nWednesday 9 December at 21:00 WAT\n\nWin a voucher worth up to ₦5,000 for your next visit.\n\nFor the first 100 orders from ₦3,000 placed before kickoff.\n\nOne per customer\nOrders from ₦3,000\nVoucher for your next visit · 30 days\n\n✓ This promo is covered\n\nScan to check the refunds are funded. No app or wallet needed.\n\nReceipt code 537482e87176ba83\n\nFull time is 90 minutes plus stoppage time. No extra time or penalties. If the match is cancelled, the promo is void and no refunds are due. Vouchers are valid for 30 days after the match and are honoured by Mama Tee’s, Yaba. Keep your receipt.\n\nCover by Keeper · promo-cover.vercel.app · Demo poster: no real cover",
-  "ticketMessageBefore": "Your ticket #1 for Mama Tee’s, Yaba: a ₦5,000 voucher for your next visit if Arsenal win. Keep this link: https://promo-cover.vercel.app/t/eyJ2IjoxLCJwIjoiZTI0OWM4MTUxNGRjIiwiYyI6ImUwYWY4MjFkZDdjMiIsInMiOiJNYW1hIFRlZeKAmXMsIFlhYmEiLCJvIjoiQXJzZW5hbCB3aW4iLCJoIjoiQXJzZW5hbCIsImEiOiJSZWFsIE1hZHJpZCIsImsiOjE3OTY4NDY0MDAsIm4iOjEsIm9mIjoxMDAsImciOjUwMDAsInkiOiJ2IiwiZCI6MzAsImRtIjoicCJ9",
-  "resultText": "\n\nStart over\n\nNo money moves. Live prices; the wallet and the result are simulated.\n\nIT’S ARSENAL WIN\n\nYour cover pays $367.00\n\nAbout ₦500,588, for ₦500,000 of vouchers.\n\nClaim payout to my wallet (demo)\n\nIf you don’t claim, it’s paid to your wallet automatically after 24 hours.\n\nWHAT THE PROMO COST\n\nCover cost\n₦228,947\nPayout\n₦500,588\nVouchers due\n₦500,000\nNet cost\n₦228,359\nWithout cover it would be\n₦500,000\n\nCover paid ₦588 more than your refunds because you took fewer orders than the cap.\n\nVOUCHERS DUE\n\n₦500,000\n\nCSV\nAmaka\n₦5,000\nChidi\n₦5,000\nHalima\n₦5,000\nEmeka\n₦5,000\nBisi\n₦5,000\nMusa\n₦5,000\nNgozi\n₦5,000\nFemi\n₦5,000\nZainab\n₦5,000\nCustomer 11\n₦5,000\nCustomer 12\n₦5,000\nCustomer 13\n₦5,000\nCustomer 14\n₦5,000\nCustomer 15\n₦5,000\nCustomer 16\n₦5,000\nCustomer 17\n₦5,000\nCustomer 18\n₦5,000\nCustomer 19\n₦5,000\nCustomer 20\n₦5,000\nCustomer 21\n₦5,000\nCustomer 22\n₦5,000\nCustomer 23\n₦5,000\nCustomer 24",
-  "ticketMessageAfter": "Your ticket #1 for Mama Tee’s, Yaba: a ₦5,000 voucher for your next visit if Arsenal win. Keep this link: https://promo-cover.vercel.app/t/eyJ2IjoxLCJwIjoiZTI0OWM4MTUxNGRjIiwiYyI6ImUwYWY4MjFkZDdjMiIsInMiOiJNYW1hIFRlZeKAmXMsIFlhYmEiLCJvIjoiQXJzZW5hbCB3aW4iLCJoIjoiQXJzZW5hbCIsImEiOiJSZWFsIE1hZHJpZCIsImsiOjE3OTY4NDY0MDAsIm4iOjEsIm9mIjoxMDAsImciOjUwMDAsInkiOiJ2IiwiZCI6MzAsImRtIjoidyJ9",
+  "checkUrl": "https://promo-cover.vercel.app/p/demo?t=eyJzIjoiTWFtYSBUZWXigJlzLCBZYWJhIiwibyI6IkNoZWxzZWEgd2luIiwiaCI6Ik1hbmNoZXN0ZXIgQ2l0eSBGQyIsImEiOiJDaGVsc2VhIEZDIiwiayI6MTc5NzA5NjYwMCwiciI6NTAwMCwibiI6MTAwLCJxIjozMDAwLCJ5IjozMCwieCI6MTM2NSwiYyI6MzY3LCJoYXNoIjoiNzNiZjQ1OTM5MzkwOWMzNCJ9",
+  "poster": "Back to the promo\nPrint poster\n\nMAMA TEE’S, YABA\n\nFree if\nChelsea win\nMan City\nv\nChelsea\n\nSaturday 12 December at 18:30 WAT\n\nWin a voucher worth up to ₦5,000 for your next visit.\n\nFor the first 100 orders from ₦3,000 placed before kickoff.\n\nOne per customer\nOrders from ₦3,000\nVoucher for your next visit · 30 days\n\n✓ This promo is covered\n\nScan to check the refunds are funded. No app or wallet needed.\n\nReceipt code 73bf459393909c34\n\nFull time is 90 minutes plus stoppage time. No extra time or penalties. If the match is cancelled, the promo is void and no refunds are due. Vouchers are valid for 30 days after the match and are honoured by Mama Tee’s, Yaba. Keep your receipt.\n\nCover by Keeper · promo-cover.vercel.app · Demo poster: no real cover",
+  "ticketMessageBefore": "Your ticket #1 for Mama Tee’s, Yaba: a ₦5,000 voucher for your next visit if Chelsea win. Keep this link: https://promo-cover.vercel.app/t/eyJ2IjoxLCJwIjoiMGJmMTNkYTdiYWJmIiwiYyI6ImQ0MmYyNzY2YzRjYiIsInMiOiJNYW1hIFRlZeKAmXMsIFlhYmEiLCJvIjoiQ2hlbHNlYSB3aW4iLCJoIjoiTWFuIENpdHkiLCJhIjoiQ2hlbHNlYSIsImsiOjE3OTcwOTY2MDAsIm4iOjEsIm9mIjoxMDAsImciOjUwMDAsInkiOiJ2IiwiZCI6MzAsImRtIjoicCJ9",
+  "resultText": "\n\nStart over\n\nNo money moves. Live prices; the wallet and the result are simulated.\n\nIT’S CHELSEA WIN\n\nYour cover pays $367.00\n\nAbout ₦500,955, for ₦500,000 of vouchers.\n\nClaim payout to my wallet (demo)\n\nIf you don’t claim, it’s paid to your wallet automatically after 24 hours.\n\nWHAT THE PROMO COST\n\nCover cost\n₦95,386\nPayout\n₦500,955\nVouchers due\n₦500,000\nNet cost\n₦94,431\nWithout cover it would be\n₦500,000\n\nCover paid ₦955 more than your refunds because you took fewer orders than the cap.\n\nVOUCHERS DUE\n\n₦500,000\n\nCSV\nAmaka\n₦5,000\nChidi\n₦5,000\nHalima\n₦5,000\nEmeka\n₦5,000\nBisi\n₦5,000\nMusa\n₦5,000\nNgozi\n₦5,000\nFemi\n₦5,000\nZainab\n₦5,000\nCustomer 11\n₦5,000\nCustomer 12\n₦5,000\nCustomer 13\n₦5,000\nCustomer 14\n₦5,000\nCustomer 15\n₦5,000\nCustomer 16\n₦5,000\nCustomer 17\n₦5,000\nCustomer 18\n₦5,000\nCustomer 19\n₦5,000\nCustomer 20\n₦5,000\nCustomer 21\n₦5,000\nCustomer 22\n₦5,000\nCustomer 23\n₦5,000\nCustomer 24\n₦",
+  "ticketMessageAfter": "Your ticket #1 for Mama Tee’s, Yaba: a ₦5,000 voucher for your next visit if Chelsea win. Keep this link: https://promo-cover.vercel.app/t/eyJ2IjoxLCJwIjoiMGJmMTNkYTdiYWJmIiwiYyI6ImQ0MmYyNzY2YzRjYiIsInMiOiJNYW1hIFRlZeKAmXMsIFlhYmEiLCJvIjoiQ2hlbHNlYSB3aW4iLCJoIjoiTWFuIENpdHkiLCJhIjoiQ2hlbHNlYSIsImsiOjE3OTcwOTY2MDAsIm4iOjEsIm9mIjoxMDAsImciOjUwMDAsInkiOiJ2IiwiZCI6MzAsImRtIjoidyJ9",
   "ticketFields": {
     "n": 1,
     "of": 100,
@@ -62,15 +74,15 @@
         "w": 1440,
         "h": 900
       },
-      "arsenalWin": {
-        "x": 475,
-        "y": 409,
+      "outcome": {
+        "x": 807,
+        "y": 408,
         "w": 158,
         "h": 83
       },
       "match": {
         "x": 461,
-        "y": 335,
+        "y": 334,
         "w": 518,
         "h": 74
       }

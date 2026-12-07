@@ -6,6 +6,11 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { launch, sleep } from "./cdp.mjs";
 
 const SITE = process.env.SITE ?? "https://promo-cover.vercel.app";
+// The film's match: an underdog result, so the cover is clearly cheaper than the worst case (cover chips on /new show "cover ₦…k").
+const HOME = process.env.HOME_TEAM ?? "Man City";
+const AWAY = process.env.AWAY_TEAM ?? "Chelsea";
+const TEAM = process.env.TEAM ?? AWAY;
+const OUTCOME = `${TEAM} win`;
 const OUT = new URL("../public/shots/", import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
 const rects = {};
@@ -47,10 +52,11 @@ try {
 
   // 2. Builder --------------------------------------------------------------
   await p.goto(SITE + "/new?demo=1", 4000);
-  await p.clickText("Show 17 more");
-  await p.clickText("Arsenal", "button");
-  await p.clickText("Arsenal win", "button");
-  await shot(p, "builder-1-picked", [["arsenalWin", "Arsenal win", "button"], ["match", "Arsenal Real Madrid", "button"]]);
+  await p.clickText("more", "button");
+  await p.clickText(`${HOME} ${AWAY}`, "button");
+  await p.clickText(OUTCOME, "button");
+  await shot(p, "builder-1-picked", [["outcome", OUTCOME, "button"], ["match", `${HOME} ${AWAY}`, "button"]]);
+  facts.chips = await p.eval("[...document.querySelectorAll('button')].map(b=>b.innerText.replace(/\\s+/g,' ')).filter(t=>/cover ₦/.test(t))");
   await p.clickText("Next", "button");
   await p.waitFor("Your worst case");
   await p.scrollTo(0);
@@ -66,11 +72,15 @@ try {
   await shot(p, "builder-2-voucher", [["voucher", "Voucher for the next visit", "button"], ["cash", "Cash back", "button"]]);
   await p.scrollToText("THE MOST YOU CAN LOSE", 80);
   await shot(p, "builder-2-worst", [["worst", "THE MOST YOU CAN LOSE", "*", "card"], ["without", "WITHOUT COVER", "*", "card"], ["pays", "PAYS FOR ITSELF", "*", "card"]]);
-  await tall(p, "builder-2-full", 1800, [["freeMeal", "Free meal", "button"], ["freeDrink", "Free drink", "button"], ["twentyOff", "20% off", "button"], ["min3000", "₦3,000", "button"], ["voucher", "Voucher for the next visit", "button"], ["worst", "THE MOST YOU CAN LOSE", "*", "card"], ["shop", "Shop name", "label"], ["match", "Free if Arsenal win", "*", "card"]]);
+  await tall(p, "builder-2-full", 1800, [["freeMeal", "Free meal", "button"], ["freeDrink", "Free drink", "button"], ["twentyOff", "20% off", "button"], ["min3000", "₦3,000", "button"], ["voucher", "Voucher for the next visit", "button"], ["worst", "THE MOST YOU CAN LOSE", "*", "card"], ["shop", "Shop name", "label"], ["match", `Free if ${TEAM} win`, "*", "card"]]);
   const txt = await p.eval("document.body.innerText");
   facts.worstCaseNgn = 500000;
   facts.coverNgn = Number((txt.match(/THE MOST YOU CAN LOSE\s*₦([\d,]+)/i) ?? [])[1]?.replace(/,/g, ""));
-  facts.match = "Arsenal v Real Madrid";
+  facts.match = `${HOME} v ${AWAY}`;
+  facts.home = HOME;
+  facts.away = AWAY;
+  facts.team = TEAM;
+  facts.outcome = OUTCOME;
   console.log("facts so far", facts);
   await p.clickText("Start the demo");
   for (let i = 0; i < 40 && !(await p.eval("location.pathname.startsWith('/shop/')")); i++) await sleep(500);
@@ -80,7 +90,7 @@ try {
 
   // 3. Cover it ---------------------------------------------------------------
   await p.scrollTo(0);
-  await shot(p, "promo-1-start", [["badge", "Demo · no money moves", "*"], ["buy", "Buy cover", "button"], ["strip", "Step 1 of 5", "*", "card"], ["headline", "Free if Arsenal win", "h1"], ["bar", "Not covered yet", "*"]]);
+  await shot(p, "promo-1-start", [["badge", "Demo · no money moves", "*"], ["buy", "Buy cover", "button"], ["strip", "Step 1 of 5", "*", "card"], ["headline", `Free if ${TEAM} win`, "h1"], ["bar", "Not covered yet", "*"]]);
   await p.clickText("Buy cover", "button");
   await sleep(2500);
   await shot(p, "cover-1-dialog", [["dialog", "Estimated cost", "*", "card"], ["est", "Estimated cost", "*"], ["upto", "Covers up to", "*"]]);
@@ -161,7 +171,7 @@ try {
   await p.scrollTo(0);
   await p.clickText("Fill the promo", "button");
   await sleep(1500);
-  await p.clickText("Full time: Arsenal win", "button");
+  await p.clickText(`Full time: ${OUTCOME}`, "button");
   await sleep(2500);
   await p.scrollTo(0);
   facts.resultText = (await p.eval("document.body.innerText")).split("Demo controls")[1]?.slice(0, 900);
