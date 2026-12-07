@@ -1,6 +1,6 @@
 # Keeper · demo video script (1:26)
 
-1:26, inside the 90-second target. It tells one story: a restaurant in Lagos and a sports bar in Madrid want to run a match-day promo, and the risk stops them; Keeper fixes their worst case before kickoff. It then follows Mama Tee's and one customer, Amaka, through the real app (demo mode) to full time. There's no voice-over, as in Aftercall's film: the captions are the narration, at a comfortable reading pace, and each app shot has a headline at the top that says what it proves. The film is code: `video/` (Remotion), timing in `video/src/script.ts`.
+1:26, inside the 90-second target. It tells one story: a restaurant in Lagos and a sports bar in Madrid want to run a match-day promo, and the risk stops them; Keeper fixes their worst case before kickoff. It then follows Mama Tee's and one customer, Amaka, through the real app (demo mode) to full time. There's no voice-over: the captions are the narration, at a comfortable reading pace, and each app shot has a headline at the top that says what it proves. The film is code: `video/` (Remotion), timing in `video/src/script.ts`.
 
 **The one sentence to land:** small businesses can run match-day promos without putting their money at risk, because prediction-market cover on Solana fixes their worst case before kickoff.
 

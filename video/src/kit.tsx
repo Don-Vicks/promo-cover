@@ -289,7 +289,7 @@ export const Shield: React.FC<{ ok: boolean; size?: number; pop?: number }> = ({
   </svg>
 );
 
-/** The headline of each app shot, at the top, as in Aftercall's film: what the shot proves, in a few words. It sits on
+/** The headline of each app shot, at the top: what the shot proves, in a few words. It sits on
  *  a band of the ground colour so it stays readable over a zoomed screen. `at` is seconds on the whole film; an empty
  *  text ends the previous line. */
 export const Headline: React.FC<{ lines: { at: number; text: string }[] }> = ({ lines }) => {
