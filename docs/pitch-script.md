@@ -2,9 +2,9 @@
 
 The hackathon allows up to 3:00; this runs 1:55. One idea per beat: designed scenes say what Keeper is and why it matters, then the real app (demo mode) shows it one element at a time. Read at about 2.5 words a second and start each line at its time. The captions are the same words, because many judges watch muted. The film is code: `video/` (Remotion), timing in `video/src/script.ts`.
 
-**The one sentence to land:** big brands insure their match-day promos; now a neighbourhood bar can too.
+**The one sentence to land:** big businesses cover their match-day promos, with insurance or a prediction market; now a neighbourhood bar can too, with prediction-market cover on Solana.
 
-**Words:** say promo, cover, before kickoff. Never say bet, gamble, trade or odds.
+**Words:** say promo, cover, before kickoff, and name the prediction market plainly. Never say bet or gamble.
 
 **The match:** Man City v Chelsea, Saturday 12 December, 18:30 WAT, with the promo on **Chelsea win** (18% on Jupiter's market). Chelsea is the underdog, so the cover is clearly cheaper than the worst case: **₦95,386 ($69.88)** against **₦500,000** (100 orders × ₦5,000), about 19%. If Chelsea win the cover pays about ₦500,955. All numbers come from the demo capture (`video/public/shots/facts.json`); re-capture and they update everywhere.
 
@@ -13,14 +13,14 @@ The hackathon allows up to 3:00; this runs 1:55. One idea per beat: designed sce
 ## Script
 
 **[0:00–0:08] HOOK**
-*Two chalkboards. London: "Free pint if England win". Lagos: "If Chelsea win, your food is free".*
-- 0:00 London: free pint if England win.
-- 0:03 Lagos: free food if Chelsea win.
+*Two chalkboards. Lagos first: "If Chelsea win, your food is free". Then London: "Free pint if England win".*
+- 0:00 Lagos: free food if Chelsea win.
+- 0:03 London: free pint if England win.
 - 0:06 Same promo. It fills the room.
 
-**[0:08–0:15] THE BIG CHAINS ARE INSURED**
-*Three tiles with a green shield: Heineken, Stonegate, Jordan's (sources: docs/RESEARCH-promos.md).*
-- 0:08 The big chains insure it.
+**[0:08–0:15] BIG BUSINESSES COVER IT**
+*Three tiles with a green shield: Jordan's (Red Sox refunds, insured), Mattress Mack (Astros refunds, hedged on Kalshi), US bars (free if they win, hedged on Kalshi). Sources: the README's "The behaviour is real".*
+- 0:08 Big businesses cover it: insurance, or a prediction market.
 - 0:11 If the team wins, someone else pays.
 
 **[0:15–0:25] THE SMALL BAR ISN'T**
@@ -31,7 +31,7 @@ The hackathon allows up to 3:00; this runs 1:55. One idea per beat: designed sce
 
 **[0:25–0:42] THE IDEA**
 *Diagram: Mama Tee's → pays ₦95,386 before kickoff → Jupiter market (Chelsea win). Then two branches: "Chelsea win → market pays ₦500,955 → free meals paid" and "They don't → cover expires → bar owes ₦0". Ends on one big line.*
-- 0:25 Keeper: cover for the promo, before kickoff.
+- 0:25 Keeper: prediction-market cover for the promo.
 - 0:28 The bar pays a fixed price on Jupiter's market.
 - 0:32 If Chelsea win, the market pays for the free meals.
 - 0:35 If they don't, the cover expires. Nobody's owed.
@@ -76,8 +76,8 @@ The hackathon allows up to 3:00; this runs 1:55. One idea per beat: designed sce
 - 1:45 The shop keeps its own money.
 
 **[1:48–1:55] CLOSE**
-*Two lines, then the Keeper mark, promo-cover.vercel.app and "Demo · no money moves".*
-- 1:48 Big brands insure their promos.
+*Two lines, then the Keeper mark with "Prediction-market cover for match-day promos", promo-cover.vercel.app and "Demo · no money moves".*
+- 1:48 Big businesses cover their promos.
 - 1:50 Now the bar down the street can too.
 - 1:52 Keeper. Running on live Solana mainnet prices.
 
@@ -99,7 +99,7 @@ About 190 words. Captions use the same words.
 | Why Solana, close | ✅ | No |
 
 **Three ways to film the scenes after "Cover it":**
-1. **A real purchase (best).** Victor approves one small buy, about $5–$10 on a low-cost outcome. The cover, receipt, QR code and check page are then real. If the match it covers finishes before recording, the claim or "nobody owed" screen is real too. Today's Spurs v Arsenal kicks off at 17:30 WAT and settles around 19:30 WAT.
+1. **A real purchase (best).** Victor approves one small buy, about $5–$10 on a low-cost outcome. The cover, receipt, QR code and check page are then real. If the match it covers finishes before recording, the claim or "nobody owed" screen is real too. Best slot: a Tue 8 Dec 18:45 WAT match (e.g. Villarreal v Sabah), which settles before the 22:00 close.
 2. **Demo mode (built: "Try the demo" on the landing page, or `/new?demo=1`).** Live Jupiter prices; the wallet, cover, receipt, claim and result are simulated, with no wallet needed. The demo controls add sample orders, fill the promo, jump to kickoff and pick the result. The demo QR opens a real check page on a phone, marked as a demo. Every demo screen shows "Demo · no money moves"; keep that visible, and change line 2:46 to "Keeper. Running on live Solana mainnet prices." Click **Fill the promo** before full time, so the result shows the capped case (cover pays the refunds) rather than a leftover.
 3. **Neither.** Stop the live footage at Jupiter's price in "Cover it". Show the later screens from local test data with the caption "Illustration", and change these lines:
    - 1:25 "Step one, done." → "That's step one."
