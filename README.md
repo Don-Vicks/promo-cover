@@ -116,7 +116,7 @@ All of it, from the first commit on 4 Dec:
 | Result screen: claim, refund list with CSV, net cost | ✅ built · claim checked once a real cover settles |
 | Safety: hedge-only guard, $100 cap per purchase, server-side cutoff, server in Frankfurt, no buying from US/KR/AU, low-SOL warning | ✅ |
 | Snapshot fallback when live prices are unavailable | ✅ |
-| Tests: market matching on a real fixture, quote and fee maths, top-ups, guard, phase, receipt format, result states, refund CSV, fallback, region | ✅ 23/23 |
+| Tests: market matching on a real fixture, quote and fee maths, top-ups, guard, phase, receipt format, result states, refund CSV, fallback, region, cover verdict, wallet links | ✅ 56/56 |
 
 Product requirements: [docs/PRD.md](docs/PRD.md). Research on real promos: [docs/RESEARCH-promos.md](docs/RESEARCH-promos.md).
 
