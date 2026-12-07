@@ -153,7 +153,7 @@ export default function ResultPanel({
         )}
         {state === "happened" && (
           <>
-            <Kicker className="text-brand-ink">It&rsquo;s {what}</Kicker>
+            <Kicker className="text-brand-ink">{what.startsWith("it’s") ? "It’s" + what.slice(4) : `Result: ${what}`}</Kicker>
             <p className="mt-1 text-[34px] font-bold leading-tight tracking-[-0.03em] tabular-nums">Your cover pays {usd(payoutUsd)}</p>
             <p className="mt-1 text-sm text-muted">About {naira(payoutUsd * promo.ngnPerUsd)}, for {naira(refundsNgn)} of {vd > 0 ? "vouchers" : "refunds"}.</p>
             {money.claimable ? (
