@@ -1,0 +1,29 @@
+{
+  "name": "19-side-market",
+  "about": "The memo's market is a side market of the match (over/under), not a full-time win or draw: the hash is fine, the market isn't a promo market.",
+  "input": {
+    "memo": "pc2|m=POLY-7400001|p=GyGKxMyg1p9SsHfm15MkNUu1u9TN2JtTspcdmrtGUdse|r=5000|n=100|x=1450|k=1797179400|s=Chinedu Suya|h=f9300504955eeaae",
+    "signer": "AKnL4NNf3DGWZJS6cPknBuEGnVsV4A4m5tgebLHaRSZ9",
+    "match": {
+      "marketIds": [
+        "POLY-7400004",
+        "POLY-7400002",
+        "POLY-7400003"
+      ],
+      "kickoff": 1797179400
+    },
+    "position": {
+      "pubkey": "GyGKxMyg1p9SsHfm15MkNUu1u9TN2JtTspcdmrtGUdse",
+      "ownerPubkey": "AKnL4NNf3DGWZJS6cPknBuEGnVsV4A4m5tgebLHaRSZ9",
+      "marketId": "POLY-7400001",
+      "isYes": true,
+      "contractsMicro": "345000000"
+    },
+    "otherMemos": [],
+    "liveRate": 1450
+  },
+  "expect": {
+    "verdict": "mismatch",
+    "reason": "not-result-market"
+  }
+}

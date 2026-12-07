@@ -4,10 +4,10 @@
 // bounded and time-limited; a failed read becomes "unavailable", never "covered".
 
 import { Connection, PublicKey, type ParsedTransactionWithMeta } from "@solana/web3.js";
-import { getMarket, getPosition, type Market } from "./jupiter";
+import { getEvent, getMarket, getPosition, isNotFound, type Market } from "./jupiter";
 import { ngnPerUsd } from "./fx";
 import { MEMO_PROGRAM_ID, MEMO_TAG, parseMemo, type MemoTerms } from "./promo";
-import { judgeReceipt, type Judgement } from "./verdict";
+import { judgeReceipt, matchFacts, type Judgement, type MatchFacts } from "./verdict";
 
 export type ReceiptView =
   | { kind: "not-found" }
@@ -83,6 +83,18 @@ async function otherReceipts(rpc: Connection, signer: string, sig: string, posit
   }
 }
 
+/** The match behind a receipt's market: its result markets and kickoff, re-read from Jupiter. */
+async function matchOf(m: Market | null | "unavailable", apiKey?: string): Promise<MatchFacts | null | "unavailable"> {
+  if (m === "unavailable") return "unavailable";
+  if (!m?.eventId) return null;
+  try {
+    const ev = await within(getEvent(m.eventId, apiKey));
+    return ev ? matchFacts(ev) : null;
+  } catch {
+    return "unavailable";
+  }
+}
+
 export async function readReceipt(sig: string, apiKey?: string): Promise<ReceiptView> {
   if (!isSignature(sig)) return { kind: "not-found" };
   const rpc = new Connection(process.env.RPC_URL || "https://api.mainnet-beta.solana.com", "confirmed");
@@ -93,13 +105,15 @@ export async function readReceipt(sig: string, apiKey?: string): Promise<Receipt
   const terms = memosOf(tx)[0] ?? null;
   if (!terms || !signer || tx.meta?.err) return { kind: "not-found" };
 
-  const [position, market, others, liveRate] = await Promise.all([
+  const marketRead = within(getMarket(terms.m, apiKey)).catch((e) => (isNotFound(e) ? null : ("unavailable" as const)));
+  const [position, market, match, others, liveRate] = await Promise.all([
     within(getPosition(terms.p, apiKey)).catch(() => "unavailable" as const),
-    within(getMarket(terms.m, apiKey)).catch(() => null),
+    marketRead.then((m) => (m === "unavailable" ? null : m)),
+    marketRead.then((m) => matchOf(m, apiKey)),
     otherReceipts(rpc, signer, sig, terms.p),
     within(ngnPerUsd(), 5_000).catch(() => null),
   ]);
-  const judgement = await judgeReceipt({ terms, signer, position, others, liveRate });
+  const judgement = await judgeReceipt({ terms, signer, match, position, others, liveRate });
 
   return {
     kind: "ok",

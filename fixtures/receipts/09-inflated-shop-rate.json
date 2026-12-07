@@ -4,6 +4,14 @@
   "input": {
     "memo": "pc2|m=POLY-7400001|p=GyGKxMyg1p9SsHfm15MkNUu1u9TN2JtTspcdmrtGUdse|r=5000|n=100|x=3000|k=1797179400|s=Chinedu Suya|h=2cc8daf59ebd541c",
     "signer": "AKnL4NNf3DGWZJS6cPknBuEGnVsV4A4m5tgebLHaRSZ9",
+    "match": {
+      "marketIds": [
+        "POLY-7400001",
+        "POLY-7400002",
+        "POLY-7400003"
+      ],
+      "kickoff": 1797179400
+    },
     "position": {
       "pubkey": "GyGKxMyg1p9SsHfm15MkNUu1u9TN2JtTspcdmrtGUdse",
       "ownerPubkey": "AKnL4NNf3DGWZJS6cPknBuEGnVsV4A4m5tgebLHaRSZ9",

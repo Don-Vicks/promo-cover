@@ -5,7 +5,7 @@
 // Attack fixtures: fixtures/receipts/*.json, run by src/lib/receipt.test.ts and
 // scripts/verify-receipts.ts.
 
-import { MICRO, positionContractsMicro, positionOwner, type Position } from "./jupiter.ts";
+import { findMatchResult, MICRO, positionContractsMicro, positionOwner, type Position, type PredictionEvent } from "./jupiter.ts";
 import { parseMemo, recomputeHash, type MemoTerms } from "./promo.ts";
 import { decodeDemoReceipt } from "./demo.ts";
 
@@ -32,6 +32,9 @@ export type Reason =
   | "inflated-rate"
   | "shared-short"
   | "hash-mismatch"
+  | "not-result-market"
+  | "wrong-kickoff"
+  | "match-unavailable"
   | "wrong-owner"
   | "missing-owner"
   | "wrong-market"
@@ -51,6 +54,9 @@ export const REASON_TEXT: Record<Reason, string> = {
   "inflated-rate": "Enough only at the shop's own ₦/$ rate, not at today's rate.",
   "shared-short": "The cover is shared with other promos from this shop and isn't enough for all of them.",
   "hash-mismatch": "The receipt code doesn't match the terms it was written with.",
+  "not-result-market": "The receipt's market isn't a full-time result of a match (win or draw).",
+  "wrong-kickoff": "The receipt's kickoff isn't the match's kickoff.",
+  "match-unavailable": "Couldn't read the match from Jupiter.",
   "wrong-owner": "The cover belongs to a different wallet than the receipt.",
   "missing-owner": "Jupiter didn't say who owns the cover.",
   "wrong-market": "The cover is on a different market than the receipt.",
@@ -63,8 +69,21 @@ export const REASON_TEXT: Record<Reason, string> = {
   "not-a-receipt": "Not a Keeper receipt.",
 };
 
+/** The match a receipt's market belongs to: its full-time result markets and kickoff, from Jupiter. */
+export type MatchFacts = { marketIds: string[]; kickoff: number };
+
+/** The full-time result markets (home, away, draw) and kickoff of an event; null when it isn't a football match. */
+export function matchFacts(ev: PredictionEvent): MatchFacts | null {
+  const r = findMatchResult(ev);
+  if (!r) return null;
+  const ids = [r.home.market.marketId, r.away.market.marketId, ...(r.draw ? [r.draw.marketId] : [])];
+  return { marketIds: ids, kickoff: Math.round(r.kickoff.getTime() / 1000) };
+}
+
 export type ReceiptFacts = {
   terms: MemoTerms;
+  /** The receipt market's match; null when the market isn't a match result market; "unavailable" when Jupiter couldn't be read. */
+  match: MatchFacts | null | "unavailable";
   /** The wallet that signed the receipt transaction. */
   signer: string;
   /** The position from Jupiter; null when none exists; "unavailable" when Jupiter couldn't be read. */
@@ -102,6 +121,10 @@ export async function judgeReceipt(f: ReceiptFacts): Promise<Judgement> {
   const no = (verdict: Verdict, reason: Reason): Judgement => ({ verdict, reason, hashOk });
 
   if (!hashOk) return no("mismatch", "hash-mismatch");
+  // The hash only proves the memo wasn't edited after signing; the terms themselves must match Jupiter.
+  if (f.match === "unavailable") return no("unconfirmed", "match-unavailable");
+  if (f.match === null || !f.match.marketIds.includes(t.m)) return no("mismatch", "not-result-market");
+  if (f.match.kickoff !== t.k) return no("mismatch", "wrong-kickoff");
   const pos = f.position;
   if (pos === "unavailable") return no("unconfirmed", "position-unavailable");
   if (pos === null) return no("not-covered-yet", "no-position");
@@ -162,6 +185,7 @@ export type FixtureInput =
   | {
       memo: string;
       signer: string;
+      match: MatchFacts | null | "unavailable";
       position: Position | null | "unavailable";
       /** Memos of the signer's other receipts, or null for "history unavailable". */
       otherMemos: string[] | null;
@@ -175,5 +199,5 @@ export async function judgeFixture(input: FixtureInput): Promise<Judgement> {
   const terms = parseMemo(input.memo);
   if (!terms) return { verdict: "invalid", reason: "not-a-receipt", hashOk: false };
   const others = input.otherMemos === null ? null : input.otherMemos.map(parseMemo).filter((o): o is MemoTerms => o !== null);
-  return judgeReceipt({ terms, signer: input.signer, position: input.position, others, liveRate: input.liveRate });
+  return judgeReceipt({ terms, signer: input.signer, match: input.match, position: input.position, others, liveRate: input.liveRate });
 }

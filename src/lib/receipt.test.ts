@@ -3,7 +3,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
-import { judgeFixture, judgeReceipt, REASON_TEXT, type Fixture } from "./verdict.ts";
+import { judgeFixture, judgeReceipt, matchFacts, REASON_TEXT, type Fixture } from "./verdict.ts";
+import type { PredictionEvent } from "./jupiter.ts";
 import { parseMemo } from "./promo.ts";
 
 const dir = new URL("../../fixtures/receipts/", import.meta.url);
@@ -37,7 +38,7 @@ test("an honest receipt's hash is recomputed from the memo alone", async () => {
 test("the live rate, not the shop's, values the cover; the shop's is used only when live is down", async () => {
   assert.ok(valid && "memo" in valid.input);
   const terms = parseMemo(valid.input.memo)!;
-  const base = { terms, signer: valid.input.signer, position: valid.input.position, others: [] };
+  const base = { terms, signer: valid.input.signer, match: valid.input.match, position: valid.input.position, others: [] };
   // A slightly stronger naira is within the FX tolerance; a much stronger one is short.
   assert.equal((await judgeReceipt({ ...base, liveRate: 1_430 })).verdict, "covered");
   assert.equal((await judgeReceipt({ ...base, liveRate: 1_300 })).verdict, "partial");
@@ -63,4 +64,14 @@ test("receipts for other positions don't count against this one", async () => {
   assert.ok(parseMemo(elsewhere));
   const j = await judgeFixture({ ...valid.input, otherMemos: [elsewhere] });
   assert.deepEqual([j.verdict, j.reason], ["covered", "ok"]);
+});
+
+test("a receipt's market must be one of its match's full-time results, at the match's kickoff", () => {
+  // Real Jupiter event: Chelsea vs Liverpool, with same-titled side markets as decoys.
+  const ev = JSON.parse(readFileSync(new URL("../lib/fixture-che-liv.json", import.meta.url), "utf8")) as PredictionEvent;
+  const m = matchFacts(ev);
+  assert.deepEqual(m?.marketIds.sort(), ["POLY-7390951", "POLY-7390952", "POLY-7390953"]);
+  assert.equal(m?.kickoff, Number(ev.beginAt));
+  assert.ok(!m?.marketIds.includes("POLY-7393245"), "the same-titled decoy is not a result market");
+  assert.equal(matchFacts({ ...ev, markets: [] }), null);
 });
