@@ -8,7 +8,7 @@ On match night, a suya spot in Yaba puts up a board: "If Arsenal win, your food 
 
 **Customers never need a wallet, crypto or SOL.** Only the shop owner uses a wallet.
 
-**[Try the demo, no wallet needed](https://keepercover.vercel.app/new?demo=1)** (live mainnet prices, no money moves) · [Open the live app](https://keepercover.vercel.app) (Solana mainnet, no sign-up) · [Pitch script](docs/pitch-script.md) · [Product requirements](docs/PRD.md)
+**[Try the demo, no wallet needed](https://keepercover.vercel.app/new?demo=1)** (live mainnet prices, no money moves) · [Test steps](#test-it-in-five-minutes) · [Open the live app](https://keepercover.vercel.app) (Solana mainnet, no sign-up) · [Pitch script](docs/pitch-script.md) · [Product requirements](docs/PRD.md)
 
 Built for the Solana **Perps & Prediction Markets** hackathon. Every line of code in this repo is new: the first commit is 4 Dec 2026, and nothing was carried over from an earlier project.
 
@@ -19,7 +19,47 @@ Built for the Solana **Perps & Prediction Markets** hackathon. Every line of cod
 | **Real user and problem?** | A neighbourhood bar or viewing centre that already runs informal "if Arsenal win" promos with no insurance, and can't afford to pay out if Arsenal do win. |
 | **Working end-to-end demo?** | Live on mainnet: set up a promo, see the worst case, buy cover from your own wallet, log orders, publish a receipt customers can check, print the poster, claim the payout and get the refund list. |
 | **Why Solana?** | The shop keeps its own money: the order, the position, the USDC payout and the public receipt are all on Solana, signed by the shop's wallet, and any phone can check the receipt. What isn't on Solana: the liquidity is Polymarket's, routed by Jupiter, and Polymarket decides the result. A Solana-native venue (World) can plug in behind the same interface. |
-| **Quality of execution?** | Hedge-only guard on the server, spending cap, kickoff cutoff, region block, a fallback when the market API is down, an honest "Should you cover?" verdict, "Open in Phantom / Solflare" for owners on phones, and 56 tests on the money maths. |
+| **Quality of execution?** | Hedge-only guard on the server, spending cap, kickoff cutoff, region block, a fallback when the market API is down, an honest "Should you cover?" verdict, "Open in Phantom / Solflare" for owners on phones, and 58 tests on the money maths. |
+
+## Test it in five minutes
+
+### 1. In the browser, no wallet (about 3 minutes)
+
+Demo mode uses live mainnet prices and simulates the wallet, the cover, the receipt and the result. Nothing is bought.
+
+| Do | You should see |
+|---|---|
+| Open https://keepercover.vercel.app/new?demo=1 | The featured match with each result's chance and its cover price |
+| Tap **Draw** (or any result), then **Next** | **The most you can lose**, the worst case without cover, a verdict on whether cover is worth it, and **Make it cheaper** |
+| Type a shop name, then **Start the demo** | The promo page, with five steps: Cover, Receipt, Poster, Orders, Result |
+| **Buy cover** → **Get the exact price** → **Approve** | The exact price in dollars and naira, then **Your promo is covered (demo)** |
+| **Next: give customers a receipt** → **Create the receipt** | A QR code. **See what customers see** opens the public check page: **This promo is covered** |
+| **Print the poster** | The A4 counter poster with the QR code |
+| In **Demo controls**: **Add 5 orders** | Five orders, each with a send arrow that shares the customer's ticket link on WhatsApp |
+| **Jump to kickoff**, then **Full time: …** for your result | The payout, **What the promo cost** (cover, payout, refunds, net cost) and the refund list with a CSV |
+
+On a phone, open the same link: every page is built for a phone first.
+
+### 2. With a real wallet (optional, spends real USDC)
+
+Open https://keepercover.vercel.app in a browser with Phantom or Solflare, or tap **Open in Phantom / Solflare** on a phone. Cover is bought from your own wallet with USDC on Solana (Jupiter's minimum is $5; Keeper's cap is $100). An unfunded wallet gets as far as the exact price, and Jupiter rejects the order at simulation. Buying is blocked from the US, South Korea, Australia and the UK.
+
+### 3. Locally (Node 22.6+ and pnpm)
+
+```bash
+git clone https://github.com/Don-Vicks/promo-cover && cd promo-cover
+pnpm install
+pnpm test      # 58 tests: cover maths, hedge guard, results, tickets, vouchers, region, match ranking
+pnpm dev       # http://localhost:3000, no keys needed
+```
+
+### 4. Claims you can check from a terminal
+
+| Claim | Command | Expected |
+|---|---|---|
+| The server builds no order without a wallet | `curl -s -X POST https://keepercover.vercel.app/api/cover/build -H 'content-type: application/json' -d '{}'` | `{"error":"Connect a wallet first."}` |
+| Inputs are validated before Jupiter is called | `curl -s https://keepercover.vercel.app/api/cover/position/bad` | `{"error":"Bad position."}` |
+| Cover never buys more than the promo can cost | `pnpm test` (see `withinCap` in `src/lib/cover.test.ts`) | `ℹ fail 0` |
 
 ## How cover works, in plain words
 
@@ -91,7 +131,7 @@ All of it, from the first commit on 4 Dec:
 - Printable A4 poster with the QR code.
 - Result screen: claim, refund list with CSV, net-cost summary.
 - Safety: spending cap, region block, snapshot fallback, low-SOL warning.
-- 56 tests.
+- 58 tests.
 
 ### Open-source and services used
 
@@ -116,7 +156,7 @@ All of it, from the first commit on 4 Dec:
 | Result screen: claim, refund list with CSV, net cost | ✅ built · claim checked once a real cover settles |
 | Safety: hedge-only guard, $100 cap per purchase, server-side cutoff, server in Frankfurt, no buying from US/KR/AU, low-SOL warning | ✅ |
 | Snapshot fallback when live prices are unavailable | ✅ |
-| Tests: market matching on a real fixture, quote and fee maths, top-ups, guard, phase, receipt format, result states, refund CSV, fallback, region, cover verdict, wallet links | ✅ 56/56 |
+| Tests: market matching on a real fixture, quote and fee maths, top-ups, guard, phase, receipt format, result states, refund CSV, fallback, region, cover verdict, wallet links | ✅ 58/58 |
 
 Product requirements: [docs/PRD.md](docs/PRD.md). Research on real promos: [docs/RESEARCH-promos.md](docs/RESEARCH-promos.md).
 

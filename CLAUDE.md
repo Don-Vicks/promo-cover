@@ -11,7 +11,7 @@ A shop runs a match-day promo ("free if Arsenal win") and caps its worst case by
 - SPL Memo receipt and the public `/p/` check page;
 - A4 poster with a QR code;
 - claim, refund list and CSV, net cost;
-- safety guards and 56 tests.
+- safety guards and 58 tests.
 
 **Nothing has run with real money yet.** Demo mode (`/new?demo=1`) runs the whole flow on live mainnet prices with no wallet.
 
@@ -30,7 +30,7 @@ A shop runs a match-day promo ("free if Arsenal win") and caps its worst case by
 
 ```bash
 pnpm dev                  # local dev (Turbopack)
-pnpm test                 # node --test on src/lib/*.test.ts (56 tests)
+pnpm test                 # node --test on src/lib/*.test.ts (58 tests)
 npx tsc --noEmit          # typecheck
 vercel deploy --prod --yes   # production deploy (functions pinned to fra1)
 node --experimental-strip-types scripts/snapshot.ts   # refresh fallback match snapshot
