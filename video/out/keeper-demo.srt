@@ -8,240 +8,116 @@ Imagine you own a restaurant in Lagos,
 
 3
 00:00:03,000 --> 00:00:05,500
-or a sports bar in Madrid,
+or a sports bar in Madrid.
 
 4
 00:00:05,500 --> 00:00:09,000
-and you decide to run a little match-day promo.
+You run a promo: if Chelsea win, orders are free.
 
 5
-00:00:09,000 --> 00:00:12,500
-If Chelsea win, everybody who eats or drinks there
+00:00:09,000 --> 00:00:10,500
+It fills the place.
 
 6
-00:00:12,500 --> 00:00:14,500
-gets their order for free.
+00:00:10,500 --> 00:00:13,000
+But what happens when Chelsea actually win?
 
 7
-00:00:14,500 --> 00:00:17,000
-Sounds like a great idea, right?
+00:00:13,000 --> 00:00:16,000
+For Mama Tee's, a hundred orders at ₦5,000
 
 8
-00:00:17,000 --> 00:00:20,000
-It gets people talking and brings customers in.
+00:00:16,000 --> 00:00:18,000
+is ₦500,000. In one night.
 
 9
-00:00:20,000 --> 00:00:22,000
-It fills up your place.
+00:00:18,000 --> 00:00:22,000
+For the bar in Madrid, same story, in euros.
 
 10
-00:00:22,000 --> 00:00:23,500
-But here's the problem.
+00:00:22,500 --> 00:00:24,000
+That's where Keeper comes in.
 
 11
-00:00:23,500 --> 00:00:26,000
-What happens when Chelsea actually win?
+00:00:24,000 --> 00:00:27,000
+Before kickoff, she buys cover on Jupiter's market.
 
 12
-00:00:26,000 --> 00:00:29,500
-For Mama Tee's, a hundred orders at ₦5,000 each
+00:00:27,000 --> 00:00:29,500
+If Chelsea win, the market pays ₦501,350.
 
 13
 00:00:29,500 --> 00:00:33,000
-means ₦500,000 out of her pocket. In one night.
+If not, the cover expires. She had a full house.
 
 14
-00:00:33,000 --> 00:00:36,500
-For that bar in Madrid, it's the same story,
+00:00:33,000 --> 00:00:36,000
+Her worst case: ₦95,460. Not ₦500,000.
 
 15
-00:00:36,500 --> 00:00:38,000
-just in euros.
+00:00:36,500 --> 00:00:38,500
+She picks the match: Chelsea win.
 
 16
-00:00:38,000 --> 00:00:41,500
-That's the kind of risk that makes small businesses
+00:00:38,500 --> 00:00:41,500
+Winners get a voucher; orders from ₦3,000 count.
 
 17
-00:00:41,500 --> 00:00:46,000
-think twice about promos like this.
+00:00:41,500 --> 00:00:43,500
+Jupiter gives the exact price.
 
 18
-00:00:46,500 --> 00:00:48,500
-That's where Keeper comes in.
+00:00:43,500 --> 00:00:46,000
+She pays from her own wallet.
 
 19
-00:00:48,500 --> 00:00:51,000
-Before kickoff, Mama Tee's buys cover
+00:00:46,000 --> 00:00:48,000
+Covered, before kickoff.
 
 20
-00:00:51,000 --> 00:00:52,500
-on Jupiter's prediction market.
+00:00:48,500 --> 00:00:51,500
+Amaka scans the poster: covered. No app, no wallet.
 
 21
-00:00:52,500 --> 00:00:55,000
-For this match, it costs ₦95,460.
+00:00:51,500 --> 00:00:55,000
+Her order gets a ticket, one of a hundred.
 
 22
-00:00:55,000 --> 00:00:57,500
-If Chelsea win, the market pays ₦501,350,
+00:00:55,000 --> 00:00:58,000
+Her name never goes on-chain.
 
 23
-00:00:57,500 --> 00:01:00,000
-and that covers every free meal.
-
-24
-00:01:00,000 --> 00:01:02,500
-If they don't, the cover expires,
-
-25
-00:01:02,500 --> 00:01:05,000
-and she still had a full house.
-
-26
-00:01:05,000 --> 00:01:07,500
-Either way, her worst case is ₦95,460.
-
-27
-00:01:07,500 --> 00:01:10,000
-Not ₦500,000.
-
-28
-00:01:10,500 --> 00:01:13,500
-Setting it up takes a couple of minutes.
-
-29
-00:01:13,500 --> 00:01:17,000
-She picks the match, and the result: Chelsea win.
-
-30
-00:01:17,000 --> 00:01:20,000
-She sets the rules: winners get a voucher,
-
-31
-00:01:20,000 --> 00:01:22,500
-and only orders from ₦3,000 count.
-
-32
-00:01:22,500 --> 00:01:25,000
-Keeper gets the exact price from Jupiter.
-
-33
-00:01:25,000 --> 00:01:28,000
-She pays from her own wallet,
-
-34
-00:01:28,000 --> 00:01:32,000
-and the promo is covered, before kickoff.
-
-35
-00:01:32,500 --> 00:01:35,500
-Then the poster goes up on the counter.
-
-36
-00:01:35,500 --> 00:01:38,000
-Amaka walks in and scans it.
-
-37
-00:01:38,000 --> 00:01:41,500
-Right there on her phone, she sees it's covered.
-
-38
-00:01:41,500 --> 00:01:44,000
-No app, no wallet, no crypto.
-
-39
-00:01:44,000 --> 00:01:47,500
-When she orders, the shop sends her a ticket link.
-
-40
-00:01:47,500 --> 00:01:50,000
-She's number one of a hundred.
-
-41
-00:01:50,000 --> 00:01:53,000
-And her name stays on the shop's phone.
-
-42
-00:01:53,000 --> 00:01:56,000
-It never goes on-chain.
-
-43
-00:01:56,500 --> 00:01:58,000
+00:00:58,500 --> 00:01:00,000
 Full time. Chelsea win.
 
-44
-00:01:58,000 --> 00:02:00,500
-Amaka's ticket turns into a ₦5,000 voucher.
+24
+00:01:00,000 --> 00:01:03,000
+Amaka's ticket is a ₦5,000 voucher, good once.
 
-45
-00:02:00,500 --> 00:02:04,000
-Next time she comes in, the shop scans it,
-
-46
-00:02:04,000 --> 00:02:05,500
-and it works once.
-
-47
-00:02:05,500 --> 00:02:08,000
+25
+00:01:03,000 --> 00:01:06,000
 The market paid for every voucher.
 
-48
-00:02:08,000 --> 00:02:12,000
-All the promo cost her was the cover.
+26
+00:01:06,500 --> 00:01:08,500
+Why Solana? Tiny fees, Jupiter's markets,
 
-49
-00:02:12,500 --> 00:02:16,000
-Why Solana? Fees are tiny next to the cover.
+27
+00:01:08,500 --> 00:01:12,000
+and the shop keeps its own money.
 
-50
-00:02:16,000 --> 00:02:17,500
-Jupiter brings the markets.
+28
+00:01:12,500 --> 00:01:15,500
+Big businesses like Jordan's and Mattress Mack do this.
 
-51
-00:02:17,500 --> 00:02:22,000
-And the shop keeps its own money, the whole time.
+29
+00:01:15,500 --> 00:01:17,500
+Why only the big players?
 
-52
-00:02:22,500 --> 00:02:25,000
-Big businesses like Jordan's and Mattress Mack
+30
+00:01:17,500 --> 00:01:22,000
+Now a restaurant in Lagos or a bar in Madrid can too.
 
-53
-00:02:25,000 --> 00:02:28,000
-have been doing promos like these for years.
-
-54
-00:02:28,000 --> 00:02:30,500
-But why should this kind of protection
-
-55
-00:02:30,500 --> 00:02:33,000
-only be there for the big players?
-
-56
-00:02:33,000 --> 00:02:35,500
-Whether it's a restaurant in Lagos,
-
-57
-00:02:35,500 --> 00:02:38,000
-or a sports bar in Madrid,
-
-58
-00:02:38,000 --> 00:02:41,500
-small businesses should be able to run great promos
-
-59
-00:02:41,500 --> 00:02:44,000
-without putting their money at risk.
-
-60
-00:02:44,000 --> 00:02:46,500
-That's what we're building with Keeper.
-
-61
-00:02:46,500 --> 00:02:48,500
-Prediction-market cover for match-day promos.
-
-62
-00:02:48,500 --> 00:02:52,000
-Running on live Solana mainnet prices.
+31
+00:01:22,000 --> 00:01:26,000
+Keeper. Prediction-market cover for match-day promos.

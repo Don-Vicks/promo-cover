@@ -1,86 +1,55 @@
-KEEPER · demo voice-over (2:52)
+KEEPER · demo voice-over (1:26)
 
 Read to picture. Each line starts at the time shown; the captions on screen are these words, so keep the
-wording. About 409 words. Pace: calm and sure, about 2.5 words a second, a little slower on the numbers
+wording. About 207 words. Pace: calm and sure, about 2.5 words a second, a little slower on the numbers
 (₦500,000, the cover price). Leave the pauses between lines.
 Words to say: promo, cover, before kickoff. Never say bet, gamble, trade or odds.
-Record one take of the whole film as public/vo.wav (44.1 or 48 kHz, mono or stereo, 172 s from 0:00): the next
+Record one take of the whole film as public/vo.wav (44.1 or 48 kHz, mono or stereo, 86 s from 0:00): the next
 render mixes it in and lowers the music. Say "Running on live Solana mainnet prices" at the end: it is a demo.
 
 [0:00.0–0:01.0] X · 1 words in 1.0 s
   0:00.0  ...
 
-[0:00.5–0:46.0] PROBLEM · 110 words in 45.5 s
+[0:00.5–0:22.0] PROBLEM · 56 words in 21.5 s
   0:00.5  Imagine you own a restaurant in Lagos,
-  0:03.0  or a sports bar in Madrid,
-  0:05.5  and you decide to run a little match-day promo.
-  0:09.0  If Chelsea win, everybody who eats or drinks there
-  0:12.5  gets their order for free.
-  0:14.5  Sounds like a great idea, right?
-  0:17.0  It gets people talking and brings customers in.
-  0:20.0  It fills up your place.
-  0:22.0  But here's the problem.
-  0:23.5  What happens when Chelsea actually win?
-  0:26.0  For Mama Tee's, a hundred orders at ₦5,000 each
-  0:29.5  means ₦500,000 out of her pocket. In one night.
-  0:33.0  For that bar in Madrid, it's the same story,
-  0:36.5  just in euros.
-  0:38.0  That's the kind of risk that makes small businesses
-  0:41.5  think twice about promos like this.
+  0:03.0  or a sports bar in Madrid.
+  0:05.5  You run a promo: if Chelsea win, orders are free.
+  0:09.0  It fills the place.
+  0:10.5  But what happens when Chelsea actually win?
+  0:13.0  For Mama Tee's, a hundred orders at ₦5,000
+  0:16.0  is ₦500,000. In one night.
+  0:18.0  For the bar in Madrid, same story, in euros.
 
-[0:46.5–1:10.0] KEEPER · 56 words in 23.5 s
-  0:46.5  That's where Keeper comes in.
-  0:48.5  Before kickoff, Mama Tee's buys cover
-  0:51.0  on Jupiter's prediction market.
-  0:52.5  For this match, it costs ₦95,460.
-  0:55.0  If Chelsea win, the market pays ₦501,350,
-  0:57.5  and that covers every free meal.
-  1:00.0  If they don't, the cover expires,
-  1:02.5  and she still had a full house.
-  1:05.0  Either way, her worst case is ₦95,460.
-  1:07.5  Not ₦500,000.
+[0:22.5–0:36.0] KEEPER · 36 words in 13.5 s
+  0:22.5  That's where Keeper comes in.
+  0:24.0  Before kickoff, she buys cover on Jupiter's market.
+  0:27.0  If Chelsea win, the market pays ₦501,350.
+  0:29.5  If not, the cover expires. She had a full house.
+  0:33.0  Her worst case: ₦95,460. Not ₦500,000.
 
-[1:10.5–1:32.0] SETUP · 51 words in 21.5 s
-  1:10.5  Setting it up takes a couple of minutes.
-  1:13.5  She picks the match, and the result: Chelsea win.
-  1:17.0  She sets the rules: winners get a voucher,
-  1:20.0  and only orders from ₦3,000 count.
-  1:22.5  Keeper gets the exact price from Jupiter.
-  1:25.0  She pays from her own wallet,
-  1:28.0  and the promo is covered, before kickoff.
+[0:36.5–0:48.0] SETUP · 28 words in 11.5 s
+  0:36.5  She picks the match: Chelsea win.
+  0:38.5  Winners get a voucher; orders from ₦3,000 count.
+  0:41.5  Jupiter gives the exact price.
+  0:43.5  She pays from her own wallet.
+  0:46.0  Covered, before kickoff.
 
-[1:32.5–1:56.0] CUSTOMER · 57 words in 23.5 s
-  1:32.5  Then the poster goes up on the counter.
-  1:35.5  Amaka walks in and scans it.
-  1:38.0  Right there on her phone, she sees it's covered.
-  1:41.5  No app, no wallet, no crypto.
-  1:44.0  When she orders, the shop sends her a ticket link.
-  1:47.5  She's number one of a hundred.
-  1:50.0  And her name stays on the shop's phone.
-  1:53.0  It never goes on-chain.
+[0:48.5–0:58.0] CUSTOMER · 23 words in 9.5 s
+  0:48.5  Amaka scans the poster: covered. No app, no wallet.
+  0:51.5  Her order gets a ticket, one of a hundred.
+  0:55.0  Her name never goes on-chain.
 
-[1:56.5–2:12.0] FULLTIME · 38 words in 15.5 s
-  1:56.5  Full time. Chelsea win.
-  1:58.0  Amaka's ticket turns into a ₦5,000 voucher.
-  2:00.5  Next time she comes in, the shop scans it,
-  2:04.0  and it works once.
-  2:05.5  The market paid for every voucher.
-  2:08.0  All the promo cost her was the cover.
+[0:58.5–1:06.0] FULLTIME · 18 words in 7.5 s
+  0:58.5  Full time. Chelsea win.
+  1:00.0  Amaka's ticket is a ₦5,000 voucher, good once.
+  1:03.0  The market paid for every voucher.
 
-[2:12.5–2:22.0] SOLANA · 23 words in 9.5 s
-  2:12.5  Why Solana? Fees are tiny next to the cover.
-  2:16.0  Jupiter brings the markets.
-  2:17.5  And the shop keeps its own money, the whole time.
+[1:06.5–1:12.0] SOLANA · 13 words in 5.5 s
+  1:06.5  Why Solana? Tiny fees, Jupiter's markets,
+  1:08.5  and the shop keeps its own money.
 
-[2:22.5–2:52.0] CLOSE · 73 words in 29.5 s
-  2:22.5  Big businesses like Jordan's and Mattress Mack
-  2:25.0  have been doing promos like these for years.
-  2:28.0  But why should this kind of protection
-  2:30.5  only be there for the big players?
-  2:33.0  Whether it's a restaurant in Lagos,
-  2:35.5  or a sports bar in Madrid,
-  2:38.0  small businesses should be able to run great promos
-  2:41.5  without putting their money at risk.
-  2:44.0  That's what we're building with Keeper.
-  2:46.5  Prediction-market cover for match-day promos.
-  2:48.5  Running on live Solana mainnet prices.
+[1:12.5–1:26.0] CLOSE · 32 words in 13.5 s
+  1:12.5  Big businesses like Jordan's and Mattress Mack do this.
+  1:15.5  Why only the big players?
+  1:17.5  Now a restaurant in Lagos or a bar in Madrid can too.
+  1:22.0  Keeper. Prediction-market cover for match-day promos.
