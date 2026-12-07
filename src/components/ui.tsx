@@ -14,12 +14,20 @@ export const cn = (...a: Parameters<typeof clsx>) => twMerge(clsx(a));
 
 /* ------------------------------------------------------------------ Brand */
 
+/** Keeper's mark, "the save": the ball (in the text colour) caught by a purple arc. */
+export function Mark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 96 96" aria-hidden className={className}>
+      <circle cx="48" cy="38" r="16" fill="currentColor" />
+      <path d="M18 52 Q48 88 78 52" stroke="#8b5cf6" strokeWidth="10" strokeLinecap="round" fill="none" />
+    </svg>
+  );
+}
+
 export function Logo({ className, href = "/" }: { className?: string; href?: string }) {
   return (
     <Link href={href} className={cn("inline-flex items-center gap-2 text-[15px] font-bold tracking-tight", className)}>
-      <span aria-hidden className="grid size-5 place-items-center rounded-md bg-sand">
-        <span className="size-2 rounded-full bg-brand" />
-      </span>
+      <Mark className="size-6" />
       Keeper
     </Link>
   );
