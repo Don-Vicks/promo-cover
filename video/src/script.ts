@@ -73,8 +73,8 @@ const RAW: Caption[] = [
   { beat: "fulltime", from: 60.0, to: 63.0, text: "Amaka's ticket is a *₦5,000 voucher,* good once." },
   { beat: "fulltime", from: 63.0, to: 66, text: "The market paid for *every voucher.*" },
 
-  { beat: "solana", from: 66.5, to: 68.5, text: "Why Solana? *Tiny fees,* Jupiter's markets,", onScreen: true },
-  { beat: "solana", from: 68.5, to: 72, text: "and the shop *keeps its own money.*", onScreen: true },
+  { beat: "solana", from: 66.3, to: 69.2, text: "Prize insurance for a promo costs *hundreds of dollars.*" },
+  { beat: "solana", from: 69.2, to: 72, text: "Cover on Solana starts at *five dollars.*" },
 
   { beat: "close", from: 72.5, to: 75.5, text: "Big businesses like *Jordan's* and *Mattress Mack* do this.", onScreen: true },
   { beat: "close", from: 75.5, to: 77.5, text: "Why only *the big players?*", onScreen: true },

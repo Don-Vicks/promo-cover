@@ -377,16 +377,37 @@ const Big: React.FC<{ at: number; text: string; size?: number }> = ({ at, text, 
     </div>
   </Rise>
 );
-const Solana: React.FC = () => (
-  <Center gap={44} style={{ alignItems: "flex-start", paddingLeft: 260 }}>
-    <Rise at={0}>
-      <Label style={{ color: D.accent }}>Why Solana</Label>
-    </Rise>
-    <Big at={0.15} text="*Tiny* fees." />
-    <Big at={cue("solana", 0) + 0.6} text="*Jupiter's* markets." />
-    <Big at={cue("solana", 1)} text="The shop keeps *its own money.*" />
-  </Center>
+/** Why a small shop can do this now: what insurance asks for, next to what the market asks for. */
+const Price: React.FC<{ at: number; head: string; big: string; under: string; rows: string[]; good: boolean }> = ({ at, head, big, under, rows, good }) => (
+  <Rise at={at}>
+    <div style={{ width: 640, padding: "44px 52px", borderRadius: 30, background: good ? "rgba(139,92,246,0.10)" : D.raised, boxShadow: `0 0 0 ${good ? 3 : 1}px ${good ? D.purple : D.hairline}`, display: "flex", flexDirection: "column", gap: 10, position: "relative" }}>
+      <div style={{ position: "absolute", top: -38, right: -30 }}>
+        <Shield ok={good} size={100} />
+      </div>
+      <Label style={{ color: good ? D.accent : D.muted }}>{head}</Label>
+      <div style={{ fontSize: 150, fontWeight: 700, letterSpacing: "-0.045em", lineHeight: 1.05, color: good ? D.ink : D.bad }}>{big}</div>
+      <div style={{ fontSize: 32, color: D.ink2, marginBottom: 18 }}>{under}</div>
+      {rows.map((r, i) => (
+        <Rise key={r} at={at + 0.5 + i * 0.25} dy={14}>
+          <div style={{ fontSize: 34, padding: "14px 0", borderTop: `1px solid ${D.hairline}`, color: good ? D.ink : D.ink2 }}>
+            <Marked text={r} />
+          </div>
+        </Rise>
+      ))}
+    </div>
+  </Rise>
 );
+const Solana: React.FC = () => {
+  const slide = useIn(cue("solana", 1) - 0.2, 0.6); // the insurance card starts centred, then makes room
+  return (
+  <Center gap={0}>
+    <div style={{ display: "flex", gap: 80, alignItems: "stretch", transform: `translateX(${(1 - slide) * 360}px)` }}>
+      <Price at={0.1} head="Prize insurance" big="$500" under="an insurer's minimum premium" rows={["Through a broker", "Only a handful of insurers"]} good={false} />
+      <Price at={cue("solana", 1)} head="Cover on Solana" big="$5" under="Jupiter's minimum, in $1 shares" rows={["*Any match* on the market", "From her *own wallet,* in minutes"]} good />
+    </div>
+  </Center>
+  );
+};
 
 /** A small business, now covered by Keeper. */
 const Venue: React.FC<{ name: string; line: string; at: number }> = ({ name, line, at }) => (
