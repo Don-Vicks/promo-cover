@@ -2,10 +2,10 @@ import Link from "next/link";
 import { ArrowRight, BadgeCheck, CalendarCheck, ClipboardList, QrCode, ShieldCheck, Wallet } from "lucide-react";
 import { loadMatches } from "@/lib/load";
 import { coverAdvice, quote } from "@/lib/cover";
-import { featuredIndex, outcomeName, titleTeams, type MatchOption } from "@/lib/matches";
+import { byInterest, featuredIndex, leagueName, outcomeName, sideChances, titleTeams, type MatchOption } from "@/lib/matches";
 import { chance, clean, count, kickoffLabel, naira, nairaShort, outcomePhrase } from "@/lib/format";
 import YourPromos from "@/components/YourPromos";
-import { ButtonLink, Card, Crest, Form, Kicker, Logo, Meter } from "@/components/ui";
+import { ButtonLink, Card, Crest, Kicker, Logo, Meter } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 // Jupiter refuses US IPs, and Vercel's default region is in the US.
@@ -50,7 +50,8 @@ export default async function Landing() {
   const advice = fav && favCost ? coverAdvice(fav.buyYes / 1_000_000, favCost, 1500, EXAMPLE.maxOrders) : null;
   const favChance = fav ? chance(fav.buyYes) : null;
   const cap = EXAMPLE.refundPerOrderNgn * EXAMPLE.maxOrders;
-  const upcoming = matches.filter((m) => m !== featured).slice(0, 6);
+  // The six a bar is most likely to run a promo on, not just the next six to kick off.
+  const upcoming = byInterest(matches.filter((m) => m !== featured)).slice(0, 6);
 
   return (
     <main>
@@ -353,34 +354,54 @@ export default async function Landing() {
             <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {upcoming.map((m) => {
                 const s = sides(m);
-                const cheapest = Math.min(...m.outcomes.map((o) => coverNgn(o.buyYes, rate) ?? Infinity));
+                const c = sideChances(m);
+                const fav = Math.max(c.home, c.away);
+                const cheap = m.outcomes
+                  .map((o) => ({ label: o.label, ngn: coverNgn(o.buyYes, rate) }))
+                  .filter((o): o is { label: string; ngn: number } => o.ngn !== null)
+                  .sort((a, b) => a.ngn - b.ngn)[0];
                 return (
                   <li key={m.eventId}>
                     <Link
                       href={`/new?event=${encodeURIComponent(m.eventId)}`}
-                      className="block h-full rounded-card border border-line bg-card p-4 transition hover:border-muted/50 hover:shadow-[0_12px_30px_-18px_rgb(22_46_32/0.45)]"
+                      className="flex h-full flex-col rounded-card border border-line bg-card p-4 transition hover:border-muted/50 hover:shadow-[0_12px_30px_-18px_rgb(22_46_32/0.45)]"
                     >
-                      <p className="text-[12px] font-semibold text-muted">{kickoffLabel(m.kickoff)}</p>
-                      <div className="mt-3 space-y-2">
-                        {[s.home, s.away].map((t) => (
+                      <p className="flex items-center justify-between gap-2 text-[12px] font-semibold text-muted">
+                        <span>{leagueName(m)}</span>
+                        <span>{kickoffLabel(m.kickoff)}</span>
+                      </p>
+                      <div className="mt-3 mb-4 space-y-2">
+                        {[
+                          { t: s.home, p: c.home },
+                          { t: s.away, p: c.away },
+                        ].map(({ t, p }) => (
                           <p key={t.name} className="flex items-center gap-2.5 font-semibold">
                             <Crest logo={t.logo} name={t.name} size={26} />
                             <span className="flex-1 truncate">{t.name}</span>
-                            <Form form={t.form} />
+                            <span className={p === fav ? "tabular-nums" : "tabular-nums font-medium text-muted"}>{p}%</span>
                           </p>
                         ))}
+                        {c.draw !== null && (
+                          <p className="flex items-center gap-2.5 text-[13px] text-muted">
+                            <span aria-hidden className="w-[26px]" />
+                            <span className="flex-1">Draw</span>
+                            <span className="tabular-nums">{c.draw}%</span>
+                          </p>
+                        )}
                       </div>
-                      <div className="mt-4 flex items-center justify-between border-t border-line pt-3 text-[13px]">
-                        <span className="text-muted">{m.outcomes.map((o) => `${chance(o.buyYes)}%`).join(" · ")}</span>
-                        {Number.isFinite(cheapest) && <span className="font-bold">cover from {nairaShort(cheapest)}</span>}
-                      </div>
+                      {cheap && (
+                        <p className="mt-auto flex items-center justify-between gap-2 border-t border-line pt-3 text-[13px]">
+                          <span className="truncate text-muted">Cheapest: free if {outcomePhrase(outcomeName(m, cheap.label))}</span>
+                          <span className="shrink-0 font-bold">{nairaShort(cheap.ngn)}</span>
+                        </p>
+                      )}
                     </Link>
                   </li>
                 );
               })}
             </ul>
             <p className="mt-3 text-xs text-muted">
-              Cover for {count(EXAMPLE.maxOrders)} orders × {naira(EXAMPLE.refundPerOrderNgn)} at ₦{count(rate)} per $1, from live market prices.
+              Chances from live market prices. Cover for {count(EXAMPLE.maxOrders)} orders × {naira(EXAMPLE.refundPerOrderNgn)} at ₦{count(rate)} per $1.
             </p>
           </section>
         )}
