@@ -61,7 +61,8 @@ export default function PromoBuilder({
   const [openId, setOpenId] = useState<string | null>(start0?.eventId ?? null);
   const [league, setLeague] = useState<League>("all");
   const [refund, setRefund] = useState(5000);
-  const [maxOrders, setMaxOrders] = useState(100);
+  // 25 × ₦5,000 = ₦125,000: under the $100 cap at any price, so the first promo a shop sees can be bought.
+  const [maxOrders, setMaxOrders] = useState(25);
   const [minSpend, setMinSpend] = useState(0);
   const [voucher, setVoucher] = useState(false);
   const VOUCHER_DAYS = 30;
