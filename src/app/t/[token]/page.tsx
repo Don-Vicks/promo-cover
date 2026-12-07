@@ -5,6 +5,7 @@ import { CircleCheck, Clock, Radio, XCircle, Ban } from "lucide-react";
 import { gameFor, type Game } from "@/lib/espn";
 import { decodeTicket, ticketState } from "@/lib/ticket";
 import { RULES_TEXT } from "@/lib/promo";
+import { expiryLabel, isVoucherExpired } from "@/lib/voucher";
 import { clean, count, kickoffLabel, naira, outcomePhrase } from "@/lib/format";
 import { Badge, ButtonLink, Card, Kicker, Logo } from "@/components/ui";
 
@@ -27,17 +28,26 @@ export default async function TicketPage({ params }: { params: Promise<{ token: 
   const phrase = outcomePhrase(t.o);
   const score = game && game.state !== "pre" ? `${game.home.name} ${game.home.score ?? 0}–${game.away.score ?? 0} ${game.away.name}` : null;
 
+  const voucher = t.y === "v" && t.d ? t.d : 0;
+  const until = voucher ? expiryLabel(t.k, voucher) : "";
+  const expired = voucher > 0 && state === "won" && isVoucherExpired(Date.now(), t.k, voucher);
+  const wonBand = voucher
+    ? expired
+      ? { icon: Ban, title: "Voucher expired", line: `This ${naira(t.g)} voucher ran out on ${until}.` }
+      : { icon: CircleCheck, title: "You won a voucher", line: `Your ${naira(t.g)} voucher · valid until ${until} · show this on your next visit.` }
+    : { icon: CircleCheck, title: "You won", line: `Show this ticket at ${t.s} to get ${naira(t.g)} back.` };
+
   const band = {
-    before: { icon: Clock, title: "You’re in", line: `If ${phrase}, you get ${naira(t.g)} back.` },
+    before: { icon: Clock, title: "You’re in", line: voucher ? `If ${phrase}, you win a ${naira(t.g)} voucher for your next visit.` : `If ${phrase}, you get ${naira(t.g)} back.` },
     live: { icon: Radio, title: "Match on", line: score ? `${score}${game?.clock ? ` · ${game.clock}` : ""}` : "The match has started." },
-    won: { icon: CircleCheck, title: "You won", line: `Show this ticket at ${t.s} to get ${naira(t.g)} back.` },
+    won: wonBand,
     lost: { icon: XCircle, title: "Not this time", line: `${score ?? "Full time"}. Thanks for coming to ${t.s}.` },
     void: { icon: Ban, title: "Promo void", line: "The match was postponed or cancelled, so no refunds are due." },
   }[state];
 
   return (
     <>
-      <header className={state === "won" ? "bg-[#8B5CF6] px-5 pb-16 pt-5 text-white" : "hero-band px-5 pb-16 pt-5"}>
+      <header className={state === "won" && !expired ? "bg-[#8B5CF6] px-5 pb-16 pt-5 text-white" : "hero-band px-5 pb-16 pt-5"}>
         <div className="mx-auto max-w-md">
           <Logo />
           <div className="mt-8">
@@ -53,22 +63,30 @@ export default async function TicketPage({ params }: { params: Promise<{ token: 
       <main className="mx-auto -mt-8 max-w-md space-y-4 px-4 pb-16">
         <Card>
           <Kicker>{t.s}</Kicker>
-          <p className="mt-1 text-xl font-bold tracking-tight">Free if {phrase}</p>
+          <p className="mt-1 text-xl font-bold tracking-tight">{voucher ? `Voucher if ${phrase}` : `Free if ${phrase}`}</p>
           <p className="mt-1 text-sm text-muted">
             {clean(t.h)} v {clean(t.a)} · {kickoffLabel(t.k * 1000, "long")}
           </p>
           <p className="mt-3 text-sm">
-            This ticket gets back <span className="font-bold">{naira(t.g)}</span> if {phrase}.
+            {voucher ? (
+              <>
+                This ticket is a <span className="font-bold">{naira(t.g)}</span> voucher for your next visit if {phrase}. It&rsquo;s valid until {until}.
+              </>
+            ) : (
+              <>
+                This ticket gets back <span className="font-bold">{naira(t.g)}</span> if {phrase}.
+              </>
+            )}
           </p>
         </Card>
 
-        {state !== "lost" && state !== "void" && (
+        {state !== "lost" && state !== "void" && !expired && (
           <Card className="text-center">
             <Kicker>{state === "won" ? "Show this at the counter" : "Your ticket code"}</Kicker>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={qr} alt="Ticket QR code for the shop to scan" className="mx-auto mt-3 size-48 rounded-lg" />
             <p className="mt-2 font-mono text-sm tracking-widest">{t.c.slice(0, 6).toUpperCase()}</p>
-            <p className="mt-2 text-[13px] text-muted">The shop scans this to mark your ticket used. It works once.</p>
+            <p className="mt-2 text-[13px] text-muted">The shop scans this to mark your {voucher ? "voucher" : "ticket"} used. It works once.</p>
           </Card>
         )}
 
@@ -78,7 +96,7 @@ export default async function TicketPage({ params }: { params: Promise<{ token: 
           </ButtonLink>
         )}
         <p className="px-1 text-xs leading-relaxed text-muted">
-          {RULES_TEXT} The shop pays you, the way it usually does. Keep this link: it&rsquo;s your ticket.
+          {RULES_TEXT} {voucher ? `The shop takes ${naira(t.g)} off your next order.` : "The shop pays you, the way it usually does."} Keep this link: it&rsquo;s your ticket.
         </p>
       </main>
     </>

@@ -17,6 +17,8 @@ export type Ticket = {
   n: number; // ticket number
   of: number; // most orders in the promo
   g: number; // what this customer gets back, whole naira
+  y?: "c" | "v"; // payout: cash back (default) or a voucher for the next visit
+  d?: number; // voucher days after the match
   rc?: string; // receipt (memo signature), when the shop has one
 };
 
@@ -45,6 +47,9 @@ export function decodeTicket(raw: string | undefined | null): Ticket | null {
     if (!/^[0-9a-f]{6,32}$/.test(t.c) || !/^[0-9a-zA-Z_-]{1,40}$/.test(t.p)) return null;
     if (![t.k, t.n, t.of, t.g].every((x) => typeof x === "number" && Number.isFinite(x) && x >= 0)) return null;
     if (t.rc !== undefined && (typeof t.rc !== "string" || !/^[1-9A-HJ-NP-Za-km-z]{32,90}$/.test(t.rc))) return null;
+    if (t.y !== undefined && t.y !== "c" && t.y !== "v") return null;
+    if (t.y === "v" && !(Number.isInteger(t.d) && (t.d as number) >= 1 && (t.d as number) <= 365)) return null;
+    if (t.y !== "v" && t.d !== undefined) return null;
     return t;
   } catch {
     return null;

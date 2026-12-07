@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Check, FastForward, Printer, RotateCcw, Send, Trash2, UserPlus } from "lucide-react";
 import { depositUsd, estimateFeeUsd, nextTopUp, quote } from "@/lib/cover";
 import { demoPosition, newDemo } from "@/lib/demo";
-import { coverage, pastCutoff, promoPhase, refundsOwedNgn, type BuyEntry, type PromoRecord } from "@/lib/promo";
+import { coverage, pastCutoff, promoPhase, refundsOwedNgn, voucherDays, type BuyEntry, type PromoRecord } from "@/lib/promo";
 import { loadPromo, newId, savePromo } from "@/lib/store";
 import { resultState } from "@/lib/result";
 import { clean, clock, count, kickoffLabel, naira, outcomePhrase, short, until, usd } from "@/lib/format";
@@ -572,9 +572,12 @@ function ticketMessage(promo: PromoRecord, orderId: string, n: number): string {
     n,
     of: promo.maxOrders,
     g,
+    ...(voucherDays(promo) > 0 ? { y: "v" as const, d: voucherDays(promo) } : {}),
     ...(promo.memoSig && !promo.demo ? { rc: promo.memoSig } : {}),
   });
-  return `Your ticket #${n} for ${promo.shop || "the promo"}: free if ${outcomePhrase(promo.outcomeName ?? promo.outcome)}. Keep this link: ${location.origin}/t/${token}`;
+  const what = outcomePhrase(promo.outcomeName ?? promo.outcome);
+  const head = voucherDays(promo) > 0 ? `a ${naira(g)} voucher for your next visit if ${what}` : `free if ${what}`;
+  return `Your ticket #${n} for ${promo.shop || "the promo"}: ${head}. Keep this link: ${location.origin}/t/${token}`;
 }
 
 function OrdersTab({

@@ -30,3 +30,14 @@ test("ticket state follows the match", () => {
   assert.equal(ticketState("Draw", g("post", 2, 2)), "won");
   assert.equal(ticketState(T.o, g("post", 0, 0, "Postponed")), "void");
 });
+
+test("voucher tickets round-trip; bad voucher fields are refused", () => {
+  const v: Ticket = { ...T, y: "v", d: 30 };
+  assert.deepEqual(decodeTicket(encodeTicket(v)), v);
+  assert.deepEqual(decodeTicket(encodeTicket({ ...T, y: "c" })), { ...T, y: "c" });
+  assert.equal(decodeTicket(encodeTicket({ ...T, y: "v" })), null);
+  assert.equal(decodeTicket(encodeTicket({ ...T, y: "v", d: 0 })), null);
+  assert.equal(decodeTicket(encodeTicket({ ...T, y: "v", d: 9999 })), null);
+  assert.equal(decodeTicket(encodeTicket({ ...T, y: "x" as "c" })), null);
+  assert.equal(decodeTicket(encodeTicket({ ...T, d: 30 })), null);
+});
