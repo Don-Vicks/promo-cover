@@ -8,7 +8,7 @@ The hackathon allows up to 3:00; this runs 1:55. One idea per beat: designed sce
 
 **The match:** Man City v Chelsea, Saturday 12 December, 18:30 WAT, with the promo on **Chelsea win** (18% on Jupiter's market). Chelsea is the underdog, so the cover is clearly cheaper than the worst case: **₦95,386 ($69.88)** against **₦500,000** (100 orders × ₦5,000), about 19%. If Chelsea win the cover pays about ₦500,955. All numbers come from the demo capture (`video/public/shots/facts.json`); re-capture and they update everywhere.
 
-**Demo mode:** no real USDC has been spent. Every app shot is demo mode, and "Demo · no money moves" stays on screen throughout the app scenes.
+**Demo mode:** no real USDC has been spent. Every app shot is demo mode; the app screens keep their own small demo badge, and no line claims a real purchase.
 
 ## Script
 
@@ -76,7 +76,7 @@ The hackathon allows up to 3:00; this runs 1:55. One idea per beat: designed sce
 - 1:45 The shop keeps its own money.
 
 **[1:48–1:55] CLOSE**
-*Two lines, then the Keeper mark with "Prediction-market cover for match-day promos", promo-cover.vercel.app and "Demo · no money moves".*
+*Two lines, then the Keeper mark with "Prediction-market cover for match-day promos" and promo-cover.vercel.app.*
 - 1:48 Big businesses cover their promos.
 - 1:50 Now the bar down the street can too.
 - 1:52 Keeper. Running on live Solana mainnet prices.
@@ -100,7 +100,7 @@ About 190 words. Captions use the same words.
 
 **Three ways to film the scenes after "Cover it":**
 1. **A real purchase (best).** Victor approves one small buy, about $5–$10 on a low-cost outcome. The cover, receipt, QR code and check page are then real. If the match it covers finishes before recording, the claim or "nobody owed" screen is real too. Best slot: a Tue 8 Dec 18:45 WAT match (e.g. Villarreal v Sabah), which settles before the 22:00 close.
-2. **Demo mode (built: "Try the demo" on the landing page, or `/new?demo=1`).** Live Jupiter prices; the wallet, cover, receipt, claim and result are simulated, with no wallet needed. The demo controls add sample orders, fill the promo, jump to kickoff and pick the result. The demo QR opens a real check page on a phone, marked as a demo. Every demo screen shows "Demo · no money moves"; keep that visible, and change line 2:46 to "Keeper. Running on live Solana mainnet prices." Click **Fill the promo** before full time, so the result shows the capped case (cover pays the refunds) rather than a leftover.
+2. **Demo mode (built: "Try the demo" on the landing page, or `/new?demo=1`).** Live Jupiter prices; the wallet, cover, receipt, claim and result are simulated, with no wallet needed. The demo controls add sample orders, fill the promo, jump to kickoff and pick the result. The demo QR opens a real check page on a phone, marked as a demo. Demo screens show the app's own "Demo · no money moves" badge. Change line 2:46 to "Keeper. Running on live Solana mainnet prices." Click **Fill the promo** before full time, so the result shows the capped case (cover pays the refunds) rather than a leftover.
 3. **Neither.** Stop the live footage at Jupiter's price in "Cover it". Show the later screens from local test data with the caption "Illustration", and change these lines:
    - 1:25 "Step one, done." → "That's step one."
    - 1:43 "They see the promo is covered," → "They see whether the promo is covered,"

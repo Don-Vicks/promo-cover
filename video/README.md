@@ -1,6 +1,6 @@
 # Keeper demo film (Remotion 4.0.538)
 
-The hackathon demo video as code: a 1920x1080, 30 fps film of 1:55 that follows `docs/pitch-script.md` line by line. It works muted: every line is a caption whose words rise in as spoken, with the key words lit. One idea per beat on a dark ground: designed scenes (chalkboards, shielded brand tiles, the ₦500,000 counter, the cover diagram) explain the idea, then the real app at https://promo-cover.vercel.app in **demo mode** appears as tight, large crops of one element at a time, with no dimming. "Demo · no money moves" stays on screen for every app shot; no real USDC has been spent, so the film never claims a purchase.
+The hackathon demo video as code: a 1920x1080, 30 fps film of 1:55 that follows `docs/pitch-script.md` line by line. It works muted: every line is a caption whose words rise in as spoken, with the key words lit. One idea per beat on a dark ground: designed scenes (chalkboards, shielded brand tiles, the ₦500,000 counter, the cover diagram) explain the idea, then the real app at https://promo-cover.vercel.app in **demo mode** appears as tight, large crops of one element at a time, with no dimming. The app screens keep their own small demo badge; the film adds no label of its own. No real USDC has been spent, so the captions describe how the product works and never claim a purchase.
 
 Scenes: hook (two boards, Lagos first) · big businesses cover it · the small bar isn't · the idea (diagram, then "Your cost") · price it · cover it · customers can check · tickets · full time · why Solana · close. Timing and captions live in `src/script.ts` (`{team}`, `{cover}` and the other numbers are filled from `public/shots/facts.json`); the scenes are in `src/Demo.tsx`, the parts (captions, crops, phone, shields) in `src/kit.tsx`.
 
@@ -51,5 +51,5 @@ If the live prices change, run it again, then render: the cover price (₦95,386
 ## Notes
 
 - The last line reads "Running on live Solana mainnet prices", the demo-mode wording the script asks for.
-- The redeem screens don't carry the app's own demo badge, so the film's "Demo · no money moves" tag stays top right through every app scene.
+- The redeem screens don't carry the app's own demo badge; the captions never claim a real purchase.
 - Crests in the screenshots come from ESPN: fine for a demo, not for a thumbnail or paid promotion.

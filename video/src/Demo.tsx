@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
 import assets from "./assets.json";
 import facts from "../public/shots/facts.json";
-import { onBeat, Crop, D, DemoTag, Ground, Kinetic, Label, Marked, Phone, Rise, Shield, clamp, ease, sec, useIn, useOut } from "./kit";
+import { onBeat, Crop, D, Ground, Kinetic, Label, Marked, Phone, Rise, Shield, clamp, ease, sec, useIn, useOut } from "./kit";
 import { BEATS, CAPTIONS, END, FACTS, naira, type Beat } from "./script";
 import { C, FPS, loadFonts, mono, sans } from "./theme";
 
@@ -389,23 +389,8 @@ const Close: React.FC = () => {
         <div style={{ fontSize: 46, fontWeight: 600, color: D.accent }}>Prediction-market cover for match-day promos</div>
         <div style={{ fontFamily: mono, fontSize: 40, color: D.ink2 }}>promo-cover.vercel.app</div>
         <div style={{ fontSize: 32, color: D.muted }}>Running on live Solana mainnet prices.</div>
-        <DemoTag style={{ marginTop: 10 }} />
       </Center>
     </AbsoluteFill>
-  );
-};
-
-/** The demo label stays up the whole time real app screens are on (price → full time). */
-const AppTag: React.FC = () => {
-  const f = useCurrentFrame();
-  const [a] = BEATS.price;
-  const [, b] = BEATS.fulltime;
-  const o = Math.min(interpolate(f, [sec(a), sec(a) + 10], [0, 1], clamp), interpolate(f, [sec(b) - 10, sec(b)], [1, 0], clamp));
-  if (o <= 0) return null;
-  return (
-    <div style={{ position: "absolute", top: 40, right: 48, opacity: o }}>
-      <DemoTag />
-    </div>
   );
 };
 
@@ -424,7 +409,6 @@ export const Demo: React.FC = () => {
       <At beat="fulltime"><FullTime /></At>
       <At beat="solana"><Solana /></At>
       <At beat="close"><Close /></At>
-      <AppTag />
       <Kinetic lines={CAPTIONS} />
       {assets.music && <Audio src={staticFile("music.wav")} volume={assets.vo ? 0.3 : 0.5} />}
       {assets.vo && <Audio src={staticFile("vo.wav")} volume={1} />}
