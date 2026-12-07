@@ -20,10 +20,6 @@
 - **UK:** Polymarket restricts the UK (Cointelegraph, Datawallet). A UK pub probably can't buy cover through Jupiter's Polymarket route. Use the UK as proof the habit exists, not as the live customer.
 - **Nigeria:** not on any restricted list found; not confirmed by Polymarket's own geoblock page. Check before claiming.
 
-## What this changes in the pitch
-- "Big brands insure their promos" is now backed: Heineken, Stonegate, Jordan's, prize indemnity.
-- Add one line: "Heineken and Stonegate gave free pints if England won. Jordan's refunded customers if the Red Sox won, with insurance. The bar down the street can't buy that."
-
 ## Sources
 - https://uk.news.yahoo.com/free-pint-nottinghamshires-greene-king-125631977.html
 - https://www.stonegategroup.co.uk/?p=8387

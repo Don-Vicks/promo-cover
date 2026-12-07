@@ -4,8 +4,6 @@ The hackathon allows up to 3:00; this runs 1:55. One idea per beat: designed sce
 
 **The one sentence to land:** big businesses cover their match-day promos, with insurance or a prediction market; now a neighbourhood bar can too, with prediction-market cover on Solana.
 
-**Words:** say promo, cover, before kickoff, and name the prediction market plainly. Never say bet or gamble.
-
 **The match:** Man City v Chelsea, Saturday 12 December, 18:30 WAT, with the promo on **Chelsea win** (18% on Jupiter's market). Chelsea is the underdog, so the cover is clearly cheaper than the worst case: **₦95,386 ($69.88)** against **₦500,000** (100 orders × ₦5,000), about 19%. If Chelsea win the cover pays about ₦500,955. All numbers come from the demo capture (`video/public/shots/facts.json`); re-capture and they update everywhere.
 
 **Demo mode:** no real USDC has been spent. Every app shot is demo mode; the app screens keep their own small demo badge, and no line claims a real purchase.
@@ -82,36 +80,3 @@ The hackathon allows up to 3:00; this runs 1:55. One idea per beat: designed sce
 - 1:52 Keeper. Running on live Solana mainnet prices.
 
 About 190 words. Captions use the same words.
-
-## What needs a real purchase
-
-**Rule:** the video shows only what actually ran. The README says no real USDC has been spent yet, and the video must not contradict it.
-
-| Scene | Can film now, with no money | Needs D1 (one real buy, Victor's yes) |
-|---|---|---|
-| Hook, problem, idea | ✅ Landing page with live prices | No |
-| Price it | ✅ `/new` with live prices and ESPN crests | No |
-| Cover it | The strip, the panel and wallet connect | The exact price (an empty wallet fails the market's simulation), the signing, "You're covered" |
-| Show customers | The poster layout (no QR code yet) | The receipt, the QR code, and the check page saying "This promo is covered" |
-| Take orders | ✅ The order log and the strip on step 4 | No |
-| Settle up | ❌ | A settled position: the claim if the team wins; otherwise "nobody owed" and the net cost |
-| Live score | ✅ During any match, on the promo page | The check page also needs a receipt |
-| Why Solana, close | ✅ | No |
-
-**Three ways to film the scenes after "Cover it":**
-1. **A real purchase (best).** Victor approves one small buy, about $5–$10 on a low-cost outcome. The cover, receipt, QR code and check page are then real. If the match it covers finishes before recording, the claim or "nobody owed" screen is real too. Best slot: a Tue 8 Dec 18:45 WAT match (e.g. Villarreal v Sabah), which settles before the 22:00 close.
-2. **Demo mode (built: "Try the demo" on the landing page, or `/new?demo=1`).** Live Jupiter prices; the wallet, cover, receipt, claim and result are simulated, with no wallet needed. The demo controls add sample orders, fill the promo, jump to kickoff and pick the result. The demo QR opens a real check page on a phone, marked as a demo. Demo screens show the app's own "Demo · no money moves" badge. Change line 2:46 to "Keeper. Running on live Solana mainnet prices." Click **Fill the promo** before full time, so the result shows the capped case (cover pays the refunds) rather than a leftover.
-3. **Neither.** Stop the live footage at Jupiter's price in "Cover it". Show the later screens from local test data with the caption "Illustration", and change these lines:
-   - 1:25 "Step one, done." → "That's step one."
-   - 1:43 "They see the promo is covered," → "They see whether the promo is covered,"
-   - 2:06–2:21 unchanged, with the caption "Result screen, test data".
-
-## Recording notes
-
-- **Screen:** record at 1920×1080 in light mode, browser zoom 125%. For phone scenes, use a real phone or a 390 px window.
-- **Wallet:** use a clean one. Hide the balance and anything personal.
-- **QR scan:** film it on a real phone, on a printed poster on a real counter. It's the shot that makes the product feel real.
-- **Live score:** if today's match is used, film the promo page during the match. The score updates every 30 seconds.
-- **Captions:** on, large enough to read on a phone. For an X clip, also export 1080×1350.
-- **Crests:** club crests come from ESPN. They're fine for a demo; don't use them in a thumbnail or any paid promotion.
-- **Pace:** let each number sit for a beat. ₦500,000 and the cover price are the story.
