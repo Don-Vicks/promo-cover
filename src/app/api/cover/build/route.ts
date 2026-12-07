@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { buildBuy, getMarket, JUP_BASE, MICRO } from "@/lib/jupiter";
-import type { Market, PredictionEvent } from "@/lib/jupiter";
+import { buildBuy, getEvent, getMarket, isNotFound, MICRO } from "@/lib/jupiter";
 import { effectiveCapUsd } from "@/lib/cover";
 import { checkBuildBody, guardBuild, guardPreview } from "@/lib/guard";
 import type { GuardFail } from "@/lib/guard";
@@ -26,7 +25,7 @@ export async function POST(req: Request) {
 
   const apiKey = process.env.JUP_API_KEY;
   try {
-    const [event, market] = await Promise.all([fetchEvent(eventId, apiKey), orNull(getMarket(marketId, apiKey))]);
+    const [event, market] = await Promise.all([getEvent(eventId, apiKey), orNull(getMarket(marketId, apiKey))]);
     const g = guardBuild({ body, capUsd, event, market, now: Date.now() });
     if (!g.ok) return refuse(g);
 
@@ -63,22 +62,9 @@ async function orNull<T>(p: Promise<T>): Promise<T | null> {
   try {
     return await p;
   } catch (e) {
-    if (e instanceof Error && /: (400|404) /.test(e.message)) return null;
+    if (isNotFound(e)) return null;
     throw e;
   }
-}
-
-/** The event with all its markets, re-read from Jupiter; null when it doesn't exist. */
-async function fetchEvent(eventId: string, apiKey?: string): Promise<PredictionEvent | null> {
-  const res = await fetch(`${JUP_BASE}/events/${encodeURIComponent(eventId)}`, {
-    headers: apiKey ? { "x-api-key": apiKey } : {},
-    cache: "no-store",
-  });
-  if (res.status === 400 || res.status === 404) return null;
-  if (!res.ok) throw new Error(`Jupiter /events: ${res.status} ${await res.text()}`);
-  const r = (await res.json()) as PredictionEvent | { data: PredictionEvent };
-  const ev = "data" in r ? r.data : r;
-  return Array.isArray(ev?.markets) ? ev : { ...ev, markets: [] as Market[] };
 }
 
 function friendly(msg: string): string {

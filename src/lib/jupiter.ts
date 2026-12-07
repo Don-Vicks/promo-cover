@@ -21,6 +21,8 @@ export type Market = {
   outcomes: string[];
   rulesPrimary: string;
   pricing: Pricing;
+  /** The match (event) this market belongs to. */
+  eventId?: string;
 };
 
 export type PredictionEvent = {
@@ -94,6 +96,24 @@ async function get<T>(path: string, apiKey?: string): Promise<T> {
   });
   if (!res.ok) throw new Error(`Jupiter ${path}: ${res.status} ${await res.text()}`);
   return res.json() as Promise<T>;
+}
+
+/** The event with all its markets, re-read from Jupiter; null when it doesn't exist (400/404). */
+export async function getEvent(eventId: string, apiKey?: string): Promise<PredictionEvent | null> {
+  const res = await fetch(`${JUP_BASE}/events/${encodeURIComponent(eventId)}`, {
+    headers: apiKey ? { "x-api-key": apiKey } : {},
+    cache: "no-store",
+  });
+  if (res.status === 400 || res.status === 404) return null;
+  if (!res.ok) throw new Error(`Jupiter /events: ${res.status} ${await res.text()}`);
+  const r = (await res.json()) as PredictionEvent | { data: PredictionEvent };
+  const ev = "data" in r ? r.data : r;
+  return Array.isArray(ev?.markets) ? ev : { ...ev, markets: [] as Market[] };
+}
+
+/** True when Jupiter said the id doesn't exist, as opposed to failing. */
+export function isNotFound(e: unknown): boolean {
+  return e instanceof Error && /: (400|404) /.test(e.message);
 }
 
 /** Leagues listed for merchants; subcategory ids from the Jupiter API. */
