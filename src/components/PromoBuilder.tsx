@@ -107,8 +107,8 @@ export default function PromoBuilder({
   );
   const breakEven = q ? breakEvenOrders(q.costNgn, profit) : null;
   const advice = q ? coverAdvice(q.impliedChance, q.costNgn, profit, maxOrders) : null;
-  // One purchase can't exceed the beta cap; upfront cover buys it all at once.
-  const overCap = !!q && mode === "upfront" && q.costUsd > MAX_COVER_USD;
+  // The server caps a promo's whole cover at the beta limit, however it's bought.
+  const overCap = !!q && q.costUsd > MAX_COVER_USD;
 
   const leagues = useMemo(() => new Set(matches.map(leagueOf)), [matches]);
   const restAll = matches.filter((m) => m !== featured && (league === "all" || leagueOf(m) === league));
@@ -367,9 +367,9 @@ export default function PromoBuilder({
               )}
 
               {overCap && (
-                <Notice tone="danger" title={`Over the $${MAX_COVER_USD} limit per purchase`}>
-                  This cover costs about ${q.costUsd.toFixed(2)}. During the beta one purchase is capped at ${MAX_COVER_USD}: take fewer
-                  orders, pick a less likely result, or buy as orders come in.
+                <Notice tone="danger" title={`Over the $${MAX_COVER_USD} limit per promo`}>
+                  This cover costs about ${q.costUsd.toFixed(2)}. During the beta a promo&rsquo;s cover is capped at ${MAX_COVER_USD}: take fewer
+                  orders, lower the refund, or pick a less likely result.
                 </Notice>
               )}
 
