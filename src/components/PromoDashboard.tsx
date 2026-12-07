@@ -827,7 +827,7 @@ function guideText(
         ? { title: `${o.what.charAt(0).toUpperCase()}${o.what.slice(1)}: claim your payout`, body: "Claim the payout to your wallet below, then pay back each customer on the refund list." }
         : o.settled
         ? { title: "All settled", body: "See what the promo cost you below. If refunds are due, pay customers the way you usually do." }
-        : { title: "The match is on", body: "Nothing to do until full time. If it’s a win, you’ll claim the payout here and get the refund list." };
+        : { title: "The match is on", body: `Nothing to do until full time. If ${o.what}, you’ll claim the payout here and get the refund list.` };
   }
 }
 
