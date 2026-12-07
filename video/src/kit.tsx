@@ -58,7 +58,7 @@ export const Marked: React.FC<{ text: string; color?: string }> = ({ text, color
 
 type Cap = { from: number; to: number; text: string; onScreen?: boolean };
 
-/** One line at a time, low and big, the words rising in as spoken and the key words lit (as Aftercall). */
+/** One line at a time, low and big, the words rising in as spoken and the key words lit. */
 export const Kinetic: React.FC<{ lines: Cap[] }> = ({ lines }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
