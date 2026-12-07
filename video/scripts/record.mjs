@@ -290,17 +290,21 @@ try {
   // ---------------------------------------------------------------- Price (scene 0–2.5 s): pick the match; (2.5–12) voucher, ₦3,000, worst case
   await load(p, SITE + "/new?demo=1", "Show ", 4500);
   await p.clickText("more", "button");
-  const findRow = `[...document.querySelectorAll('button')].find(e=>e.innerText.replace(/\\s+/g,' ').includes(${JSON.stringify(`${HOME} ${AWAY}`)}))`;
+  // A fixture row reads "18:30 Man City 62% Chelsea 18% Draw 21%": find it by both team names.
+  const findRow = `[...document.querySelectorAll('button')].find(e=>{const t=e.innerText.replace(/\\s+/g,' ');return t.includes(${JSON.stringify(HOME)})&&t.includes(${JSON.stringify(AWAY)})&&/\\d%/.test(t)})`;
   for (let i = 0; i < 40 && !(await p.eval(`!!${findRow}`)); i++) await sleep(300);
+  if (!(await p.eval(`!!${findRow}`))) throw new Error(`no ${HOME} v ${AWAY} row in: ${await p.eval("[...document.querySelectorAll('button')].map(b=>b.innerText.replace(/\\s+/g,' ')).join(' | ')")}`);
   await p.eval(`(()=>{const b=${findRow};window.scrollTo(0,scrollY+b.getBoundingClientRect().top-210)})()`);
   await sleep(800);
   let c = new Clip(p, "pick", DESKTOP);
   await c.start(930, 610);
-  await c.tapAt(0.6, await c.box(`${HOME} ${AWAY}`));
+  const rowText = await p.eval(`${findRow}.innerText.replace(/\\s+/g,' ').trim()`);
+  const row = await c.box(rowText);
+  await c.tapAt(0.6, row);
   await c.until(0.75);
   const chip = await c.box(OUTCOME);
   await c.tapAt(1.3, chip);
-  c.mark("pick", union(chip, await c.box(`${HOME} ${AWAY}`)));
+  c.mark("pick", union(chip, row));
   set("chips", await p.eval("[...document.querySelectorAll('button')].map(b=>b.innerText.replace(/\\s+/g,' ')).filter(t=>/cover ₦/.test(t))"));
   await c.move(1010, 640, 0.5);
   await c.end(2.5);
