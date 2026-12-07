@@ -1,8 +1,8 @@
 # Keeper demo film (Remotion 4.0.538)
 
-The hackathon demo video as code: a 1920x1080, 30 fps film of about 2:52 that follows `docs/pitch-script.md` line by line. It works muted: every line of the script is a large caption with the key *word* lit. App scenes use real screenshots of https://promo-cover.vercel.app in **demo mode** (they keep "Demo · no money moves" visible; no real USDC has been spent, so the film never claims a purchase).
+The hackathon demo video as code: a 1920x1080, 30 fps film of 1:55 that follows `docs/pitch-script.md` line by line. It works muted: every line is a caption whose words rise in as spoken, with the key words lit. One idea per beat on a dark ground: designed scenes (chalkboards, shielded brand tiles, the ₦500,000 counter, the cover diagram) explain the idea, then the real app at https://promo-cover.vercel.app in **demo mode** appears as tight, large crops of one element at a time, with no dimming. "Demo · no money moves" stays on screen for every app shot; no real USDC has been spent, so the film never claims a purchase.
 
-Scenes: hook (two designed boards) · problem · idea (the win/lose cards with the live numbers) · price it · cover it · show customers · take orders · settle up · why Solana · close. Timing and captions live in `src/script.ts`; designed scenes in `src/scenes/designed.tsx`; app scenes (screenshots in laptop and phone frames, pans, rings) in `src/Demo.tsx`.
+Scenes: hook (two boards) · the big chains are insured · the small bar isn't · the idea (diagram, then "Your cost") · price it · cover it · customers can check · tickets · full time · why Solana · close. Timing and captions live in `src/script.ts` (`{team}`, `{cover}` and the other numbers are filled from `public/shots/facts.json`); the scenes are in `src/Demo.tsx`, the parts (captions, crops, phone, shields) in `src/kit.tsx`.
 
 This is its own package: the root `tsconfig.json` and eslint config exclude `video/`, and the Next build never sees it.
 
@@ -30,13 +30,13 @@ Outputs in `out/`: `keeper-demo.mp4` (gitignored), `keeper-demo.srt`, `vo-script
 
 ## Voice-over
 
-`out/vo-script.txt` lists every line with its exact start time. Record one take to picture, 172 s from 0:00, as `public/vo.wav` (mono or stereo, 44.1 or 48 kHz). Then:
+`out/vo-script.txt` lists every line with its exact start time. Record one take to picture, 115 s from 0:00, as `public/vo.wav` (mono or stereo, 44.1 or 48 kHz). Then:
 
 ```sh
 node scripts/scan-assets.mjs && pnpm render
 ```
 
-The render mixes `vo.wav` in at full volume and lowers the music to about half. The captions stay. The music bed (`public/music.wav`) is synthesized by `scripts/track.mjs`: a quiet pad and a soft pulse, no samples, nothing downloaded. Delete `public/music.wav` and rerun `scan-assets.mjs` for a silent film.
+The render mixes `vo.wav` in at full volume and lowers the music to about half. The captions stay. The music bed (`public/music.wav`) is synthesized by `scripts/track.mjs`: a quiet pad and a soft pulse, with small cue sounds on the key beats (ticks, a thud on the ₦500,000, a bell on "covered" and the win), no samples, nothing downloaded. Cue times are in the script and follow `src/Demo.tsx`. Delete `public/music.wav` and rerun `scan-assets.mjs` for a silent film.
 
 ## Re-capture the screenshots
 
@@ -44,12 +44,12 @@ The render mixes `vo.wav` in at full volume and lowers the music to about half. 
 pnpm shots                  # node scripts/capture.mjs
 ```
 
-It drives the installed Google Chrome over the DevTools Protocol (Node's built-in fetch and WebSocket, no packages) against production, **demo mode only**: it picks Arsenal v Real Madrid, sets the promo up (Free meal, orders from ₦3,000, voucher), runs the demo's cover, receipt, orders, "Fill the promo" and "Full time: Arsenal win", and opens the customer ticket, redeem and check pages at phone size. It never connects a wallet, signs anything or spends money. Results go to `public/shots/*.png` (gitignored, about 15 MB) and `public/shots/facts.json` (committed: the live numbers the film shows, and the on-screen boxes the rings use).
+It drives the installed Google Chrome over the DevTools Protocol (Node's built-in fetch and WebSocket, no packages) against production, **demo mode only**: it picks the film's match (Man City v Chelsea, promo on "Chelsea win"; override with `HOME_TEAM`, `AWAY_TEAM`, `TEAM`), sets the promo up (Free meal, orders from ₦3,000, voucher), runs the demo's cover, receipt, orders, "Fill the promo" and "Full time: Chelsea win", and opens the customer ticket, redeem and check pages at phone size. It never connects a wallet, signs anything or spends money. Results go to `public/shots/*.png` (gitignored, about 15 MB) and `public/shots/facts.json` (committed: the live numbers the film shows, the outcome chips, and the on-screen boxes of key elements).
 
-If the live prices or the matches list change, run it again, then render: the cover price (₦228,947 today) and payout in the designed scenes come from `facts.json`. If the page layout changes, the rings follow because the capture records each element's box. The Arsenal match must still be on the list; change the match name in `capture.mjs` and the captions in `src/script.ts` together if it is not.
+If the live prices change, run it again, then render: the cover price (₦95,386 at capture, 19% of the ₦500,000 worst case), the payout and the team name in the captions and designed scenes all come from `facts.json`. Pick an underdog result so the cover stays clearly below the worst case (the outcome chips on `/new?demo=1` show "cover ₦…k"; `facts.chips` records them). The crops in `src/Demo.tsx` are in page CSS pixels; if the page layout changes, check them against the new shots. The match must still be on the list after Saturday 12 December; pick another with the env vars if not.
 
 ## Notes
 
-- The match is Arsenal throughout (the script's "Man City win" in the settle scene is "Arsenal win" here), and the last line reads "Running on live Solana mainnet prices", the demo-mode wording the script asks for.
-- Landing-page screenshots show the featured match (Barcelona v Man City on the day of capture), so only its headline is used on screen.
+- The last line reads "Running on live Solana mainnet prices", the demo-mode wording the script asks for.
+- The redeem screens don't carry the app's own demo badge, so the film's "Demo · no money moves" tag stays top right through every app scene.
 - Crests in the screenshots come from ESPN: fine for a demo, not for a thumbnail or paid promotion.
