@@ -9,11 +9,11 @@ import OpenInWallet from "./OpenInWallet";
 import { listPromos, newId, savePromo } from "@/lib/store";
 import { newDemo } from "@/lib/demo";
 import { MICRO } from "@/lib/jupiter";
-import { featuredIndex, outcomeName, titleTeams } from "@/lib/matches";
+import { featuredIndex, outcomeName, sideChances, titleTeams } from "@/lib/matches";
 import type { PromoRecord } from "@/lib/promo";
 import { chance, clean, count, kickoffLabel, naira, nairaShort, outcomePhrase, until, usd } from "@/lib/format";
 import {
-  Badge, Button, Card, ChanceBar, Choice, Crest, Details, Field, Form, Kicker, Meter, Notice, Pills, Rows, Stat, StickyBar, cn,
+  Badge, Button, Card, Choice, Crest, Details, Field, Form, Kicker, Meter, Notice, Pills, Rows, Stat, StickyBar, cn,
 } from "./ui";
 
 import type { MatchOption } from "@/lib/matches";
@@ -638,6 +638,8 @@ function FixtureRow({
   cost: (buyYes: number) => number | null;
 }) {
   const s = sides(m);
+  const c = sideChances(m);
+  const fav = Math.max(c.home, c.away);
   const picked = pick?.eventId === m.eventId;
   return (
     <li className={cn("border-t border-line first:border-t-0", picked && "shadow-[inset_3px_0_0_var(--brand)]", open && "bg-fill/35")}>
@@ -645,21 +647,29 @@ function FixtureRow({
         type="button"
         aria-expanded={open}
         onClick={onToggle}
-        className="grid w-full grid-cols-[2.75rem_1fr_5.75rem] items-center gap-2.5 px-3.5 py-3 text-left"
+        className="grid w-full grid-cols-[2.75rem_1fr_1rem] items-center gap-2.5 px-3.5 py-3 text-left"
       >
-        <span className="text-[13px] font-bold tabular-nums">{timeLabel(m.kickoff)}</span>
+        <span className="self-start pt-0.5 text-[13px] font-bold tabular-nums">{timeLabel(m.kickoff)}</span>
         <span className="min-w-0 space-y-1.5">
-          {[s.home, s.away].map((t) => (
+          {[
+            { t: s.home, p: c.home },
+            { t: s.away, p: c.away },
+          ].map(({ t, p }) => (
             <span key={t.name} className="flex items-center gap-2 text-[14.5px] font-semibold">
               <Crest logo={t.logo} name={t.name} size={22} />
-              <span className="truncate">{t.name}</span>
+              <span className="flex-1 truncate">{t.name}</span>
+              <span className={cn("tabular-nums", p !== fav && "font-medium text-muted")}>{p}%</span>
             </span>
           ))}
+          {c.draw !== null && (
+            <span className="flex items-center gap-2 text-[13px] text-muted">
+              <span aria-hidden className="w-[22px]" />
+              <span className="flex-1">Draw</span>
+              <span className="tabular-nums">{c.draw}%</span>
+            </span>
+          )}
         </span>
-        <span className="flex items-center gap-1.5">
-          <ChanceBar chances={m.outcomes.map((o) => chance(o.buyYes))} className="flex-1" />
-          <ChevronDown aria-hidden className={cn("size-4 shrink-0 text-muted transition", open && "rotate-180")} />
-        </span>
+        <ChevronDown aria-hidden className={cn("size-4 shrink-0 text-muted transition", open && "rotate-180")} />
       </button>
       {open && (
         <div className="animate-fade px-3.5 pb-3.5">
