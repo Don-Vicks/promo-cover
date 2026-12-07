@@ -21,8 +21,9 @@ export async function POST(req: Request) {
   try {
     const pos = await getPosition(positionPubkey!, apiKey);
     if (!pos) return NextResponse.json({ error: "Cover position not found." }, { status: 404 });
+    // Fail closed: a position whose owner Jupiter doesn't report can't be claimed here.
     const owner = positionOwner(pos);
-    if (owner && owner !== ownerPubkey) {
+    if (!owner || owner !== ownerPubkey) {
       return NextResponse.json({ error: "Connect the wallet that holds the cover to claim it." }, { status: 403 });
     }
     if (pos.claimed) return NextResponse.json({ error: "Already paid.", claimed: true }, { status: 409 });
