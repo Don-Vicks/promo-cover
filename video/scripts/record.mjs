@@ -385,7 +385,6 @@ try {
   c.mark("price", await c.rect("You pay now", "*", "card"));
   const t2 = await text(p);
   set("usd", t2.match(/\$[\d.]+/)?.[0]);
-  set("payoutUsd", t2.match(/\$[\d.]+\s*to your wallet/)?.[0]);
   const ap = await c.box("Approve $");
   c.mark("dialog", union(await c.rect("You pay now", "*", "card"), ap));
   await c.tapAt(3.2, ap);
@@ -487,6 +486,7 @@ try {
   const ngn = (label) => Number((facts.resultText.match(new RegExp(`${label}\\s*₦([\\d,]+)`)) ?? [])[1]?.replace(/,/g, ""));
   set("coverNgn", ngn("Cover cost"));
   set("payoutNgn", ngn("Payout"));
+  set("payoutUsd", facts.resultText.match(/Your cover pays (\$[\d.,]+)/)?.[1]);
   const msgAfter = decodeURIComponent((await hrefs()).find((l) => l.label.includes("Amaka")).href.split("text=")[1]);
   set("ticketMessageAfter", msgAfter);
   const tokenAfter = msgAfter.match(/\/t\/([\w-]+)/)[1];
