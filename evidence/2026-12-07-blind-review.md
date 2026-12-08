@@ -61,7 +61,7 @@ A second fresh agent, with no access to the first review's notes, reviewed the r
 
 | # | Finding | What we changed |
 |---|---|---|
-| 1 | The film's customer-check scene shows the demo receipt reading "This promo is covered"; the recorder hid the demo receipt's label and can't re-record now that demo receipts never say covered | `ddabe23`: the recorder never touches the receipt page and waits for "Demo receipt" (or "This promo is covered" for a real `/p/<signature>`). The film itself is not re-rendered yet: see Not fixed |
+| 1 | The film's customer-check scene shows the demo receipt reading "This promo is covered"; the recorder hid the demo receipt's label and can't re-record now that demo receipts never say covered | `ddabe23`: the recorder never touches the receipt page and waits for "Demo receipt" (or "This promo is covered" for a real `/p/<signature>`). 8 Dec: the film no longer shows the demo receipt page. The customer scene shows the poster and its QR code; the receipt check itself is covered by `pnpm verify` and the 21 receipt cases |
 | 2 | No on-chain evidence | Not fixed: see below |
 | 3 | The default promo (100 × ₦5,000 on a favourite) cost about $116, over the $100 cap | `3ee9aca`: the default is 25 orders (₦125,000), under the cap at any price |
 | 4 | The demo's "exact price" was Keeper's estimate, not Jupiter's | `4e60fbd`: the demo asks the same build route for Jupiter's real quote, with the System Program address as owner, so no transaction comes back to sign; the sheet says "Quoted by: Jupiter" (or labels an estimate if Jupiter didn't answer). `97deb3f`: `pnpm verify` checks this live |
@@ -76,6 +76,5 @@ A second fresh agent, with no access to the first review's notes, reviewed the r
 ## Not fixed
 
 - **No mainnet purchase, receipt or claim yet.**
-- **The film still shows the old demo receipt** until it is re-recorded.
 - **No outside users yet.**
 - **Public RPC and keyless Jupiter** until keys are set.
