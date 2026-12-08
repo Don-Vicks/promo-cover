@@ -30,7 +30,7 @@ export default async function NewPromo({ searchParams }: { searchParams: Promise
           <h1 className="mt-8 text-[32px] font-semibold leading-[1.05] tracking-[-0.03em]">{demo ? "Try the demo" : "Price your promo"}</h1>
           <p className="mt-2 text-[14px] text-on-hero-muted">
             {demo
-              ? "Live prices, nothing real. No wallet needed: buying cover, the receipt and the match result are simulated, so you can see every step."
+              ? (snapshotAt ? "Saved prices, nothing real." : "Live prices, nothing real.") + " No wallet needed: buying cover, the receipt and the match result are simulated, so you can see every step."
               : "Two steps, and nothing is bought yet. Then your promo page takes you through cover, receipt, poster and orders."}
           </p>
         </div>
@@ -38,11 +38,11 @@ export default async function NewPromo({ searchParams }: { searchParams: Promise
 
       <section className="relative z-10 -mt-12 px-4 pb-16">
         <div className="mx-auto max-w-xl">
-          {snapshotAt && !demo && (
+          {snapshotAt && (
             <Notice title="Live prices are unavailable right now" className="mb-4">
               Showing prices from{" "}
               {new Date(snapshotAt).toLocaleString("en-GB", { timeZone: "Africa/Lagos", dateStyle: "medium", timeStyle: "short" })} WAT.
-              Buying is off until live prices return.
+              {demo ? " The demo uses them until live prices return." : " Buying is off until live prices return."}
             </Notice>
           )}
           <div className="rounded-[28px] bg-page px-4 pt-6 sm:px-7 sm:pb-7 sm:shadow-[0_30px_80px_-40px_rgb(22_46_32/0.5)]">
