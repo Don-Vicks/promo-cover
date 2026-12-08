@@ -43,6 +43,7 @@ export type Reason =
   | "no-position"
   | "position-unavailable"
   | "history-unavailable"
+  | "rate-unavailable"
   | "demo"
   | "not-a-receipt";
 
@@ -65,6 +66,7 @@ export const REASON_TEXT: Record<Reason, string> = {
   "no-position": "The shop hasn't bought cover for this promo yet.",
   "position-unavailable": "Couldn't read the cover from Jupiter.",
   "history-unavailable": "Couldn't read the shop's other receipts, so the cover can't be confirmed for this promo alone.",
+  "rate-unavailable": "Couldn't read today's ₦/$ rate, so the cover can't be valued right now.",
   demo: "Demo link: nothing is on Solana and no cover was bought.",
   "not-a-receipt": "Not a Keeper receipt.",
 };
@@ -104,7 +106,8 @@ export type CoverValue = {
   /** That share in naira at `rate`. */
   coveredNgn: number;
   rate: number;
-  rateSource: "live" | "shop";
+  /** Always today's rate: without it the cover isn't valued (the shop's own rate is never trusted). */
+  rateSource: "live";
   /** How many other promos from this signer point at the same position. */
   sharedWith: number;
   full: boolean;
@@ -143,8 +146,11 @@ export async function judgeReceipt(f: ReceiptFacts): Promise<Judgement> {
   const capNgn = t.r * t.n;
   const totalCap = capNgn + [...shared.values()].reduce((s, o) => s + o.r * o.n, 0);
 
-  const live = f.liveRate !== null && Number.isFinite(f.liveRate) && f.liveRate > 0;
-  const rate = live ? (f.liveRate as number) : t.x;
+  // Value the cover at today's rate only. The memo's rate is the shop's own claim, so using it when the
+  // feed is down would let an inflated rate pass: an unreadable rate fails closed like any other fact.
+  if (f.liveRate === null || !Number.isFinite(f.liveRate) || f.liveRate <= 0) return no("unconfirmed", "rate-unavailable");
+  const live = true;
+  const rate = f.liveRate;
   const micro = positionContractsMicro(pos);
   const contracts = Number.isFinite(micro) && micro > 0 ? micro / MICRO : 0;
   const shareContracts = contracts * (capNgn / totalCap);
@@ -155,7 +161,7 @@ export async function judgeReceipt(f: ReceiptFacts): Promise<Judgement> {
     shareContracts,
     coveredNgn: Math.round(shareContracts * rate),
     rate,
-    rateSource: live ? "live" : "shop",
+    rateSource: "live",
     sharedWith: shared.size,
     full,
   };

@@ -35,7 +35,7 @@ test("an honest receipt's hash is recomputed from the memo alone", async () => {
   assert.equal(j.value?.rateSource, "live");
 });
 
-test("the live rate, not the shop's, values the cover; the shop's is used only when live is down", async () => {
+test("the live rate, never the shop's, values the cover; no live rate means unconfirmed", async () => {
   assert.ok(valid && "memo" in valid.input);
   const terms = parseMemo(valid.input.memo)!;
   const base = { terms, signer: valid.input.signer, match: valid.input.match, position: valid.input.position, others: [] };
@@ -43,8 +43,7 @@ test("the live rate, not the shop's, values the cover; the shop's is used only w
   assert.equal((await judgeReceipt({ ...base, liveRate: 1_430 })).verdict, "covered");
   assert.equal((await judgeReceipt({ ...base, liveRate: 1_300 })).verdict, "partial");
   const down = await judgeReceipt({ ...base, liveRate: null });
-  assert.equal(down.value?.rateSource, "shop");
-  assert.equal(down.value?.rate, terms.x);
+  assert.deepEqual([down.verdict, down.reason, down.value], ["unconfirmed", "rate-unavailable", undefined]);
 });
 
 test("a shared position splits pro rata, and a rewritten identical receipt counts once", async () => {

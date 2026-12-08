@@ -88,11 +88,7 @@ export default async function ReceiptPage({
 
   // The verdict comes from judgeReceipt (src/lib/verdict.ts). Only "covered" gets the check mark.
   const others = v?.sharedWith ?? 0;
-  const rateNote = v
-    ? v.rateSource === "live"
-      ? `At today’s rate, ${naira(v.rate)} per $1.`
-      : `Today’s rate is unavailable, so this uses the shop’s rate, ${naira(v.rate)} per $1.`
-    : null;
+  const rateNote = v ? `At today’s rate, ${naira(v.rate)} per $1.` : null;
   const amount = v && (
     <>
       <Meter onHero className="mt-5" value={v.capNgn ? v.coveredNgn / v.capNgn : 0} />
@@ -214,7 +210,7 @@ export default async function ReceiptPage({
             ["Promo terms", <ExternalLink key="t" href={`https://solscan.io/tx/${id}`}>On Solana</ExternalLink>],
             ["Cover", <ExternalLink key="c" href={`https://solscan.io/account/${terms.p}`}>Position</ExternalLink>],
             ["Signed by shop wallet", <span key="s" className="font-mono">{short(signer)}</span>],
-            ...(v ? [["₦ per $1 used", `${naira(v.rate)} (${v.rateSource === "live" ? "today’s rate" : "shop’s rate"})`] as [string, string]] : []),
+            ...(v ? [["₦ per $1 used", `${naira(v.rate)} (today’s rate)`] as [string, string]] : []),
           ]}
         />
         <p className="mt-3 text-[13px] text-muted">
