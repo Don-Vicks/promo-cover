@@ -229,8 +229,11 @@ Refresh the bundled fallback snapshot with `node --experimental-strip-types scri
 - **Where cover can be bought.** Cover comes from Polymarket liquidity through Jupiter. Polymarket's geoblock list doesn't include Nigeria (checked 8 Dec 2026), but Jupiter hasn't confirmed its terms for buyers there.
 - **Jupiter's API is in beta** and doesn't take buy orders from the US, South Korea or Australia; Keeper also blocks the UK.
 - **What the receipt check can't see.** It reads the signer's last 100 transactions for other receipts on the same cover, so a shop that pads its history could hide a shared cover; and the shop name on a receipt is whatever the shop typed (the page shows it so a customer can match it to the poster).
-- **Spam can stall a receipt, not fake one.** Anyone can send the shop's wallet 100 tiny transactions and push the receipt out of that window; the page then says it can't confirm the cover, never "covered".
+- **Spam can stall a receipt, not fake one.** Anyone can send the shop's wallet 100 tiny transactions (about 0.0005 SOL in fees) and push the receipt out of that window; the page then says it can't confirm the cover, never "covered".
 - **A shop can sell its cover after writing the receipt.** The page reads the position live, so it then shows the cover as short.
+- **The payout comes after the market settles.** Jupiter pays it to the shop's wallet in USDC (automatically within 24 hours if the shop doesn't claim it), and the shop changes it to naira itself. Vouchers for the next visit fit that timing; cash refunds on the night still need the shop's own cash first.
+- **A rescheduled match breaks the receipt.** The receipt's kickoff must equal the match's, so after a reschedule the page shows "doesn't match" and the shop writes a new receipt.
+- **The server doesn't know the promo.** Promos live in the shop's browser; the server only checks that an order is on a match's result market, before the cutoff, within $100 and no bigger than the size the browser asks for. So Keeper can't stop someone buying up to $100 of a match result with no promo behind it.
 - Not financial advice.
 
 ## License
