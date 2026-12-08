@@ -12,6 +12,7 @@ import { judgeReceipt, matchFacts, type Judgement, type MatchFacts } from "./ver
 export type ReceiptView =
   | { kind: "not-found" }
   | { kind: "confirming" }
+  | { kind: "unavailable" }
   | {
       kind: "ok";
       terms: MemoTerms;
@@ -99,7 +100,11 @@ export async function readReceipt(sig: string, apiKey?: string): Promise<Receipt
   if (!isSignature(sig)) return { kind: "not-found" };
   const rpc = new Connection(process.env.RPC_URL || "https://api.mainnet-beta.solana.com", "confirmed");
   const tx = await within(rpc.getParsedTransaction(sig, { maxSupportedTransactionVersion: 0, commitment: "confirmed" }));
-  if (!tx) return { kind: "confirming" };
+  if (!tx) {
+    // Not readable yet: it's confirming only if Solana knows the signature at all. A made-up one is not found.
+    const st = await within(rpc.getSignatureStatuses([sig], { searchTransactionHistory: true }));
+    return st.value[0] ? { kind: "confirming" } : { kind: "not-found" };
+  }
 
   const signer = feePayer(tx);
   const terms = memosOf(tx)[0] ?? null;

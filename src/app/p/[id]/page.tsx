@@ -41,8 +41,25 @@ export default async function ReceiptPage({
     if (!demo) notFound();
     return <DemoReceiptPage d={demo} />;
   }
-  const view = await readReceipt(id, process.env.JUP_API_KEY).catch(() => ({ kind: "confirming" as const }));
+  const view = await readReceipt(id, process.env.JUP_API_KEY).catch(() => ({ kind: "unavailable" as const }));
   if (view.kind === "not-found") notFound();
+
+  if (view.kind === "unavailable") {
+    return (
+      <Shell
+        band={
+          <>
+            <CircleAlert aria-hidden className="size-10 text-on-hero-muted" strokeWidth={1.75} />
+            <h1 className="mt-3 text-[34px] font-semibold leading-tight tracking-[-0.03em]">Couldn’t check right now</h1>
+          </>
+        }
+      >
+        <Card>
+          <p className="text-sm">Solana didn’t answer, so this receipt can’t be checked yet. It isn’t confirmed as covered. Refresh in a minute.</p>
+        </Card>
+      </Shell>
+    );
+  }
 
   if (view.kind === "confirming") {
     return (

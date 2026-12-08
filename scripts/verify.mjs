@@ -30,6 +30,8 @@ async function build(body) {
   return { status: r.status, json: await r.json().catch(() => ({})) };
 }
 const WALLET = "11111111111111111111111111111111";
+// 64 random bytes in base58: shaped like a signature, never sent to Solana.
+const FAKE_SIG = "5PZmb9t9tWVLJmQE9NEKYUg5umYBUzQ8UoXtZy2dnHFMBKZgEYTAA5BqJgruCyvwqx7FzPyfovriYRQDVVFk6X64";
 const DEMO_TOKEN = "eyJzIjoiTWFtYSBUZWXigJlzLCBZYWJhIiwibyI6IkNoZWxzZWEgd2luIiwiaCI6Ik1hbmNoZXN0ZXIgQ2l0eSBGQyIsImEiOiJDaGVsc2VhIEZDIiwiayI6MTc5NzA5NjYwMCwiciI6NTAwMCwibiI6MTAwLCJxIjozMDAwLCJ5IjozMCwieCI6MTM1NywiYyI6MzY5LCJoYXNoIjoiZjdkZjNiMDNhOGUyNGM4MiJ9";
 
 const live = [
@@ -76,8 +78,9 @@ const live = [
     return [r.status === 400 && /bad position/i.test(j.error ?? ""), j.error];
   }],
   ["A made-up receipt link shows no promo", async () => {
-    const r = await fetch(`${BASE}/p/not-a-signature`);
-    return [r.status === 404, String(r.status)];
+    // Garbage, and a well-formed signature that was never sent to Solana.
+    const [a, b] = await Promise.all([fetch(`${BASE}/p/not-a-signature`), fetch(`${BASE}/p/${FAKE_SIG}`)]);
+    return [a.status === 404 && b.status === 404, `${a.status} / ${b.status}`];
   }],
   ["The demo receipt is labelled as a demo", async () => {
     // A complete demo link, as the app makes it (the film's own promo).
