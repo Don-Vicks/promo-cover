@@ -11,7 +11,7 @@ Customers never touch crypto. Only the shop's wallet does.
 - **Match-day promos work.** "Free if Arsenal win" fills a bar, a suya spot or an online store on a big match day, especially in football-heavy markets like Nigeria.
 - **The tail risk stops small shops.** With 100 orders at ₦5,000, a win costs ₦500,000 in refunds on one afternoon. That can wipe out a month's profit, so most shops never run the promo, or run it and hope.
 - **Big brands already solve this off-chain.** They pay prize-indemnity underwriters, or hedge on prediction markets. Forme hedged a World Cup cashback promo on Kalshi. EGOHOME covered a possible $55k payout for $2.5k. Kalshi says about 500 small businesses use it as "microinsurance".
-- **Small shops outside the US have no access.** Underwriters don't write ₦500k policies, and Kalshi is US-only.
+- **Small shops have no access.** Underwriters don't write ₦500k policies, and there's no tool that turns a shop's promo into a market position and a poster customers can check.
 
 ## 3. Users
 | User | Who | What they need |
