@@ -190,6 +190,12 @@ const Idea: React.FC = () => {
   return (
     <AbsoluteFill>
       <Center gap={50} style={{ opacity: out }}>
+        <Rise at={k(0)}>
+          <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+            <KeeperMark size={84} tile={false} />
+            <div style={{ fontSize: 76, fontWeight: 700, letterSpacing: "-0.04em", lineHeight: 1 }}>Keeper</div>
+          </div>
+        </Rise>
         <div style={{ display: "flex", alignItems: "center" }}>
           <Rise at={k(0) + 0.2}>
             <Box title="Mama Tee's" sub="the restaurant" w={420} />
