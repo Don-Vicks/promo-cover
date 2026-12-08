@@ -128,10 +128,19 @@ export default function Poster({ id }: { id: string }) {
               </div>
             )}
             <div>
-              <p className="inline-flex items-center gap-2 rounded-full bg-[#8B5CF6] px-4 py-1.5 text-lg font-bold text-white" style={{ printColorAdjust: "exact", WebkitPrintColorAdjust: "exact" }}>
-                ✓ This promo is covered
+              {/* "Covered" only once the receipt exists; the customer's scan checks it against the live cover. */}
+              {url ? (
+                <p className="inline-flex items-center gap-2 rounded-full bg-[#8B5CF6] px-4 py-1.5 text-lg font-bold text-white" style={{ printColorAdjust: "exact", WebkitPrintColorAdjust: "exact" }}>
+                  ✓ This promo is covered
+                </p>
+              ) : (
+                <p className="inline-flex items-center gap-2 rounded-full border-2 border-[#1F3D2B]/40 px-4 py-1.5 text-lg font-bold text-[#4F5C4A]">
+                  Cover pending
+                </p>
+              )}
+              <p className="mt-3 text-lg leading-snug">
+                {url ? "Scan to check the shop holds the cover. No app or wallet needed." : "The QR code to check the cover appears once the shop writes its receipt."}
               </p>
-              <p className="mt-3 text-lg leading-snug">Scan to check the refunds are funded. No app or wallet needed.</p>
               {hash && (
                 <p className="mt-3 text-base">
                   Receipt code <span className="font-mono font-semibold">{hash}</span>
