@@ -26,7 +26,7 @@ Its findings are listed below with what we changed in response.
 |---|---|---|
 | 1 | No mainnet transaction, while the README's first table said "Live on mainnet: … buy cover … claim" | The README now says plainly that no USDC has been spent and what runs with and without a wallet (`45e660a`). A real purchase is still open |
 | 2 | The live server allowed $250 per purchase while the README said $100 (a production env value) | The cap is $100 in code; the env value can only lower it (`1c6788e`, `effectiveCapUsd` in `src/lib/cover.ts`) |
-| 3 | The receipt check failed open when the position's owner or market was missing; the shop name wasn't in the memo; one position could back many receipts; coverage used the shop-chosen ₦/$ rate | `63c44e1`: a pure, fail-closed `judgeReceipt`; memo `pc2` carries the shop name and a hash the page recomputes; coverage at today's rate; shared positions split pro rata; 18 tampered fixtures (`pnpm verify:receipts`) |
+| 3 | The receipt check failed open when the position's owner or market was missing (and, found by the third review, when the rate feed was down); the shop name wasn't in the memo; one position could back many receipts; coverage used the shop-chosen ₦/$ rate | `63c44e1`: a pure, fail-closed `judgeReceipt`; memo `pc2` carries the shop name and a hash the page recomputes; coverage at today's rate; shared positions split pro rata; 18 tampered fixtures (`pnpm verify:receipts`) |
 | 4 | The demo receipt (`/p/demo?t=…`) showed "This promo is covered" for any shop name | `63c44e1`: the demo receipt has a DEMO banner and watermark and never shows a check mark |
 | 5 | The build route trusted the client's `neededContracts`, didn't tie `eventId` to `marketId` (cutoff bypass), and accepted any market | `1c6788e`: the market must be the event's full-time result market, the cutoff uses that event's kickoff, client contracts are bounded by the cap; `b19c9f6`: claims fail closed on a missing owner; `2b51517`: the builder warns about the cap in both modes |
 | 6 | The pitch script's wording on demo labels could read as hiding demo mode | Reworded: the film discloses demo mode once, on its end card, and nothing else in the recordings is changed |
@@ -61,7 +61,7 @@ A second fresh agent, with no access to the first review's notes, reviewed the r
 
 | # | Finding | What we changed |
 |---|---|---|
-| 1 | The film's customer-check scene shows the demo receipt reading "This promo is covered"; the recorder hid the demo receipt's label and can't re-record now that demo receipts never say covered | `ddabe23`: the recorder never touches the receipt page and waits for "Demo receipt" (or "This promo is covered" for a real `/p/<signature>`). 8 Dec: the film no longer shows the demo receipt page. The customer scene shows the poster and its QR code; the receipt check itself is covered by `pnpm verify` and the 21 receipt cases |
+| 1 | The film's customer-check scene shows the demo receipt reading "This promo is covered"; the recorder hid the demo receipt's label and can't re-record now that demo receipts never say covered | `ddabe23`: the recorder never touches the receipt page and waits for "Demo receipt" (or "This promo is covered" for a real `/p/<signature>`). 8 Dec: the film no longer shows the demo receipt page; the customer scene shows the demo poster instead. The third review points out the poster's own small "Demo poster: no real cover" line is also left out of the recording, so the scene is still a demo shown without its label; the film's end card is its only demo notice |
 | 2 | No on-chain evidence | Not fixed: see below |
 | 3 | The default promo (100 × ₦5,000 on a favourite) cost about $116, over the $100 cap | `3ee9aca`: the default is 25 orders (₦125,000), under the cap at any price |
 | 4 | The demo's "exact price" was Keeper's estimate, not Jupiter's | `4e60fbd`: the demo asks the same build route for Jupiter's real quote, with the System Program address as owner, so no transaction comes back to sign; the sheet says "Quoted by: Jupiter" (or labels an estimate if Jupiter didn't answer). `97deb3f`: `pnpm verify` checks this live |
@@ -78,3 +78,45 @@ A second fresh agent, with no access to the first review's notes, reviewed the r
 - **No mainnet purchase, receipt or claim yet.**
 - **No outside users yet.**
 - **Public RPC and keyless Jupiter** until keys are set.
+
+# Third blind review, 8 Dec 2026
+
+A third fresh agent reviewed the repo after the second round of fixes, with the same rules: read everything (the evidence folder last), run `pnpm verify` and eslint, probe the live API with unfunded addresses, sign nothing.
+
+## Scores it gave (before the fixes below)
+
+| Criterion | Score |
+|---|---|
+| Real user and problem | 5 |
+| Working end-to-end demo | 4 |
+| Why Solana | 4 |
+| Execution quality | 7 |
+| Wedge focus | 6.5 |
+| Track fit | 6 |
+| Overall | 5 |
+
+## Findings and what we did
+
+| # | Finding | What we changed |
+|---|---|---|
+| 1 | No mainnet transaction | Not fixed: see below |
+| 2 | The film shows the app in demo mode with its demo labels left out, and its captions describe a purchase in the present tense; the only notice is the end card | Not changed: see below |
+| 3 | The region rule cites Polymarket's list, which also lists Germany as close-only, while the server runs in Frankfurt | The README states this and why the server is there, and no longer lists Frankfurt as a safety feature (`f8e23b4`). Whether Jupiter judges server-built orders by the server's country is an open question for Jupiter |
+| 4 | With the rate feed down, the receipt check valued the cover at the shop's own ₦/$ rate, so an inflated rate passed | `0739175`: an unreadable rate is "unconfirmed"; fixture 22 covers an inflated rate with the feed down. `32ab1db`: a second rate source |
+| 5 | The poster printed "This promo is covered" before any receipt | `dd4024c`: "Cover pending" until the receipt exists |
+| 6 | The guard only covers orders Keeper builds; `/execute` relays any signed transaction | Stated in the README (`f8e23b4`) |
+| 7 | "Without trusting Keeper" and "refunds are funded" overclaimed | `edf3e61`, `f8e23b4`: the scan checks the shop holds the cover right now |
+| 8 | A well-formed made-up signature got a 200 "Still confirming" page | `c00e58f`: 404 unless Solana knows the signature; read errors say "Couldn't check right now"; `pnpm verify` tests a fake signature live |
+| 9 | Weak "why Solana": no program, the receipt is a memo judged off-chain | Not fixed |
+| 10 | No evidence of a real user | Not fixed |
+| 11 | Hiding a shared cover costs about 100 dust transactions | Already in Limits; not fixed |
+| 12 | README too long | Not changed |
+| 13 | Malformed build bodies got "Connect a wallet first"; the demo check could be fooled by a shop name | `d251fdf`, `b3d3c62` |
+
+## Not fixed
+
+- **No mainnet purchase, receipt or claim yet.**
+- **The film shows the app in demo mode without its in-app demo labels**; its end card says the app is shown in demo mode.
+- **No outside users yet.**
+- **No Solana program**: the receipt is an SPL memo checked against Jupiter's API.
+
