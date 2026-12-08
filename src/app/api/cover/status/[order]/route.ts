@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { orderStatus } from "@/lib/jupiter";
+import { isNotFound, orderStatus } from "@/lib/jupiter";
 
 export const preferredRegion = "fra1";
 
@@ -11,8 +11,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ order: 
   try {
     const s = await orderStatus(order, process.env.JUP_API_KEY);
     return NextResponse.json({ status: s.status, signature: s.latestSignature ?? null });
-  } catch {
-    // Straight after submission Jupiter may have no history for the order yet.
-    return NextResponse.json({ status: "pending", signature: null });
+  } catch (e) {
+    // Straight after submission Jupiter may have no history for the order yet; any other failure is an error.
+    if (isNotFound(e)) return NextResponse.json({ status: "pending", signature: null });
+    return NextResponse.json({ error: "Couldn't read the order's status." }, { status: 502 });
   }
 }
