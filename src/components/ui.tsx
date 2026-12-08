@@ -520,25 +520,6 @@ export function Form({ form, onHero, className }: { form?: string | null; onHero
   );
 }
 
-/** Home · draw · away chances as one bar. Neutral tones: purple is kept for "covered". */
-export function ChanceBar({ chances, className }: { chances: number[]; className?: string }) {
-  const tones = ["bg-primary", "bg-muted/45", "bg-muted/75"];
-  return (
-    <div className={className}>
-      <div className="flex h-1.5 gap-0.5 overflow-hidden rounded-full">
-        {chances.map((c, i) => (
-          <span key={i} className={tones[i] ?? "bg-muted"} style={{ flex: Math.max(c, 1) }} />
-        ))}
-      </div>
-      <div className="mt-1 flex justify-between text-[10.5px] tabular-nums text-muted">
-        {chances.map((c, i) => (
-          <span key={i}>{c}%</span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 /** Single-select filter pills (league filter). */
 export function Pills<T extends string>({ options, value, onChange }: { options: { id: T; label: string }[]; value: T; onChange: (v: T) => void }) {
   return (
