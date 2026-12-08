@@ -8,12 +8,14 @@ export const preferredRegion = "fra1";
 export async function POST(req: Request) {
   if (buyingBlocked(req.headers)) return NextResponse.json({ error: BLOCKED_MESSAGE }, { status: 451 });
   const body = (await req.json().catch(() => null)) as { signedTransaction?: string; context?: unknown } | null;
-  if (!body?.signedTransaction || !/^[A-Za-z0-9+/=]+$/.test(body.signedTransaction)) {
+  const tx = body?.signedTransaction;
+  // A signed Solana transaction is at most 1,232 bytes: about 1,650 characters of base64.
+  if (typeof tx !== "string" || tx.length > 2_000 || !/^[A-Za-z0-9+/=]+$/.test(tx)) {
     return NextResponse.json({ error: "Missing signed transaction." }, { status: 400 });
   }
   try {
     const r = await executeSigned(
-      { signedTransaction: body.signedTransaction, ...(body.context ? { context: body.context } : {}) },
+      { signedTransaction: tx, ...(body?.context ? { context: body.context } : {}) },
       process.env.JUP_API_KEY,
     );
     if (r.error) return NextResponse.json({ error: r.error, signature: r.signature ?? null }, { status: 502 });
