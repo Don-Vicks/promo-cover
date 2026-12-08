@@ -25,7 +25,7 @@ Built for the Solana **Perps & Prediction Markets** hackathon. Every line of cod
 | **Real user and problem?** | A neighbourhood bar or viewing centre that already runs informal "if Arsenal win" promos with no insurance, and can't afford to pay out if Arsenal do win. |
 | **Working end-to-end demo?** | The whole flow runs in the browser with no wallet, on live mainnet prices: set up a promo, see the worst case, get Jupiter's exact price, cover, receipt, poster, tickets, full time, payout and refund list. With a wallet, the app builds the real Jupiter order on mainnet. **No real USDC has been spent yet**: see [What's proven](#whats-proven-and-what-isnt-yet). |
 | **Why Solana?** | The shop keeps its own money: the order, the position, the USDC payout and the public receipt are all on Solana, signed by the shop's wallet, and any phone can check the receipt. What isn't on Solana: the liquidity is Polymarket's, routed by Jupiter, and Polymarket decides the result. World, the Solana-native market inside Phantom, is the venue we'd add next. |
-| **Quality of execution?** | A server guard that ties every order to the match's result market, the kickoff cutoff and a $100 cap; a receipt check that fails closed and is tested against 21 receipt cases; an honest "Should you cover?" verdict; "Open in Phantom / Solflare" on phones; 103 tests, CI, and `pnpm verify` to check every claim. |
+| **Quality of execution?** | A server guard on every order Keeper builds: the match's result market, the kickoff cutoff and a $100 cap. A receipt check that fails closed on any unreadable fact, today's ₦/$ rate included, tested against 22 receipt cases; an honest "Should you cover?" verdict; "Open in Phantom / Solflare" on phones; 104 tests, CI, and `pnpm verify` to check every claim. |
 
 ## Test it in five minutes
 
@@ -55,7 +55,7 @@ Open https://keepercover.vercel.app in a browser with Phantom or Solflare, or ta
 ```bash
 git clone https://github.com/Don-Vicks/promo-cover && cd promo-cover
 pnpm install
-pnpm verify    # typecheck, 103 tests, 21 receipt cases, then the live claim checks below
+pnpm verify    # typecheck, 104 tests, 22 receipt cases, then the live claim checks below
 pnpm dev       # http://localhost:3000, no keys needed
 ```
 
@@ -65,7 +65,7 @@ pnpm dev       # http://localhost:3000, no keys needed
 
 | Claim | Check | Expected |
 |---|---|---|
-| A forged or tampered receipt never shows "covered" | `pnpm verify:receipts`: 21 cases in `fixtures/receipts/`. 3 honest receipts must show covered; 18 must not: wrong or missing owner, market or side, a side market, a wrong kickoff, too little cover, an inflated ₦/$ rate, a shared cover, an edited memo, a demo link, and every unreadable fact | `21/21 fixtures match.` |
+| A forged or tampered receipt never shows "covered" | `pnpm verify:receipts`: 22 cases in `fixtures/receipts/`. 3 honest receipts must show covered; 19 must not: wrong or missing owner, market or side, a side market, a wrong kickoff, too little cover, an inflated ₦/$ rate (with the rate feed up or down), a shared cover, an edited memo, a demo link, and every unreadable fact | `22/22 fixtures match.` |
 | The server builds no order without a wallet | `curl -s -X POST https://keepercover.vercel.app/api/cover/build -H 'content-type: application/json' -d '{}'` | `"Connect a wallet first."` |
 | One promo's cover is capped at $100 | the same, with `{"ownerPubkey":"11111111111111111111111111111111","eventId":"x-event","marketId":"x-market","depositUsd":101,"neededContracts":100}` | `"Cover is limited to $100 per promo during the beta."` |
 | Only the match's own result market can be bought | `pnpm test` (`src/lib/guard.test.ts`: decoy market, another match's eventId, cutoff, client-sent contracts) | `ℹ fail 0` |
@@ -85,7 +85,7 @@ Buying cover is paying the market a fixed amount now, for one promise: **"If Ars
 
 Under the hood: each "Arsenal win · Yes" share on Jupiter's prediction market pays $1 if Arsenal win. Keeper turns the shop's worst case into dollars (₦500,000 ≈ $367), buys that many shares at Jupiter's exact price from the shop's own wallet, and refuses to buy more than the promo can cost. The shares stay in the shop's wallet; the winnings land there too.
 
-**Where it works:** wherever Jupiter's prediction markets take buyers. Polymarket, whose liquidity Jupiter routes to, lists the UK as close-only and does not list Nigeria ([geoblock list](https://docs.polymarket.com/api-reference/geoblock), checked 7 Dec 2026). Keeper blocks buying from the US, South Korea, Australia and the UK, so the live example is Lagos.
+**Where it works:** wherever Jupiter's prediction markets take buyers. Polymarket, whose liquidity Jupiter routes to, lists the UK and several EU countries (Germany and France among them) as close-only and does not list Nigeria ([geoblock list](https://docs.polymarket.com/api-reference/geoblock), checked 8 Dec 2026). Keeper blocks buying from the US, South Korea, Australia and the UK, so the live example is Lagos.
 
 **When cover is worth it, and when it isn't.** Cover never lowers the expected cost; it removes the swing. It fits rare results with a big headline (the underdog, a draw). For the favourite, cover costs about as much as giving the promo away, and Keeper says so: "Cover isn't worth it here. Pick a less likely result, or run a plain discount."
 
@@ -131,7 +131,7 @@ Everything up to signing runs on live mainnet data: the matches, the prices and 
 - **Fees that fit a small shop.** A cover is $5 to $100. Solana's network fees for the buy, the receipt and the claim come to a fraction of a cent, so even a $5 cover is worth buying. The market's own trading fee is separate and shown in Jupiter's quote before signing (for example $1.53 on a $29.28 cover).
 - **The market is already there.** The Jupiter Prediction API brings Polymarket's football liquidity to Solana. Orders are Solana transactions and the cover is an on-chain position the shop owns. No new program, no new token, no liquidity to bootstrap.
 - **The shop keeps custody.** The shop signs every buy and claim in its own wallet, and the USDC payout lands there. Keeper never holds funds or keys.
-- **A promise anyone can check.** The receipt is an SPL Memo signed by the wallet that holds the cover. A customer's phone can confirm the promo is really covered, on Solscan or the receipt page, without trusting the shop or Keeper.
+- **A promise anyone can check.** The receipt is an SPL Memo signed by the wallet that holds the cover. The receipt page shows a customer that the shop holds that cover right now, read from Solana and Jupiter. The memo and the position are public, so anyone can check them by hand on Solscan instead of trusting the page.
 
 ## Built during the hackathon
 
@@ -144,7 +144,7 @@ All of it, from the first commit on 4 Dec:
 - Printable A4 poster with the QR code.
 - Result screen: claim, refund list with CSV, net-cost summary.
 - Safety: spending cap, region block, snapshot fallback, low-SOL warning.
-- 103 tests, 21 receipt fixtures, CI, and `pnpm verify`.
+- 104 tests, 22 receipt fixtures, CI, and `pnpm verify`.
 
 ### Open-source and services used
 
@@ -167,10 +167,10 @@ All of it, from the first commit on 4 Dec:
 | On-chain receipt (SPL Memo) with QR code, and the public `/p/[signature]` page | ✅ built · covered view checked once a real receipt exists |
 | Printable A4 poster | ✅ |
 | Result screen: claim, refund list with CSV, net cost | ✅ built · claim checked once a real cover settles |
-| Safety: hedge-only guard tied to the match's market, $100 cap, server-side cutoff, server in Frankfurt, no buying from US/KR/AU/UK, low-SOL warning | ✅ |
+| Safety: hedge-only guard tied to the match's market, $100 cap, server-side cutoff, no buying from US/KR/AU/UK, low-SOL warning | ✅ |
 | Snapshot fallback when live prices are unavailable | ✅ |
-| Receipt check: fail-closed verdict; market and kickoff checked against the match; shop name and hash on the page; today's rate; shared covers; 21 receipt cases | ✅ `pnpm verify:receipts` |
-| Tests: market matching on a real fixture, quote and fee maths, top-ups, server guard, phase, receipt format and verdicts, result states, refund CSV, fallback, region, cover verdict, tickets, wallet links | ✅ 103/103, in CI |
+| Receipt check: fail-closed verdict; market and kickoff checked against the match; shop name and hash on the page; today's rate; shared covers; 22 receipt cases | ✅ `pnpm verify:receipts` |
+| Tests: market matching on a real fixture, quote and fee maths, top-ups, server guard, phase, receipt format and verdicts, result states, refund CSV, fallback, region, cover verdict, tickets, wallet links | ✅ 104/104, in CI |
 
 Product requirements: [docs/PRD.md](docs/PRD.md). Research on real promos: [docs/RESEARCH-promos.md](docs/RESEARCH-promos.md).
 
@@ -179,7 +179,8 @@ Product requirements: [docs/PRD.md](docs/PRD.md). Research on real promos: [docs
 - **Hedge only.** Cover is sized to the promo's cap. The server ([`src/lib/guard.ts`](src/lib/guard.ts)) refuses an order unless the market is one of that match's full-time result markets and is open; refuses below $5 or above $100; refuses when the promo's contracts at the live price exceed the cap; and after Jupiter's preview, refuses if the position would pay more than the promo can cost (beyond what the $5 minimum forces). What it can't check: the server keeps no promo record, so the contract count comes from the shop's browser and is bounded, not verified.
 - **Non-custodial.** The shop signs every transaction. Keeper never holds keys or funds.
 - **Cutoff on the server.** No cover within 30 minutes of kickoff, using the kickoff of the market's own match from Jupiter, not the browser.
-- **Why the server runs in Frankfurt (`fra1`).** Vercel's default region is in the US, where Jupiter refuses every order whatever the shop's location. So the routes run in Frankfurt, and Keeper applies the region rule to the shop's own country instead (Vercel's `x-vercel-ip-country`): buying is blocked from the US, South Korea, Australia and the UK.
+- **Why the server runs in Frankfurt (`fra1`).** Keeper's server asks Jupiter for quotes and builds the shop's order; Vercel's default region is in the US, where Jupiter refuses every request. So the routes run in Frankfurt, and Keeper applies the region rule to the shop's own country (Vercel's `x-vercel-ip-country`, which a client can't override): buying is blocked from the US, South Korea, Australia and the UK. The server never holds funds or positions; the shop's own wallet signs and owns the cover. Germany is on Polymarket's close-only list, so whether Jupiter treats server-built orders by the server's country or the buyer's is an open question for Jupiter; we haven't had an answer yet.
+- **The guard covers orders Keeper builds.** `/api/cover/execute` sends a signed order to Jupiter without re-checking it against the build, and anyone can call Jupiter directly. The guard protects shops that use Keeper; it doesn't police the market.
 - **Private by default.** Customer names and phone numbers stay in the shop's browser. They are never written on-chain or sent to a server.
 
 ## Run it
