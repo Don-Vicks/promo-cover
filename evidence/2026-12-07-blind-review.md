@@ -105,7 +105,7 @@ A third fresh agent reviewed the repo after the second round of fixes, with the 
 | 4 | With the rate feed down, the receipt check valued the cover at the shop's own ₦/$ rate, so an inflated rate passed | `0739175`: an unreadable rate is "unconfirmed"; fixture 22 covers an inflated rate with the feed down. `32ab1db`: a second rate source |
 | 5 | The poster printed "This promo is covered" before any receipt | `dd4024c`: "Cover pending" until the receipt exists |
 | 6 | The guard only covers orders Keeper builds; `/execute` relays any signed transaction | Stated in the README (`f8e23b4`) |
-| 7 | "Without trusting Keeper" and "refunds are funded" overclaimed | `edf3e61`, `f8e23b4`: the scan checks the shop holds the cover right now |
+| 7 | "Without trusting Keeper" and "refunds are funded" overclaimed | `edf3e61`, `f8e23b4`: the app and README now say the scan checks the shop holds the cover right now. The film, rendered before this change, still shows the old poster line "Scan to check the refunds are funded" |
 | 8 | A well-formed made-up signature got a 200 "Still confirming" page | `c00e58f`: 404 unless Solana knows the signature; read errors say "Couldn't check right now"; `pnpm verify` tests a fake signature live |
 | 9 | Weak "why Solana": no program, the receipt is a memo judged off-chain | Not fixed |
 | 10 | No evidence of a real user | Not fixed |
@@ -119,4 +119,44 @@ A third fresh agent reviewed the repo after the second round of fixes, with the 
 - **The film shows the app in demo mode without its in-app demo labels**; its end card says the app is shown in demo mode.
 - **No outside users yet.**
 - **No Solana program**: the receipt is an SPL memo checked against Jupiter's API.
+
+# Fourth blind review, 8 Dec 2026
+
+A fourth fresh agent reviewed the repo after the third round of fixes, same rules. The film was left as it is by the owner's choice.
+
+## Scores it gave (before the fixes below)
+
+| Criterion | Score |
+|---|---|
+| Real user and problem | 5 |
+| Working end-to-end demo | 4 |
+| Why Solana | 4 |
+| Execution quality | 7 |
+| Wedge focus | 5.5 |
+| Track fit | 6 |
+| Overall | 5 |
+
+## Findings and what we did
+
+| # | Finding | What we changed |
+|---|---|---|
+| 1 | No mainnet transaction | Not fixed |
+| 2 | The film's customer scene shows a demo poster as covered, with the retracted "refunds are funded" line | Not changed (owner's choice); stated above |
+| 3 | The README's lead example ("If Arsenal win", a 62% favourite, ₦500,000) is a cover the server refuses over the $100 cap | `3b12adb`: the README uses the film's example, Chelsea away at Man City (about 18%), and states what the cap allows |
+| 4 | "Checks on-chain", "check by hand on Solscan" and the hash's "verified" label were stronger than the code | `092e112`: checked against Jupiter's record of the cover; the hash "matches the terms" |
+| 5 | The README said 3 honest fixtures; 2 expect covered | `86dbafa` |
+| 6 | The region list blocks the UK but not other countries on Polymarket's close-only list | Not changed; the README states the list and the open question |
+| 7 | `/execute` accepted a number as the transaction | `d1be881`; the server not knowing the promo is now in Limits (`c7f6efa`) |
+| 8 | The demo hid the saved-prices notice | `902f8c5` |
+| 9 | Payout timing, rescheduled matches | In Limits (`c7f6efa`) |
+| 10 | Keyless Jupiter and public RPC | Not fixed: needs keys |
+| 11 | Internal notes in the PRD, stale pointers, an unused component; an 88-character run of 1s got "Couldn't check"; `/status` hid errors | `a7359f5`, `f3cfb58`, `8bfdcf3`, `b0d01f4` |
+
+## Not fixed
+
+- **No mainnet purchase, receipt or claim yet.**
+- **The film shows the app in demo mode without its in-app demo labels**, and its poster shows the old "refunds are funded" line; its end card says the app is shown in demo mode.
+- **No outside users yet.**
+- **No Solana program**: the receipt is an SPL memo checked against Jupiter's API.
+- **Public RPC and keyless Jupiter.**
 
