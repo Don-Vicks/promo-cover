@@ -1,123 +1,119 @@
 1
-00:00:00,000 --> 00:00:01,000
-...
-
-2
 00:00:00,500 --> 00:00:03,000
 Imagine you own a restaurant in Lagos,
 
-3
+2
 00:00:03,000 --> 00:00:05,500
 or a sports bar in Madrid.
 
-4
+3
 00:00:05,500 --> 00:00:09,000
 You run a promo: if Chelsea win, orders are free.
 
-5
+4
 00:00:09,000 --> 00:00:10,500
 It fills the place.
 
-6
+5
 00:00:10,500 --> 00:00:13,000
 But what happens when Chelsea actually win?
 
-7
+6
 00:00:13,000 --> 00:00:16,000
 For Mama Tee's, a hundred orders at ₦5,000
 
-8
+7
 00:00:16,000 --> 00:00:18,000
 is ₦500,000. In one night.
 
-9
+8
 00:00:18,000 --> 00:00:22,000
 For the bar in Madrid, same story, in euros.
 
-10
+9
 00:00:22,500 --> 00:00:24,000
 That's where Keeper comes in.
 
-11
+10
 00:00:24,000 --> 00:00:27,000
 Before kickoff, she buys cover on Jupiter's market.
 
-12
+11
 00:00:27,000 --> 00:00:29,500
 If Chelsea win, the market pays ₦500,733.
 
-13
+12
 00:00:29,500 --> 00:00:33,000
 If not, the cover expires. She had a full house.
 
-14
+13
 00:00:33,000 --> 00:00:36,000
 Her worst case: ₦95,343. Not ₦500,000.
 
-15
+14
 00:00:36,500 --> 00:00:38,500
 She picks the match: Chelsea win.
 
-16
+15
 00:00:38,500 --> 00:00:41,500
 Winners get a voucher; orders from ₦3,000 count.
 
-17
+16
 00:00:41,500 --> 00:00:43,500
 Jupiter gives the exact price.
 
-18
+17
 00:00:43,500 --> 00:00:46,000
 She pays from her own wallet.
 
-19
+18
 00:00:46,000 --> 00:00:48,000
 Covered, before kickoff.
 
-20
+19
 00:00:48,500 --> 00:00:51,500
 Amaka scans the poster: covered. No app, no wallet.
 
-21
+20
 00:00:51,500 --> 00:00:55,000
 Her order gets a ticket, one of a hundred.
 
-22
+21
 00:00:55,000 --> 00:00:58,000
 Her name never goes on-chain.
 
-23
+22
 00:00:58,500 --> 00:01:00,000
 Full time. Chelsea win.
 
-24
+23
 00:01:00,000 --> 00:01:03,000
 Amaka's ticket is a ₦5,000 voucher, good once.
 
-25
+24
 00:01:03,000 --> 00:01:06,000
 The market paid for every voucher.
 
-26
+25
 00:01:06,300 --> 00:01:09,200
 Prize insurance for a promo costs hundreds of dollars.
 
-27
+26
 00:01:09,200 --> 00:01:12,000
 Cover on Solana starts at five dollars.
 
-28
+27
 00:01:12,500 --> 00:01:15,500
 Big businesses like Jordan's and Mattress Mack do this.
 
-29
+28
 00:01:15,500 --> 00:01:17,500
 Why only the big players?
 
-30
+29
 00:01:17,500 --> 00:01:22,000
 Now a restaurant in Lagos or a bar in Madrid can too.
 
-31
+30
 00:01:22,000 --> 00:01:26,000
 Keeper. Prediction-market cover for match-day promos.
