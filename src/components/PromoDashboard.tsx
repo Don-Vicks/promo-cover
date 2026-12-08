@@ -810,7 +810,7 @@ function guideText(
     case "receipt":
       return {
         title: "Give customers a receipt",
-        body: "Save the promo’s terms publicly on Solana, so anyone can check the refunds are funded. It costs a tiny network fee.",
+        body: "Save the promo’s terms publicly on Solana, so anyone can check the shop holds the cover. It costs a tiny network fee.",
       };
     case "poster":
       return { title: "Print your poster", body: "It has the promo terms and a QR code customers scan to check the cover. Put it on your counter." };

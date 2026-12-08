@@ -331,7 +331,7 @@ export default async function Landing() {
               </div>
               <div>
                 <p className="inline-flex rounded-full bg-[#8B5CF6] px-3 py-1 text-[13px] font-bold text-white">✓ This promo is covered</p>
-                <p className="mt-2 text-[13px] leading-snug">Scan to check the refunds are funded.</p>
+                <p className="mt-2 text-[13px] leading-snug">Scan to check the shop holds the cover.</p>
               </div>
             </div>
           </div>
