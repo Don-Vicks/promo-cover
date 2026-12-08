@@ -1,10 +1,10 @@
 # Keeper: guide for coding agents
 
-A shop runs a match-day promo ("free if Arsenal win") and caps its worst case by buying the same outcome on Jupiter's prediction market from its own wallet. Built for the Solana Perps & Prediction Markets hackathon (closes **Tue 8 Dec 2026, 22:00 WAT**).
+A shop runs a match-day promo ("free if Chelsea win") and caps its worst case by buying the same outcome on Jupiter's prediction market from its own wallet. Built for the Solana Perps & Prediction Markets hackathon (closes **Tue 8 Dec 2026, 22:00 WAT**).
 
 **Start here:** [README.md](README.md) (what it is and how to run it), [docs/PRD.md](docs/PRD.md) (product spec), [docs/RESEARCH-promos.md](docs/RESEARCH-promos.md) (sources), [docs/pitch-script.md](docs/pitch-script.md) (video).
 
-**Status:** the app is live at https://keepercover.vercel.app on Solana mainnet. The README's "Proof" and "Status" sections are the source of truth for what has run with real money. Demo mode (`/new?demo=1`) runs the whole flow on live mainnet prices with no wallet.
+**Status:** the app is live at https://keepercover.vercel.app on Solana mainnet. The README's "What's proven" and "Status" sections are the source of truth for what has run with real money. Demo mode (`/new?demo=1`) runs the whole flow on live mainnet prices with no wallet.
 
 ## Hard rules
 

@@ -315,10 +315,9 @@ No program of our own: the money moves through code already live on mainnet. Our
 
 ## 11. Success metrics
 **Hackathon (by 8 Dec)**
-- The flow up to signing works on the deployed app with live mainnet prices and a real Jupiter order build: quote → exact price → wallet prompt. No spend needed.
-- **If Victor approves a purchase (D1):** at least one cover bought and settled on mainnet, with Solscan links (claimed if the outcome happened).
-- At least one real promo with real customers (D2: Victor's own, or a vendor's).
-- The demo video shows quote → buy → receipt → result, and says plainly which steps ran with real money.
+- Met: the flow up to signing works on the deployed app with live mainnet prices and a real Jupiter order build: quote → exact price → wallet prompt.
+- Met: the no-wallet demo runs the whole promo on live prices, and `pnpm verify` checks the README's claims live.
+- Not met before submission: a cover bought and settled on mainnet (D1), and a real promo with real customers (D2).
 
 **Product (after)**
 - Activation: share of shops who get a quote and then buy cover.
@@ -337,24 +336,23 @@ No program of our own: the money moves through code already live on mainnet. Our
 | Cover is expensive on favourites. | Medium | Make-it-cheaper panel, break-even line. |
 | Fill fails or partly fills near kickoff. | Medium | 30-minute cutoff, status polling, read the position after every buy, top-up. |
 | Polymarket's terms for users in Nigeria are unclear. | Medium | Open question; disclose. |
-| **No real purchase before submission** (D1 stays "not yet"). | High for the "working end-to-end demo" score | Everything up to signing is real and shown. The video says the purchase hasn't run with money. Fill, memo and claim paths are unit-tested against the documented shapes. |
-| **Settlement timing.** In the 4 Dec snapshot, the last EPL matches before submission are on Sun 6 Dec; Tuesday's UCL games kick off at 18:45 WAT, after the 18:00 target. | High for showing a result and claim | A purchase has to be on a Saturday or Sunday match to show a result before Tuesday. |
+| **No real purchase before submission** (D1). | High for the "working end-to-end demo" score | Everything up to signing is real, and the README says plainly that no USDC has been spent. The film's end card says the app is shown in demo mode. Fill, memo and claim paths are unit-tested against the documented shapes. |
 | Public RPC limits for memo, claim and `/p/` reads. | Medium | `RPC_URL` for a dedicated endpoint (D7); `/p/` cached for 60 s. |
 
 ## 13. Open questions and decisions
 | # | Question | Owner | Status |
 |---|---|---|---|
-| D1 | When do we spend real USDC on the first mainnet cover? One real purchase would prove buy → claim end to end on mainnet; everything up to signing is built and runs today, and demo mode shows the rest without spending. | Victor | **Open. Not approved. No spend is scheduled.** |
-| D2 | Who runs Sunday's live promo (Spurs v Arsenal, 6 Dec, 17:30 WAT): Victor himself, or a vendor he knows? With Victor, he is the shop and his wallet is the shop's wallet, which is the simplest honest story. With a vendor, the user is more real; but if Victor pays for the cover from his own wallet, the cover isn't in the shop's wallet, and the video must say so. Either way the promo can run without cover if D1 stays "not yet"; the app then shows the worst case the shop chose to carry. | Victor | Closed: no live promo ran on 6 Dec. |
+| D1 | When do we spend real USDC on the first mainnet cover? One real purchase would prove buy → claim end to end on mainnet; everything up to signing is built and runs today, and demo mode shows the rest without spending. | Owner | Open: no purchase before submission. |
+| D2 | Run a live promo with a real shop during the hackathon? | Owner | Closed: none ran before submission; it's the first pilot step. |
 | D3 | Store promos and orders server-side (database) or keep them in the browser plus on-chain memo for the hackathon? | Us | Proposal: memo + browser for the hackathon, database later |
-| D4 | Service fee for the product (not the hackathon)? | Victor | Later |
+| D4 | Service fee for the product (not the hackathon)? | Owner | Later |
 | D5 | Add World (inside Phantom) as a second market source once it has a public API? | Us | Later |
 | D6 | Polymarket's terms behind Jupiter for Nigerian users. | Us | Open |
-| D7 | Get a Jupiter API key and a dedicated RPC endpoint? Both need an account in Victor's name. | Victor | Open. Not needed for the demo; useful before a `/p/` link goes on a real poster. |
+| D7 | Get a Jupiter API key and a dedicated RPC endpoint? | Owner | Open. Not needed for the demo; needed before a `/p/` link goes on a real poster. |
 
 ## 14. Release plan
 | Release | Scope | When |
 |---|---|---|
-| **Hackathon (v0.1)** | Q1–Q7, B1–B8, S1–S2 (P0), plus R1–R2, O1–O3, S3–S4 (P1) where time allows. One real promo. One real mainnet cover **if D1 is approved**. | Submit Tue 8 Dec, 18:00 WAT |
+| **Hackathon (v0.1)** | Q1–Q7, B1–B8, S1–S2 (P0), plus R1–R2, O1–O3, S3–S4 (P1) where time allows. A real promo and a mainnet cover were planned; neither happened before submission. | Tue 8 Dec (closes 22:00 WAT) |
 | **Pilot (v0.2)** | 5–10 Lagos shops over a weekend of matches. Server-side records, printable poster, CSV refunds, several promos per market. | After judging |
 | **v1** | More outcomes (win by 2+, both teams score), more leagues, multi-outlet promos, naira on-ramp partner, service fee. | 2027 |
