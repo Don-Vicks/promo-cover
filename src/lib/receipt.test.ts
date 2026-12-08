@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { judgeFixture, judgeReceipt, matchFacts, REASON_TEXT, type Fixture } from "./verdict.ts";
 import type { PredictionEvent } from "./jupiter.ts";
-import { parseMemo } from "./promo.ts";
+import { isSignature, parseMemo } from "./promo.ts";
 
 const dir = new URL("../../fixtures/receipts/", import.meta.url);
 const fixtures: Fixture[] = readdirSync(dir)
@@ -73,4 +73,11 @@ test("a receipt's market must be one of its match's full-time results, at the ma
   assert.equal(m?.kickoff, Number(ev.beginAt));
   assert.ok(!m?.marketIds.includes("POLY-7393245"), "the same-titled decoy is not a result market");
   assert.equal(matchFacts({ ...ev, markets: [] }), null);
+});
+
+test("a receipt id must be base58 that decodes to a 64-byte signature", () => {
+  assert.equal(isSignature("5PZmb9t9tWVLJmQE9NEKYUg5umYBUzQ8UoXtZy2dnHFMBKZgEYTAA5BqJgruCyvwqx7FzPyfovriYRQDVVFk6X64"), true);
+  assert.equal(isSignature("1".repeat(88)), false);
+  assert.equal(isSignature("z".repeat(88)), false);
+  assert.equal(isSignature("not-a-signature"), false);
 });

@@ -246,3 +246,18 @@ export function coverage(terms: { r: number; n: number; x: number }, contractsMi
   const coveredNgn = Math.round(contracts * terms.x);
   return { capNgn, coveredNgn, contracts, payoutUsd: contracts, full: coveredNgn >= capNgn };
 }
+
+const SIG = /^[1-9A-HJ-NP-Za-km-z]{80,90}$/;
+const B58_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+
+/** A transaction signature: base58 that decodes to exactly 64 bytes. */
+export function isSignature(id: string): boolean {
+  if (!SIG.test(id)) return false;
+  const [zero, base, byte] = [BigInt(0), BigInt(58), BigInt(8)];
+  let n = zero;
+  for (const c of id) n = n * base + BigInt(B58_ALPHABET.indexOf(c));
+  let bytes = 0;
+  for (; n > zero; n >>= byte) bytes++;
+  const zeros = id.length - id.replace(/^1+/, "").length; // each leading "1" is a zero byte
+  return bytes + zeros === 64;
+}

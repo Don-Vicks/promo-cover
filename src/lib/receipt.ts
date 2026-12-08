@@ -6,7 +6,7 @@
 import { Connection, PublicKey, type ParsedTransactionWithMeta } from "@solana/web3.js";
 import { getEvent, getMarket, getPosition, isNotFound, type Market } from "./jupiter";
 import { ngnPerUsd } from "./fx";
-import { MEMO_PROGRAM_ID, MEMO_TAG, parseMemo, type MemoTerms } from "./promo";
+import { isSignature, MEMO_PROGRAM_ID, MEMO_TAG, parseMemo, type MemoTerms } from "./promo";
 import { judgeReceipt, matchFacts, type Judgement, type MatchFacts } from "./verdict";
 
 export type ReceiptView =
@@ -22,16 +22,12 @@ export type ReceiptView =
       market: Pick<Market, "title" | "status" | "result" | "rulesPrimary"> | null;
     };
 
-const SIG = /^[1-9A-HJ-NP-Za-km-z]{80,90}$/;
 /** How many of the signer's latest transactions are searched for other receipts on the same cover. */
 export const HISTORY_WINDOW = 100;
 /** Most candidate receipts fetched in full; more than this and the cover can't be confirmed. */
 const MAX_CANDIDATES = 20;
 const TIMEOUT_MS = 8_000;
 
-export function isSignature(id: string): boolean {
-  return SIG.test(id);
-}
 
 function within<T>(p: Promise<T>, ms = TIMEOUT_MS): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
