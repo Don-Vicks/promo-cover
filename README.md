@@ -25,7 +25,7 @@ Built for the Solana **Perps & Prediction Markets** hackathon. Every line of cod
 | **Real user and problem?** | A neighbourhood bar or viewing centre that already runs informal "if Chelsea win" promos with no insurance, and can't afford to pay out if Chelsea do win. |
 | **Working end-to-end demo?** | The whole flow runs in the browser with no wallet, on live mainnet prices: set up a promo, see the worst case, get Jupiter's exact price, cover, receipt, poster, tickets, full time, payout and refund list. With a wallet, the app builds the real Jupiter order on mainnet. **No real USDC has been spent yet**: see [What's proven](#whats-proven-and-what-isnt-yet). |
 | **Why Solana?** | The shop keeps its own money: the order, the position, the USDC payout and the public receipt are all on Solana, signed by the shop's wallet, and any phone can check the receipt. What isn't on Solana: the liquidity is Polymarket's, routed by Jupiter, and Polymarket decides the result. World, the Solana-native market inside Phantom, is the venue we'd add next. |
-| **Quality of execution?** | A server guard on every order Keeper builds: the match's result market, the kickoff cutoff and a $100 cap. A receipt check that fails closed on any unreadable fact, today's ₦/$ rate included, tested against 22 receipt cases; an honest "Should you cover?" verdict; "Open in Phantom / Solflare" on phones; 104 tests, CI, and `pnpm verify` to check every claim. |
+| **Quality of execution?** | A server guard on every order Keeper builds: the match's result market, the kickoff cutoff and a $100 cap. A receipt check that fails closed on any unreadable fact, today's ₦/$ rate included, tested against 22 receipt cases; an honest "Should you cover?" verdict; "Open in Phantom / Solflare" on phones; 105 tests, CI, and `pnpm verify` to check every claim. |
 
 ## Test it in five minutes
 
@@ -55,7 +55,7 @@ Open https://keepercover.vercel.app in a browser with Phantom or Solflare, or ta
 ```bash
 git clone https://github.com/Don-Vicks/promo-cover && cd promo-cover
 pnpm install
-pnpm verify    # typecheck, 104 tests, 22 receipt cases, then the live claim checks below
+pnpm verify    # typecheck, 105 tests, 22 receipt cases, then the live claim checks below
 pnpm dev       # http://localhost:3000, no keys needed
 ```
 
@@ -144,7 +144,7 @@ All of it, from the first commit on 4 Dec:
 - Printable A4 poster with the QR code.
 - Result screen: claim, refund list with CSV, net-cost summary.
 - Safety: spending cap, region block, snapshot fallback, low-SOL warning.
-- 104 tests, 22 receipt fixtures, CI, and `pnpm verify`.
+- 105 tests, 22 receipt fixtures, CI, and `pnpm verify`.
 
 ### Open-source and services used
 
@@ -170,7 +170,7 @@ All of it, from the first commit on 4 Dec:
 | Safety: hedge-only guard tied to the match's market, $100 cap, server-side cutoff, no buying from US/KR/AU/UK, low-SOL warning | ✅ |
 | Snapshot fallback when live prices are unavailable | ✅ |
 | Receipt check: fail-closed verdict; market and kickoff checked against the match; shop name and hash on the page; today's rate; shared covers; 22 receipt cases | ✅ `pnpm verify:receipts` |
-| Tests: market matching on a real fixture, quote and fee maths, top-ups, server guard, phase, receipt format and verdicts, result states, refund CSV, fallback, region, cover verdict, tickets, wallet links | ✅ 104/104, in CI |
+| Tests: market matching on a real fixture, quote and fee maths, top-ups, server guard, phase, receipt format and verdicts, result states, refund CSV, fallback, region, cover verdict, tickets, wallet links | ✅ 105/105, in CI |
 
 Product requirements: [docs/PRD.md](docs/PRD.md). Research on real promos: [docs/RESEARCH-promos.md](docs/RESEARCH-promos.md).
 
