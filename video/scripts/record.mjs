@@ -345,6 +345,7 @@ try {
   // On desktop "Next" sits under the whole match list: the film cuts to step 2 (scene 2.5 s on, times below are from the cut).
   await p.clickText("Next", "button");
   await p.waitFor("Your worst case");
+  await p.fillLabel("Most orders", "100"); // the film's promo: 100 orders (the app's default is 25)
   await sleep(1800);
   c = new Clip(p, "builder", DESKTOP);
   await c.start(1010, 600);

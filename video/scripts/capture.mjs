@@ -59,6 +59,7 @@ try {
   facts.chips = await p.eval("[...document.querySelectorAll('button')].map(b=>b.innerText.replace(/\\s+/g,' ')).filter(t=>/cover ₦/.test(t))");
   await p.clickText("Next", "button");
   await p.waitFor("Your worst case");
+  await p.fillLabel("Most orders", "100"); // the film's promo: 100 orders (the app's default is 25)
   await p.scrollTo(0);
   await p.fill("Mama", "Mama Tee’s, Yaba");
   await p.scrollTo(0);
