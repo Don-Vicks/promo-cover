@@ -86,8 +86,9 @@ const live = [
     // A complete demo link, as the app makes it (the film's own promo).
     const r = await fetch(`${BASE}/p/demo?t=${DEMO_TOKEN}`);
     const html = await r.text();
-    const ok = r.status === 200 && html.includes("Demo receipt") && !html.includes("This promo is covered");
-    return [ok, `${r.status}, ${html.includes("Demo receipt") ? "says Demo receipt" : "no demo label"}`];
+    // The banner and headline are the page's own; a demo link's shop name is free text, so it isn't trusted here.
+    const ok = r.status === 200 && html.includes("Demo receipt") && /Demo · not a real receipt/i.test(html) && !html.includes("This promo is covered");
+    return [ok, `${r.status}, ${ok ? "Demo receipt, with the \"not a real receipt\" banner" : "demo labels missing"}`];
   }],
 ];
 
