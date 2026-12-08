@@ -279,10 +279,8 @@ const Setup: React.FC = () => {
 const TICKET = device("phone", 650);
 const Customer: React.FC = () => {
   const c = (i: number) => cue("customer", i);
-  const f = useCurrentFrame();
-  const slide = interpolate(f, [sec(c(0) + 0.5), sec(c(0) + 1.1)], [0, 1], { ...clamp, easing: ease });
-  const poster = device("phone", interpolate(slide, [0, 1], [960, 520]));
-  const check = device("phone", 1000);
+  // The poster carries the scene: "This promo is covered" and the QR code customers scan.
+  const poster = device("phone", 760);
   const t0 = c(1);
   return (
     <AbsoluteFill>
@@ -290,12 +288,11 @@ const Customer: React.FC = () => {
         <Camera
           len={t0}
           keys={[
-            { at: c(0) + 1.5, to: t0 - 0.3, r: onStage(check, "check", "covered", 8), z: 1.5 },
+            { at: c(0) + 1.5, to: t0 - 0.3, r: onStage(poster, "poster", "covered", 8), z: 1.3 },
           ]}
         >
           <Device d={poster} clip="poster" />
-          <Device d={check} clip="check" at={c(0) + 0.5} style={{ opacity: slide, transform: `translateX(${(1 - slide) * 560}px)` }} />
-          <div style={{ position: "absolute", left: check.x + check.w + 70, top: STAGE.cy - 130, display: "flex", flexDirection: "column", gap: 22 }}>
+          <div style={{ position: "absolute", left: poster.x + poster.w + 70, top: STAGE.cy - 130, display: "flex", flexDirection: "column", gap: 22 }}>
             {["No app", "No wallet", "No crypto"].map((t, i) => (
               <Rise key={t} at={c(0) + 1.6 + i * 0.2}>
                 <div style={{ padding: "14px 30px", borderRadius: 999, background: D.raised2, boxShadow: `0 0 0 1px ${D.hairline}`, fontSize: 34, fontWeight: 600 }}>

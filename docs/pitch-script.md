@@ -40,7 +40,7 @@
 - 0:46 Covered, before kickoff.
 
 **[0:48–0:58] THE CUSTOMER**
-*The poster, and Amaka's phone sliding in: "This promo is covered", with No app · No wallet · No crypto. Her ticket page: "You're in · Ticket #1 of 100", beside "names and orders on the shop's phone, only the promo's terms on Solana".*
+*The poster on Amaka's phone: "This promo is covered" and the QR code to check it, with No app · No wallet · No crypto. Her ticket page: "You're in · Ticket #1 of 100", beside "names and orders on the shop's phone, only the promo's terms on Solana".*
 *Headlines: "Customers can check it's real." · "One ticket per order." · "Private by default."*
 - 0:48 Amaka scans the poster: covered. No app, no wallet.
 - 0:51 Her order gets a ticket, one of a hundred.
