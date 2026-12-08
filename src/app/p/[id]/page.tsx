@@ -221,7 +221,7 @@ export default async function ReceiptPage({
               "Receipt code",
               <span key="h">
                 <span className="font-mono">{terms.h}</span>{" "}
-                <span className={j.hashOk ? "text-muted" : "font-semibold text-danger"}>{j.hashOk ? "· verified" : "· doesn’t match"}</span>
+                <span className={j.hashOk ? "text-muted" : "font-semibold text-danger"}>{j.hashOk ? "· matches the terms" : "· doesn’t match the terms"}</span>
               </span>,
             ],
             ["Promo terms", <ExternalLink key="t" href={`https://solscan.io/tx/${id}`}>On Solana</ExternalLink>],

@@ -97,7 +97,7 @@ Under the hood: each "Chelsea win · Yes" share on Jupiter's prediction market p
 
 **The problem.** It's informal. Big brands that run prize promos pay an insurer to cover them, but only a handful of insurers write prize insurance, through brokers, with minimum premiums in the hundreds of dollars (AIG Programs won't write one under $500, per [Business Insurance](https://www.businessinsurance.com/contests-popularity-increases-demand-for-prize-indemnity-cover/)); nobody writes it for a ₦500,000 promo at a neighbourhood spot on a Sunday. If Chelsea win and 100 people ate at ₦5,000, she owes ₦500,000 in one night. So she keeps the promo tiny, or quietly drops it, and the customers who believed her feel cheated.
 
-**Keeper.** Before kickoff she enters the promo, sees her worst case, and buys cover on that same result from her own wallet, on a prediction market on Solana. The cover is sized to the promo and can never be bigger. She prints the poster; anyone can scan its QR code and see the cover is real.
+**Keeper.** Before kickoff she enters the promo, sees her worst case, and buys cover on that same result from her own wallet, on a prediction market on Solana. The cover is sized to the promo and can never be bigger. She prints the poster; anyone can scan its QR code and see she holds the cover.
 
 | | Chelsea win | Chelsea don't win |
 |---|---|---|
@@ -119,7 +119,7 @@ The shop already carries the risk through its promo. Cover only cancels it, and 
    - **logs orders** (name or phone, optional amount). The promo closes when it's full, or 30 minutes before kickoff;
    - **writes a receipt on Solana**: the promo terms as a memo, signed by the wallet that holds the cover;
    - **prints the poster**: an A4 sheet for the counter, with the offer, the rules and a QR code to the receipt.
-5. A customer scans the QR code and lands on **`/p/[signature]`**. No wallet is needed. The page checks on-chain that the cover belongs to the same wallet, market and side as the receipt, then shows "This promo is covered", or a red warning if it doesn't match.
+5. A customer scans the QR code and lands on **`/p/[signature]`**. No wallet is needed. The page reads the receipt from Solana and checks it against Jupiter's record of the cover: same wallet, market and side, and enough of it at today's rate, then shows "This promo is covered", or a red warning if it doesn't match.
 6. **After the match**, the result screen shows whether the outcome happened. If it did, the shop **claims the payout** (Jupiter also pays automatically after 24 hours) and downloads the **refund list** as a CSV. Either way, it shows the **net cost with cover against without**.
 
 ### What's proven, and what isn't yet
@@ -131,7 +131,7 @@ Everything up to signing runs on live mainnet data: the matches, the prices and 
 - **Fees that fit a small shop.** A cover is $5 to $100. Solana's network fees for the buy, the receipt and the claim come to a fraction of a cent, so even a $5 cover is worth buying. The market's own trading fee is separate and shown in Jupiter's quote before signing (for example $1.53 on a $29.28 cover).
 - **The market is already there.** The Jupiter Prediction API brings Polymarket's football liquidity to Solana. Orders are Solana transactions and the cover is an on-chain position the shop owns. No new program, no new token, no liquidity to bootstrap.
 - **The shop keeps custody.** The shop signs every buy and claim in its own wallet, and the USDC payout lands there. Keeper never holds funds or keys.
-- **A promise anyone can check.** The receipt is an SPL Memo signed by the wallet that holds the cover. The receipt page shows a customer that the shop holds that cover right now, read from Solana and Jupiter. The memo and the position are public, so anyone can check them by hand on Solscan instead of trusting the page.
+- **A promise anyone can check.** The receipt is an SPL Memo signed by the wallet that holds the cover. The receipt page shows a customer that the shop holds that cover right now, read from Solana (the receipt) and Jupiter (the cover). The memo text is public on Solscan, and the page links the position account, so the receipt itself doesn't depend on Keeper; the cover check uses Jupiter's API.
 
 ## Built during the hackathon
 
