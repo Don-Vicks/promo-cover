@@ -40,7 +40,9 @@ test("missing or bad wallet is refused", () => {
   assert.equal(code(run({ ownerPubkey: "" })), "wallet_missing");
   assert.equal(code(run({ ownerPubkey: "not-a-wallet" })), "wallet_invalid");
   assert.equal(code(run({ ownerPubkey: 42 })), "wallet_missing");
-  assert.equal(code(checkBuildBody(null, cap)), "wallet_missing");
+  assert.equal(code(checkBuildBody(null, cap)), "bad_request");
+  assert.equal(code(checkBuildBody([], cap)), "bad_request");
+  assert.equal(code(checkBuildBody("x", cap)), "bad_request");
 });
 
 test("unknown market is refused", () => {

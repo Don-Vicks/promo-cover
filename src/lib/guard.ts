@@ -41,6 +41,7 @@ export const PRICE_SLACK = 0.05;
 const ID_RE = /^[A-Za-z0-9-]{3,80}$/;
 
 export type GuardCode =
+  | "bad_request"
   | "wallet_missing"
   | "wallet_invalid"
   | "market_unknown"
@@ -83,7 +84,8 @@ export const capMessage = (capUsd: number): string =>
  * requests never reach Jupiter; guardBuild runs it again.
  */
 export function checkBuildBody(body: unknown, capUsd: number): { ok: true; req: BuildRequest } | GuardFail {
-  const b = (body && typeof body === "object" ? body : {}) as Record<string, unknown>;
+  if (!body || typeof body !== "object" || Array.isArray(body)) return fail(400, "bad_request", "That request isn't valid.");
+  const b = body as Record<string, unknown>;
   const { ownerPubkey, eventId, marketId, depositUsd, neededContracts } = b;
 
   if (typeof ownerPubkey !== "string" || ownerPubkey === "") return fail(400, "wallet_missing", "Connect a wallet first.");
@@ -95,7 +97,7 @@ export function checkBuildBody(body: unknown, capUsd: number): { ok: true; req: 
   if (typeof marketId !== "string" || !ID_RE.test(marketId)) return fail(400, "market_unknown", "Unknown market.");
   if (typeof eventId !== "string" || !ID_RE.test(eventId)) return fail(400, "event_unknown", "Unknown match.");
   if (typeof depositUsd !== "number" || !Number.isFinite(depositUsd)) {
-    return fail(400, "deposit_invalid", "The minimum cover is $5.");
+    return fail(400, "deposit_invalid", "The cover amount must be a number of dollars.");
   }
   if (depositUsd < MIN_ORDER_USD) return fail(400, "below_minimum", "The minimum cover is $5.");
   if (depositUsd > capUsd) return fail(400, "above_cap", capMessage(capUsd));
