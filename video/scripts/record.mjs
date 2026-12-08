@@ -420,10 +420,13 @@ try {
   c.mark("covered", pad(union(await c.rect("This promo is covered", "*"), scan, ...(qr ? [qr] : [])), 10));
   await c.end(10);
 
-  if (!facts.checkUrl) throw new Error("no check url");
+  // Re-recording the check without the cover keeps the film's own receipt, so its numbers match the other clips.
+  const checkUrl = process.env.CHECK_URL ?? (ONLY && !ONLY.includes("cover") ? old.checkUrl : facts.checkUrl);
+  if (!checkUrl) throw new Error("no check url");
+  facts.checkUrl = checkUrl;
   // A real receipt (/p/<signature>) says "This promo is covered"; a demo one says "Demo receipt" and never covered.
-  const headline = facts.checkUrl.includes("/p/demo") ? "Demo receipt" : "This promo is covered";
-  await load(p, facts.checkUrl, headline, 4500);
+  const headline = checkUrl.includes("/p/demo") ? "Demo receipt" : "This promo is covered";
+  await load(p, checkUrl, headline, 4500);
   c = new Clip(p, "check", PHONE);
   await c.start();
   c.mark("covered", await c.rect(headline, "header").catch(() => c.rect(headline, "h1")));
