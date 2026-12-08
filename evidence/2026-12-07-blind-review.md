@@ -149,7 +149,7 @@ A fourth fresh agent reviewed the repo after the third round of fixes, same rule
 | 7 | `/execute` accepted a number as the transaction | `d1be881`; the server not knowing the promo is now in Limits (`c7f6efa`) |
 | 8 | The demo hid the saved-prices notice | `902f8c5` |
 | 9 | Payout timing, rescheduled matches | In Limits (`c7f6efa`) |
-| 10 | Keyless Jupiter and public RPC | Not fixed: needs keys |
+| 10 | Keyless Jupiter and public RPC | 8 Dec: a Jupiter API key is set in production. The RPC is still the public endpoint |
 | 11 | Internal notes in the PRD, stale pointers, an unused component; an 88-character run of 1s got "Couldn't check"; `/status` hid errors | `a7359f5`, `f3cfb58`, `8bfdcf3`, `b0d01f4` |
 
 ## Not fixed
@@ -158,5 +158,5 @@ A fourth fresh agent reviewed the repo after the third round of fixes, same rule
 - **The film shows the app in demo mode without its in-app demo labels**, and its poster shows the old "refunds are funded" line; its end card says the app is shown in demo mode.
 - **No outside users yet.**
 - **No Solana program**: the receipt is an SPL memo checked against Jupiter's API.
-- **Public RPC and keyless Jupiter.**
+- **Public RPC** (a Jupiter API key is set in production since 8 Dec).
 

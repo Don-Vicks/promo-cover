@@ -348,7 +348,7 @@ No program of our own: the money moves through code already live on mainnet. Our
 | D4 | Service fee for the product (not the hackathon)? | Owner | Later |
 | D5 | Add World (inside Phantom) as a second market source once it has a public API? | Us | Later |
 | D6 | Polymarket's terms behind Jupiter for Nigerian users. | Us | Open |
-| D7 | Get a Jupiter API key and a dedicated RPC endpoint? | Owner | Open. Not needed for the demo; needed before a `/p/` link goes on a real poster. |
+| D7 | Get a Jupiter API key and a dedicated RPC endpoint? | Owner | Jupiter key set in production 8 Dec; dedicated RPC still open. |
 
 ## 14. Release plan
 | Release | Scope | When |
