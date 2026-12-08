@@ -65,7 +65,7 @@ pnpm dev       # http://localhost:3000, no keys needed
 
 | Claim | Check | Expected |
 |---|---|---|
-| A forged or tampered receipt never shows "covered" | `pnpm verify:receipts`: 22 cases in `fixtures/receipts/`. 3 honest receipts must show covered; 19 must not: wrong or missing owner, market or side, a side market, a wrong kickoff, too little cover, an inflated ₦/$ rate (with the rate feed up or down), a shared cover, an edited memo, a demo link, and every unreadable fact | `22/22 fixtures match.` |
+| A forged or tampered receipt never shows "covered" | `pnpm verify:receipts`: 22 cases in `fixtures/receipts/`. 2 honest receipts must show covered; 20 must not: wrong or missing owner, market or side, a side market, a wrong kickoff, too little cover, an inflated ₦/$ rate (with the rate feed up or down), a shared cover, an edited memo, a demo link, and every unreadable fact | `22/22 fixtures match.` |
 | The server builds no order without a wallet | `curl -s -X POST https://keepercover.vercel.app/api/cover/build -H 'content-type: application/json' -d '{}'` | `"Connect a wallet first."` |
 | One promo's cover is capped at $100 | the same, with `{"ownerPubkey":"11111111111111111111111111111111","eventId":"x-event","marketId":"x-market","depositUsd":101,"neededContracts":100}` | `"Cover is limited to $100 per promo during the beta."` |
 | Only the match's own result market can be bought | `pnpm test` (`src/lib/guard.test.ts`: decoy market, another match's eventId, cutoff, client-sent contracts) | `ℹ fail 0` |
@@ -226,7 +226,7 @@ Refresh the bundled fallback snapshot with `node --experimental-strip-types scri
 - **The shop needs USDC and a little SOL** on Solana for now, bought through a P2P desk or an exchange. A naira on-ramp is future work.
 - **Orders live in one browser** for the hackathon. The cover and the receipt are on-chain; a server-side order log is future work.
 - **Permits.** A promotion that depends on chance may need a permit where the shop trades (in Lagos, the Lagos State Lotteries and Gaming Authority; since the Supreme Court's November 2024 judgment, lotteries and gaming are regulated by each state). Keeper doesn't handle that.
-- **Where cover can be bought.** Cover comes from Polymarket liquidity through Jupiter. Polymarket's geoblock list doesn't include Nigeria (checked 7 Dec 2026), but Jupiter hasn't confirmed its terms for buyers there.
+- **Where cover can be bought.** Cover comes from Polymarket liquidity through Jupiter. Polymarket's geoblock list doesn't include Nigeria (checked 8 Dec 2026), but Jupiter hasn't confirmed its terms for buyers there.
 - **Jupiter's API is in beta** and doesn't take buy orders from the US, South Korea or Australia; Keeper also blocks the UK.
 - **What the receipt check can't see.** It reads the signer's last 100 transactions for other receipts on the same cover, so a shop that pads its history could hide a shared cover; and the shop name on a receipt is whatever the shop typed (the page shows it so a customer can match it to the poster).
 - **Spam can stall a receipt, not fake one.** Anyone can send the shop's wallet 100 tiny transactions and push the receipt out of that window; the page then says it can't confirm the cover, never "covered".
